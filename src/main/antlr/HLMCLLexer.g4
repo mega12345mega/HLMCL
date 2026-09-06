@@ -43,6 +43,9 @@ FLOAT: 'float';
 DOUBLE: 'double';
 STRING: 'string';
 LIST: 'list';
+BLIST: 'blist';
+ILIST: 'ilist';
+LLIST: 'llist';
 COMPOUND: 'compound';
 
 // Literals
@@ -51,7 +54,7 @@ FALSE: 'false';
 TRUE: 'true';
 NUMBER_LITERAL: [0-9]+;
 STRING_LITERAL: '"' ('\\'. | ~["\\])* '"';
-SNBT_LITERAL: '#' ('\\'. | ~[#\\])* '#';
+NBT_LITERAL: '#' ('\\'. | ~[#\\])* '#';
 
 // Other
 

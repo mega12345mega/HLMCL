@@ -1,0 +1,36 @@
+package com.luneruniverse.minecraft.hlmcl.nodes;
+
+import org.antlr.v4.runtime.RuleContext;
+
+import com.luneruniverse.minecraft.hlmcl.MCFFile;
+import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+
+public class AtomExprNode extends ExprNode {
+	
+	private final AtomNode atom;
+	
+	public AtomExprNode(RuleContext context, AtomNode atom) {
+		super(context);
+		this.atom = atom;
+	}
+	
+	public AtomNode getAtom() {
+		return atom;
+	}
+	
+	@Override
+	public PrimitiveType getType() {
+		return atom.getType();
+	}
+	
+	@Override
+	public void compileTo(MCFFile file) {
+		atom.compileTo(file);
+	}
+	
+	@Override
+	public String toString() {
+		return "(atom_expr " + atom + ")";
+	}
+	
+}

@@ -22,7 +22,7 @@ expr:
 	| left=expr (((NOT | LESS_THAN | GREATER_THAN)? EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| value=atom # AtomExpr
+	| atom # AtomExpr
 	;
 
 atom:
@@ -31,7 +31,7 @@ atom:
 	;
 
 literal:
-	value=SNBT_LITERAL # SNBT
+	value=NBT_LITERAL # NBT
 	| value=STRING_LITERAL # String
 	| integer=NUMBER_LITERAL PERIOD decimal=NUMBER_LITERAL # Float
 	| value=NUMBER_LITERAL # Integer
@@ -48,5 +48,8 @@ type:
 	| DOUBLE
 	| STRING
 	| LIST
+	| BLIST
+	| ILIST
+	| LLIST
 	| COMPOUND
 	;

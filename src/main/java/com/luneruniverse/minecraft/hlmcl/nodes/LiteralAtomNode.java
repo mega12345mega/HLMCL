@@ -1,0 +1,44 @@
+package com.luneruniverse.minecraft.hlmcl.nodes;
+
+import java.io.IOException;
+
+import org.antlr.v4.runtime.RuleContext;
+
+import com.luneruniverse.minecraft.hlmcl.MCFFile;
+import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+
+import net.querz.nbt.io.SNBTUtil;
+import net.querz.nbt.tag.Tag;
+
+public class LiteralAtomNode extends AtomNode {
+	
+	private final PrimitiveType type;
+	private final Tag<?> nbt;
+	
+	public LiteralAtomNode(RuleContext context, PrimitiveType type, Tag<?> nbt) {
+		super(context);
+		this.type = type;
+		this.nbt = nbt;
+	}
+	
+	@Override
+	public PrimitiveType getType() {
+		return type;
+	}
+	
+	@Override
+	public void compileTo(MCFFile file) {
+		try {
+			file.println("data modify storage hlmcl:data stack append value " + SNBTUtil.toSNBT(nbt));
+		} catch (IOException e) {
+			// Impossible
+			throw new RuntimeException("Failed to convert NBT to SNBT", e);
+		}
+	}
+	
+	@Override
+	public String toString() {
+		return "literal_atom";
+	}
+	
+}

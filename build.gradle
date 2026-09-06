@@ -5,11 +5,15 @@ plugins {
 
 repositories {
 	mavenCentral()
+	maven {
+		url "https://jitpack.io/"
+	}
 }
 
 dependencies {
 	antlr libs.antlr
 	implementation libs.gson
+	implementation libs.querz.nbt
 }
 
 java {
@@ -23,6 +27,6 @@ application {
 }
 
 generateGrammarSource {
-	arguments += ["-package", "com.luneruniverse.minecraft.hlmcl"]
+	arguments += ["-package", "com.luneruniverse.minecraft.hlmcl", "-no-listener", "-visitor"]
 	outputDirectory = layout.buildDirectory.dir("generated-src/antlr/main/com/luneruniverse/minecraft/hlmcl").get().asFile
 }
