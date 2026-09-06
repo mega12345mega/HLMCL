@@ -4,6 +4,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
 public class ParenAtomNode extends AtomNode {
 	
@@ -16,6 +17,11 @@ public class ParenAtomNode extends AtomNode {
 	
 	public ExprNode getExpr() {
 		return expr;
+	}
+	
+	@Override
+	public void validate(ProblemList problems) {
+		expr.validate(problems);
 	}
 	
 	@Override

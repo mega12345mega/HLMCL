@@ -2,6 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
+
 public class ExprStmtNode extends StmtNode {
 	
 	private final ExprNode expr;
@@ -13,6 +15,11 @@ public class ExprStmtNode extends StmtNode {
 	
 	public ExprNode getExpr() {
 		return expr;
+	}
+	
+	@Override
+	public void validate(ProblemList problems) {
+		expr.validate(problems);
 	}
 	
 	@Override

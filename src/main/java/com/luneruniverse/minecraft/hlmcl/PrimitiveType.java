@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl;
 
+import java.util.EnumSet;
+
 import net.querz.nbt.tag.ByteArrayTag;
 import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.CompoundTag;
@@ -29,6 +31,16 @@ public enum PrimitiveType {
 	LLIST,
 	COMPOUND;
 	
+	public static final EnumSet<PrimitiveType> LIKE_BOOL = EnumSet.of(BOOL);
+	public static final EnumSet<PrimitiveType> LIKE_INT = EnumSet.of(BYTE, SHORT, INT, LONG);
+	public static final EnumSet<PrimitiveType> LIKE_FLOAT = EnumSet.of(FLOAT, DOUBLE);
+	public static final EnumSet<PrimitiveType> LIKE_STRING = EnumSet.of(STRING);
+	public static final EnumSet<PrimitiveType> LIKE_LIST = EnumSet.of(LIST, BLIST, ILIST, LLIST);
+	public static final EnumSet<PrimitiveType> LIKE_COMPOUND = EnumSet.of(COMPOUND);
+	
+	public static final EnumSet<PrimitiveType> NUMBER = EnumSet.of(BYTE, SHORT, INT, LONG, FLOAT, DOUBLE);
+	public static final EnumSet<PrimitiveType> COMPLEX = EnumSet.of(LIST, BLIST, ILIST, LLIST, COMPOUND);
+	
 	public static PrimitiveType forTag(Tag<?> tag) {
 		return switch (tag.getID()) {
 			case ByteTag.ID -> BYTE;
@@ -45,5 +57,35 @@ public enum PrimitiveType {
 			case CompoundTag.ID -> COMPOUND;
 			default -> throw new IllegalArgumentException("Unknown type: " + tag.getID());
 		};
+	}
+	
+	public String getTypeString() {
+		return name().toLowerCase();
+	}
+	
+	public boolean isLikeBool() {
+		return LIKE_BOOL.contains(this);
+	}
+	public boolean isLikeInt() {
+		return LIKE_INT.contains(this);
+	}
+	public boolean isLikeFloat() {
+		return LIKE_FLOAT.contains(this);
+	}
+	public boolean isLikeString() {
+		return LIKE_STRING.contains(this);
+	}
+	public boolean isLikeList() {
+		return LIKE_LIST.contains(this);
+	}
+	public boolean isLikeCompound() {
+		return LIKE_COMPOUND.contains(this);
+	}
+	
+	public boolean isNumber() {
+		return NUMBER.contains(this);
+	}
+	public boolean isComplex() {
+		return COMPLEX.contains(this);
 	}
 }

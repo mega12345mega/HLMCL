@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
+
 public class CodeNode extends Node {
 	
 	private final List<StmtNode> stmts;
@@ -15,6 +17,12 @@ public class CodeNode extends Node {
 	
 	public List<StmtNode> getStmts() {
 		return stmts;
+	}
+	
+	@Override
+	public void validate(ProblemList problems) {
+		for (StmtNode stmt : stmts)
+			stmt.validate(problems);
 	}
 	
 	@Override

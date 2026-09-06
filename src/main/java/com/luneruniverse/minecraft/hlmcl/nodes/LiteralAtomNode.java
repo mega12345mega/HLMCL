@@ -6,6 +6,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
 import net.querz.nbt.io.SNBTUtil;
 import net.querz.nbt.tag.Tag;
@@ -20,6 +21,9 @@ public class LiteralAtomNode extends AtomNode {
 		this.type = type;
 		this.nbt = nbt;
 	}
+	
+	@Override
+	public void validate(ProblemList problems) {}
 	
 	@Override
 	public PrimitiveType getType() {

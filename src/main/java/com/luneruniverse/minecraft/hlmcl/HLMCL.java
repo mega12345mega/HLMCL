@@ -15,7 +15,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 public class HLMCL {
 	
 	public static void main(String[] args) {
-		Code code = new Code("5.0 + (2 * 3);");
+		Code code = new Code("5 + (2 * 3);");
 		
 		ProblemList problems = new ProblemList(code);
 		
@@ -36,6 +36,13 @@ public class HLMCL {
 		}
 		
 		RootNode rootNode = new AntlrVisitor(problems).visitRoot(rootCtx);
+		
+		if (!problems.isEmpty()) {
+			System.err.println(problems.toNiceString());
+			return;
+		}
+		
+		rootNode.validate(problems);
 		
 		if (!problems.isEmpty()) {
 			System.err.println(problems.toNiceString());

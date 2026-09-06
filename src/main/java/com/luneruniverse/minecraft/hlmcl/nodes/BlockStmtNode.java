@@ -2,6 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
+
 public class BlockStmtNode extends StmtNode {
 	
 	private final CodeNode code;
@@ -13,6 +15,11 @@ public class BlockStmtNode extends StmtNode {
 	
 	public CodeNode getCode() {
 		return code;
+	}
+	
+	@Override
+	public void validate(ProblemList problems) {
+		code.validate(problems);
 	}
 	
 	@Override

@@ -4,6 +4,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
 public class UnaryExprNode extends ExprNode {
 	
@@ -27,6 +28,23 @@ public class UnaryExprNode extends ExprNode {
 	
 	public ExprNode getExpr() {
 		return expr;
+	}
+	
+	@Override
+	public void validate(ProblemList problems) {
+		PrimitiveType type = expr.getType();
+		
+		switch (op) {
+			case NEGATE -> {
+				// TODO support all number types
+				if (type != PrimitiveType.INT && type != PrimitiveType.FLOAT)
+					problems.addProblem(getContext(), "Not the type 'int' or 'float': " + type.getTypeString());
+			}
+			case NOT -> {
+				if (!type.isLikeBool())
+					problems.addProblem(getContext(), "Not a boolean type: " + type.getTypeString());
+			}
+		}
 	}
 	
 	@Override
