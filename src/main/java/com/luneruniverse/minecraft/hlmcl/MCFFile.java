@@ -1,19 +1,17 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.util.List;
-
 public class MCFFile {
 	
-	private final List<Problem> problems;
+	private final ProblemList problems;
 	private final StringBuilder builder;
 	
-	public MCFFile(List<Problem> problems) {
+	public MCFFile(ProblemList problems) {
 		this.problems = problems;
 		this.builder = new StringBuilder();
 	}
 	
-	public void addProblem(Problem problem) {
-		problems.add(problem);
+	public ProblemList getProblems() {
+		return problems;
 	}
 	
 	public void println(String line) {

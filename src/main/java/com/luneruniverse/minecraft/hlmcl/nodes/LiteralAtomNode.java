@@ -6,7 +6,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
-import com.luneruniverse.minecraft.hlmcl.Problem;
 
 import net.querz.nbt.io.SNBTUtil;
 import net.querz.nbt.tag.Tag;
@@ -33,7 +32,7 @@ public class LiteralAtomNode extends AtomNode {
 			file.println("data modify storage hlmcl:data stack append value " + SNBTUtil.toSNBT(nbt));
 		} catch (IOException e) {
 			// Impossible
-			file.addProblem(new Problem(getContext(), "SNBT writer had an internal error", e));
+			file.getProblems().addProblem(getContext(), "SNBT writer had an internal error", e);
 		}
 	}
 	

@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -57,9 +56,9 @@ import net.querz.nbt.tag.Tag;
 
 public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
-	private final List<Problem> problems;
+	private final ProblemList problems;
 	
-	public AntlrVisitor(List<Problem> problems) {
+	public AntlrVisitor(ProblemList problems) {
 		this.problems = problems;
 	}
 	
@@ -210,11 +209,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		try {
 			nbt = SNBTUtil.fromSNBT(unwrapSNBT(ctx.NBT_LITERAL().getText()));
 		} catch (ParseException e) {
-			problems.add(new Problem(ctx, "Invalid SNBT: " + e.getMessage(), e));
+			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
 			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		} catch (IOException e) {
 			// Impossible
-			problems.add(new Problem(ctx, "SNBT parser had an internal error", e));
+			problems.addProblem(ctx, "SNBT parser had an internal error", e);
 			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.forTag(nbt), nbt);
@@ -233,7 +232,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 			if (!Float.isFinite(value))
 				throw new NumberFormatException();
 		} catch (NumberFormatException e) {
-			problems.add(new Problem(ctx, "Float is out of range"));
+			problems.addProblem(ctx, "Float is out of range");
 			return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag(value));
@@ -245,7 +244,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		try {
 			value = Integer.parseInt(ctx.NUMBER_LITERAL().getText());
 		} catch (NumberFormatException e) {
-			problems.add(new Problem(ctx, "Integer is out of range"));
+			problems.addProblem(ctx, "Integer is out of range");
 			return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag(value));
@@ -284,7 +283,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 			return raw.substring(1, raw.length() - 1).translateEscapes();
 		} catch (IllegalArgumentException e) {
 			// Invalid escape sequence
-			problems.add(new Problem(ctx, e.getMessage()));
+			problems.addProblem(ctx, e.getMessage());
 			return "";
 		}
 	}

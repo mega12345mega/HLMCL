@@ -1,8 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import javax.swing.JFrame;
 
@@ -10,6 +8,7 @@ import org.antlr.v4.gui.TreeViewer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 
@@ -18,32 +17,38 @@ public class HLMCL {
 	public static void main(String[] args) {
 		Code code = new Code("5.0 + (2 * 3);");
 		
-		List<Problem> problems = new ArrayList<>();
+		ProblemList problems = new ProblemList(code);
 		
 		HLMCLLexer lexer = new HLMCLLexer(CharStreams.fromString(code.getCode()));
 		HLMCLParser parser = new HLMCLParser(new CommonTokenStream(lexer));
 		
-		AntlrVisitor visitor = new AntlrVisitor(problems);
-		RootNode root = visitor.visitRoot(parser.root());
+		ProblemErrorListener errorListener = new ProblemErrorListener(problems);
+		lexer.removeErrorListeners();
+		lexer.addErrorListener(errorListener);
+		parser.removeErrorListeners();
+		parser.addErrorListener(errorListener);
+		
+		RootContext rootCtx = parser.root();
 		
 		if (!problems.isEmpty()) {
-			for (Problem problem : problems) {
-				System.err.println(problem.toNiceString(code));
-				System.err.println();
-			}
+			System.err.println(problems.toNiceString());
 			return;
 		}
 		
-		System.out.println(root);
-		
-		MCFFile file = new MCFFile(problems);
-		((ExprStmtNode) root.getCode().getStmts().get(0)).getExpr().compileTo(file);
+		RootNode rootNode = new AntlrVisitor(problems).visitRoot(rootCtx);
 		
 		if (!problems.isEmpty()) {
-			for (Problem problem : problems) {
-				System.err.println(problem.toNiceString(code));
-				System.err.println();
-			}
+			System.err.println(problems.toNiceString());
+			return;
+		}
+		
+		System.out.println(rootNode);
+		
+		MCFFile file = new MCFFile(problems);
+		((ExprStmtNode) rootNode.getCode().getStmts().get(0)).getExpr().compileTo(file);
+		
+		if (!problems.isEmpty()) {
+			System.err.println(problems.toNiceString());
 			return;
 		}
 		

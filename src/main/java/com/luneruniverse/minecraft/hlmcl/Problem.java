@@ -1,27 +1,31 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import org.antlr.v4.runtime.ParserRuleContext;
-
 public class Problem {
 	
-	private final ParserRuleContext ctx;
+	private final CodePosition startPos;
+	private final CodePosition endPos;
 	private final String msg;
 	private final Throwable cause;
 	
-	public Problem(ParserRuleContext ctx, String msg, Throwable cause) {
-		this.ctx = ctx;
+	public Problem(CodePosition startPos, CodePosition endPos, String msg, Throwable cause) {
+		if (startPos.index() >= endPos.index())
+			throw new IllegalArgumentException("Problem must cover at least 1 character");
+		
+		this.startPos = startPos;
+		this.endPos = endPos;
 		this.msg = msg;
 		this.cause = cause;
-		
-		if (ctx.getStart() == null || ctx.getStop() == null || ctx.getStart().getTokenIndex() > ctx.getStop().getTokenIndex())
-			throw new IllegalArgumentException("Problem must cover at least 1 specific token");
 	}
-	public Problem(ParserRuleContext ctx, String msg) {
-		this(ctx, msg, null);
+	public Problem(CodePosition startPos, CodePosition endPos, String msg) {
+		this(startPos, endPos, msg, null);
 	}
 	
-	public ParserRuleContext getCtx() {
-		return ctx;
+	public CodePosition getStartPos() {
+		return startPos;
+	}
+	
+	public CodePosition getEndPos() {
+		return endPos;
 	}
 	
 	public String getMsg() {
@@ -38,10 +42,7 @@ public class Problem {
 		output.append(msg);
 		output.append('\n');
 		
-		CodePosition startPos = code.getPosFromTokenStart(ctx.getStart());
-		CodePosition endPos = code.getPosFromTokenEnd(ctx.getStop());
 		int lineNumLength = Integer.toString(endPos.line()).length();
-		
 		int minColumn = startPos.column();
 		int maxColumn = endPos.column();
 		
