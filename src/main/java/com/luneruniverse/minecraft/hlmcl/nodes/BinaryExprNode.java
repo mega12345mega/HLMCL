@@ -1,6 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -26,7 +26,7 @@ public class BinaryExprNode extends ExprNode {
 	private final ExprNode leftExpr;
 	private final ExprNode rightExpr;
 	
-	public BinaryExprNode(RuleContext context, Operator op, ExprNode leftExpr, ExprNode rightExpr) {
+	public BinaryExprNode(ParserRuleContext context, Operator op, ExprNode leftExpr, ExprNode rightExpr) {
 		super(context);
 		this.op = op;
 		this.leftExpr = leftExpr;

@@ -1,6 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -15,7 +15,7 @@ public class UnaryExprNode extends ExprNode {
 	private final Operator op;
 	private final ExprNode expr;
 	
-	public UnaryExprNode(RuleContext context, Operator op, ExprNode expr) {
+	public UnaryExprNode(ParserRuleContext context, Operator op, ExprNode expr) {
 		super(context);
 		this.op = op;
 		this.expr = expr;

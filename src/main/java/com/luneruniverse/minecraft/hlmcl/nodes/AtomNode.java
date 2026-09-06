@@ -1,13 +1,13 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 
 public abstract class AtomNode extends Node {
 	
-	public AtomNode(RuleContext context) {
+	public AtomNode(ParserRuleContext context) {
 		super(context);
 	}
 	

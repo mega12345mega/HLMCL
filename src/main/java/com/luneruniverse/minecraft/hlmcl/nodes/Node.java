@@ -1,16 +1,16 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 public abstract class Node {
 	
-	private final RuleContext context;
+	private final ParserRuleContext context;
 	
-	public Node(RuleContext context) {
+	public Node(ParserRuleContext context) {
 		this.context = context;
 	}
 	
-	public RuleContext getContext() {
+	public ParserRuleContext getContext() {
 		return context;
 	}
 	

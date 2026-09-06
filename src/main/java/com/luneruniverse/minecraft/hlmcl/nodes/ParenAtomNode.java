@@ -1,6 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -9,7 +9,7 @@ public class ParenAtomNode extends AtomNode {
 	
 	private final ExprNode expr;
 	
-	public ParenAtomNode(RuleContext context, ExprNode expr) {
+	public ParenAtomNode(ParserRuleContext context, ExprNode expr) {
 		super(context);
 		this.expr = expr;
 	}

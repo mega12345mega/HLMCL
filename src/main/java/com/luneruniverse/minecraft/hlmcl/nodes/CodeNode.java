@@ -2,13 +2,13 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.util.List;
 
-import org.antlr.v4.runtime.RuleContext;
+import org.antlr.v4.runtime.ParserRuleContext;
 
 public class CodeNode extends Node {
 	
 	private final List<StmtNode> stmts;
 	
-	public CodeNode(RuleContext context, List<StmtNode> stmts) {
+	public CodeNode(ParserRuleContext context, List<StmtNode> stmts) {
 		super(context);
 		this.stmts = stmts;
 	}

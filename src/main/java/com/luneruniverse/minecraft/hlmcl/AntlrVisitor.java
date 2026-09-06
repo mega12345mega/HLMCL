@@ -1,7 +1,9 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.io.IOException;
+import java.util.List;
 
+import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.RuleNode;
@@ -54,6 +56,12 @@ import net.querz.nbt.tag.StringTag;
 import net.querz.nbt.tag.Tag;
 
 public class AntlrVisitor implements HLMCLParserVisitor<Node> {
+	
+	private final List<Problem> problems;
+	
+	public AntlrVisitor(List<Problem> problems) {
+		this.problems = problems;
+	}
 	
 	@Override
 	public Node visit(ParseTree tree) {
@@ -116,7 +124,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		return new UnaryExprNode(ctx, switch (ctx.op.getType()) {
 			case HLMCLParser.SUBTRACT -> UnaryExprNode.Operator.NEGATE;
 			case HLMCLParser.NOT -> UnaryExprNode.Operator.NOT;
-			default -> throw new RuntimeException("Unknown operator: " + ctx.op.getType());
+			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		}, visitExpr(ctx.value));
 	}
 	
@@ -125,7 +133,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		return new BinaryExprNode(ctx, switch (ctx.op.getType()) {
 			case HLMCLParser.MULTIPLY -> BinaryExprNode.Operator.MULTIPLY;
 			case HLMCLParser.DIVIDE -> BinaryExprNode.Operator.DIVIDE;
-			default -> throw new RuntimeException("Unknown operator: " + ctx.op.getType());
+			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		}, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
 	
@@ -134,7 +142,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		return new BinaryExprNode(ctx, switch (ctx.op.getType()) {
 			case HLMCLParser.ADD -> BinaryExprNode.Operator.ADD;
 			case HLMCLParser.SUBTRACT -> BinaryExprNode.Operator.SUBTRACT;
-			default -> throw new RuntimeException("Unknown operator: " + ctx.op.getType());
+			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		}, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
 	
@@ -148,7 +156,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 			else if (ctx.GREATER_THAN() != null)
 				op = BinaryExprNode.Operator.GREATER_THAN;
 			else
-				throw new RuntimeException("Missing operator");
+				throw new AssertionError("Missing operator");
 		} else {
 			if (ctx.NOT() != null)
 				op = BinaryExprNode.Operator.NOT_EQUALS;
@@ -200,19 +208,21 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	public LiteralAtomNode visitNBT(NBTContext ctx) {
 		Tag<?> nbt;
 		try {
-			nbt = SNBTUtil.fromSNBT(unwrapLiteral(ctx.NBT_LITERAL().getText()));
+			nbt = SNBTUtil.fromSNBT(unwrapSNBT(ctx.NBT_LITERAL().getText()));
 		} catch (ParseException e) {
-			throw new RuntimeException("Invalid SNBT: " + e.getMessage());
+			problems.add(new Problem(ctx, "Invalid SNBT: " + e.getMessage(), e));
+			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		} catch (IOException e) {
 			// Impossible
-			throw new RuntimeException("Failed to convert SNBT to NBT", e);
+			problems.add(new Problem(ctx, "SNBT parser had an internal error", e));
+			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
 	
 	@Override
 	public LiteralAtomNode visitString(StringContext ctx) {
-		return new LiteralAtomNode(ctx, PrimitiveType.STRING, new StringTag(unwrapLiteral(ctx.STRING_LITERAL().getText())));
+		return new LiteralAtomNode(ctx, PrimitiveType.STRING, new StringTag(unwrapString(ctx, ctx.STRING_LITERAL().getText())));
 	}
 	
 	@Override
@@ -220,8 +230,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		float value;
 		try {
 			value = Float.parseFloat(ctx.getText());
+			if (!Float.isFinite(value))
+				throw new NumberFormatException();
 		} catch (NumberFormatException e) {
-			throw new RuntimeException("Float is out of range: " + ctx.getText());
+			problems.add(new Problem(ctx, "Float is out of range"));
+			return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag(value));
 	}
@@ -232,7 +245,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		try {
 			value = Integer.parseInt(ctx.NUMBER_LITERAL().getText());
 		} catch (NumberFormatException e) {
-			throw new RuntimeException("Integer is out of range: " + ctx.NUMBER_LITERAL().getText());
+			problems.add(new Problem(ctx, "Integer is out of range"));
+			return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag());
 		}
 		return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag(value));
 	}
@@ -248,7 +262,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		return null;
 	}
 	
-	private String unwrapLiteral(String raw) {
+	private String unwrapSNBT(String raw) {
 		StringBuilder builder = new StringBuilder();
 		boolean escaped = false;
 		for (int i = 1; i < raw.length() - 1; i++) {
@@ -263,6 +277,16 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 			}
 		}
 		return builder.toString();
+	}
+	
+	private String unwrapString(ParserRuleContext ctx, String raw) {
+		try {
+			return raw.substring(1, raw.length() - 1).translateEscapes();
+		} catch (IllegalArgumentException e) {
+			// Invalid escape sequence
+			problems.add(new Problem(ctx, e.getMessage()));
+			return "";
+		}
 	}
 	
 }
