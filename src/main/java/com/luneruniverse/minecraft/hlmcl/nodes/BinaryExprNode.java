@@ -117,16 +117,16 @@ public class BinaryExprNode extends ExprNode {
 			case EQUALS, NOT_EQUALS -> {
 				String type = (leftExpr.getType().isLikeFloat() ? "float" : "int");
 				String result = (op == Operator.EQUALS ? "on_true:1" : "on_true:0,on_false:1");
-				yield "{type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:" + rightProvider + "}," + result + "}";
+				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:" + rightProvider + "}," + result + "}";
 			}
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				String type = (leftExpr.getType().isLikeFloat() ? "float" : "int");
 				String boundType = (op == Operator.LESS_THAN || op == Operator.GREATER_THAN_OR_EQUALS ? "min" : "max");
 				String result = (op == Operator.LESS_THAN_OR_EQUALS || op == Operator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
-				yield "{type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
+				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
 			}
-			case AND -> "{type:min,left:" + leftProvider + ",right:" + rightProvider + "}";
-			case OR -> "{type:max,left:" + leftProvider + ",right:" + rightProvider + "}";
+			case AND -> "integer {type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
+			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
 		file.println("data remove storage hlmcl:data stack[-1]");
 	}
