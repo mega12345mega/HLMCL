@@ -20,6 +20,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
@@ -137,6 +138,18 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	@Override
 	public ExprNode visitParenExpr(ParenExprContext ctx) {
 		return visitExpr(ctx.expr());
+	}
+	
+	@Override
+	public AssignmentExprNode visitIncrementExpr(IncrementExprContext ctx) {
+		BinaryExprNode.Operator op = switch (ctx.op.getType()) {
+			case HLMCLParser.INCREMENT -> BinaryExprNode.Operator.ADD;
+			case HLMCLParser.DECREMENT -> BinaryExprNode.Operator.SUBTRACT;
+			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
+		};
+		ReferenceExprNode ref = new ReferenceExprNode(ctx, ctx.name.getText());
+		LiteralExprNode one = new LiteralExprNode(ctx, PrimitiveType.INT, new IntTag(1));
+		return new AssignmentExprNode(ctx, ctx.name.getText(), new BinaryExprNode(ctx, op, ref, one));
 	}
 	
 	@Override

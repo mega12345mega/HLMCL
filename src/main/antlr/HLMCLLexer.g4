@@ -4,6 +4,9 @@ WHITESPACE: [ \t\n\r] -> skip;
 
 // Symbols
 
+INCREMENT: '++';
+DECREMENT: '--';
+
 ADD: '+';
 SUBTRACT: '-';
 MULTIPLY: '*';

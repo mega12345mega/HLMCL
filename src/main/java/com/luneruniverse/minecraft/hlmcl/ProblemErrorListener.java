@@ -27,7 +27,7 @@ public class ProblemErrorListener extends BaseErrorListener {
 	public void reportAmbiguity(Parser recognizer, DFA dfa, int startIndex, int stopIndex, boolean exact, BitSet ambigAlts, ATNConfigSet configs) {
 		ParserRuleContext ctx = recognizer.getContext();
 		if (ctx.getStop() == null)
-			problems.addProblem(ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine(), ctx.getText().length(), "Ambiguous");
+			problems.addProblem(ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine(), Math.max(1, ctx.getText().length()), "Ambiguous");
 		else
 			problems.addProblem(recognizer.getContext(), "Ambiguous");
 	}

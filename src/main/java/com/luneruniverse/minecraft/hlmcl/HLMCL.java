@@ -19,6 +19,8 @@ public class HLMCL {
 				3 + 2 + num;
 				num := (2 + 5) * (num := 1 + 3) + 2 * 3;
 				num /= 2;
+				int num2 := -++num;
+				--num2;
 				""");
 		
 		if (!hlmcl.compile()) {
