@@ -16,7 +16,7 @@ public class HLMCL {
 		HLMCL hlmcl = new HLMCL("""
 				int num;
 				num := -4;
-				num := (num + 2);
+				num := num + 2;
 				""");
 		
 		if (!hlmcl.compile()) {

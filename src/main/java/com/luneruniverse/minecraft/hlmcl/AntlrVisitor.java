@@ -10,9 +10,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentAtomContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
@@ -23,13 +21,13 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralAtomContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenAtomContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceAtomContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
@@ -138,6 +136,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
+	public ParenExprNode visitParenExpr(ParenExprContext ctx) {
+		return new ParenExprNode(ctx, visitExpr(ctx.expr()));
+	}
+	
+	@Override
 	public ExprNode visitUnaryExpr(UnaryExprContext ctx) {
 		if (ctx.op.getType() == HLMCLParser.ADD)
 			return visitExpr(ctx.value);
@@ -203,31 +206,17 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public ExprNode visitAtomExpr(AtomExprContext ctx) {
-		return visitAtom(ctx.atom());
-	}
-	
-	public ExprNode visitAtom(AtomContext ctx) {
-		return (ExprNode) ctx.accept(this);
-	}
-	
-	@Override
-	public ParenExprNode visitParenAtom(ParenAtomContext ctx) {
-		return new ParenExprNode(ctx, visitExpr(ctx.expr()));
-	}
-	
-	@Override
-	public AssignmentExprNode visitAssignmentAtom(AssignmentAtomContext ctx) {
+	public AssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
 		return new AssignmentExprNode(ctx, ctx.name.getText(), visitExpr(ctx.value));
 	}
 	
 	@Override
-	public ReferenceExprNode visitReferenceAtom(ReferenceAtomContext ctx) {
+	public ReferenceExprNode visitReferenceExpr(ReferenceExprContext ctx) {
 		return new ReferenceExprNode(ctx, ctx.IDENTIFIER().getText());
 	}
 	
 	@Override
-	public LiteralExprNode visitLiteralAtom(LiteralAtomContext ctx) {
+	public LiteralExprNode visitLiteralExpr(LiteralExprContext ctx) {
 		return visitLiteral(ctx.literal());
 	}
 	

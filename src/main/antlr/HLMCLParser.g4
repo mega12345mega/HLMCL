@@ -17,20 +17,16 @@ stmt:
 	;
 
 expr:
-	op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
+	OPEN_PAREN expr CLOSE_PAREN # ParenExpr
+	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
 	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
 	| left=expr (((NOT | LESS_THAN | GREATER_THAN)? EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| atom # AtomExpr
-	;
-
-atom:
-	OPEN_PAREN expr CLOSE_PAREN # ParenAtom
-	| name=IDENTIFIER COLON EQUALS value=expr # AssignmentAtom
-	| IDENTIFIER # ReferenceAtom
-	| literal # LiteralAtom
+	| name=IDENTIFIER COLON EQUALS value=expr # AssignmentExpr
+	| IDENTIFIER # ReferenceExpr
+	| literal # LiteralExpr
 	;
 
 literal:
