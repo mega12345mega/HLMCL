@@ -1,13 +1,11 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import java.util.Optional;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.Tag;
 
@@ -16,8 +14,8 @@ public class AssignmentExprNode extends ExprNode {
 	private final String name;
 	private final ExprNode value;
 	
-	public AssignmentExprNode(ParserRuleContext context, String name, ExprNode value) {
-		super(context);
+	public AssignmentExprNode(ParserRuleContext ctx, String name, ExprNode value) {
+		super(ctx);
 		this.name = name;
 		this.value = value;
 	}
@@ -26,16 +24,35 @@ public class AssignmentExprNode extends ExprNode {
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		boolean varExists = function.hasLocalVar(name);
 		if (!varExists)
-			problems.addProblem(getContext(), "Variable is not defined");
+			problems.addProblem(getCtx(), "Variable is not defined");
 		
 		value.validate(problems, datapack, function);
 		
 		if (varExists) {
-			PrimitiveType varType = function.getLocalVarType(name);
+			PrimitiveType varType = function.getLocalVar(name).getType();
 			PrimitiveType valueType = value.getType(datapack, function);
 			if (varType != valueType)
-				problems.addProblem(value.getContext(), "Not the type '" + varType.getTypeString() + "': " + valueType.getTypeString());
+				problems.addProblem(value.getCtx(), "Not the type '" + varType.getTypeString() + "': " + valueType.getTypeString());
 		}
+	}
+	
+	@Override
+	public AssignmentExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+		ExprNode simplifiedValue = value.simplify(datapack, function);
+		AssignmentExprNode simplified = new AssignmentExprNode(getCtx(), name, simplifiedValue);
+		
+		if (simplifiedValue.isConstant(datapack, function))
+			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(datapack, function));
+		else
+			function.getLocalVar(name).setValueUnknown();
+		
+		return simplified;
+	}
+	
+	@Override
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		value.compileTo(problems, datapack, function);
+		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 	}
 	
 	@Override
@@ -44,14 +61,13 @@ public class AssignmentExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
-		return value.preCompute(datapack, function);
+	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+		return false;
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		value.compileTo(problems, datapack, function);
-		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
+	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+		throw new AssertionError();
 	}
 	
 	@Override

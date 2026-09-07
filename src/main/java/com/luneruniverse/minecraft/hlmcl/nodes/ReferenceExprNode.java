@@ -1,13 +1,11 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import java.util.Optional;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.Tag;
 
@@ -15,32 +13,42 @@ public class ReferenceExprNode extends ExprNode {
 	
 	private final String name;
 	
-	public ReferenceExprNode(ParserRuleContext context, String name) {
-		super(context);
+	public ReferenceExprNode(ParserRuleContext ctx, String name) {
+		super(ctx);
 		this.name = name;
 	}
 	
 	@Override
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		if (!function.hasLocalVar(name))
-			problems.addProblem(getContext(), "Variable is not defined");
+			problems.addProblem(getCtx(), "Variable is not defined");
+	}
+	
+	@Override
+	public ReferenceExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+		return this;
+	}
+	
+	@Override
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
 	}
 	
 	@Override
 	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
 		if (!function.hasLocalVar(name))
 			return PrimitiveType.INT;
-		return function.getLocalVarType(name);
+		return function.getLocalVar(name).getType();
 	}
 	
 	@Override
-	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
-		return Optional.empty();
+	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+		return function.getLocalVar(name).hasKnownValue();
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
+	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+		return function.getLocalVar(name).getKnownValue();
 	}
 	
 	@Override

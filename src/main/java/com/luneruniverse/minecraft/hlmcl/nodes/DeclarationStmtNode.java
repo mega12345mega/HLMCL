@@ -2,10 +2,10 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 public class DeclarationStmtNode extends StmtNode {
 	
@@ -13,8 +13,8 @@ public class DeclarationStmtNode extends StmtNode {
 	private final String name;
 	private final ExprNode value;
 	
-	public DeclarationStmtNode(ParserRuleContext context, PrimitiveType type, String name, ExprNode value) {
-		super(context);
+	public DeclarationStmtNode(ParserRuleContext ctx, PrimitiveType type, String name, ExprNode value) {
+		super(ctx);
 		this.type = type;
 		this.name = name;
 		this.value = value;
@@ -23,15 +23,28 @@ public class DeclarationStmtNode extends StmtNode {
 	@Override
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		if (function.hasLocalVar(name))
-			problems.addProblem(getContext(), "Duplicate local variable");
+			problems.addProblem(getCtx(), "Duplicate local variable");
 		else
-			function.addLocalVar(name, type);
+			function.addLocalVar(name, getCtx(), type);
 		
 		value.validate(problems, datapack, function);
 		
 		PrimitiveType valueType = value.getType(datapack, function);
 		if (type != valueType)
-			problems.addProblem(value.getContext(), "Not the type '" + type.getTypeString() + "': " + valueType.getTypeString());
+			problems.addProblem(value.getCtx(), "Not the type '" + type.getTypeString() + "': " + valueType.getTypeString());
+	}
+	
+	@Override
+	public DeclarationStmtNode simplify(DatapackOutput datapack, FunctionOutput function) {
+		ExprNode simplifiedValue = value.simplify(datapack, function);
+		DeclarationStmtNode simplified = new DeclarationStmtNode(getCtx(), type, name, simplifiedValue);
+		
+		if (simplifiedValue.isConstant(datapack, function))
+			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(datapack, function));
+		else
+			function.getLocalVar(name).setValueUnknown();
+		
+		return simplified;
 	}
 	
 	@Override

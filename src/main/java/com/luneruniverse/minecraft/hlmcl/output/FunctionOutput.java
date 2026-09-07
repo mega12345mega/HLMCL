@@ -1,11 +1,15 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.output;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import org.antlr.v4.runtime.ParserRuleContext;
+
+import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+
 public class FunctionOutput {
 	
-	private final Map<String, PrimitiveType> localVars;
+	private final Map<String, LocalVarOutput> localVars;
 	private final StringBuilder builder;
 	
 	public FunctionOutput() {
@@ -13,15 +17,18 @@ public class FunctionOutput {
 		this.builder = new StringBuilder();
 	}
 	
-	public void addLocalVar(String name, PrimitiveType type) {
-		localVars.put(name, type);
+	public void addLocalVar(String name, ParserRuleContext declarationCtx, PrimitiveType type) {
+		if (localVars.containsKey(name))
+			throw new IllegalArgumentException("Variable already exists");
+		
+		localVars.put(name, new LocalVarOutput(declarationCtx, type));
 	}
 	
 	public boolean hasLocalVar(String name) {
 		return localVars.containsKey(name);
 	}
 	
-	public PrimitiveType getLocalVarType(String name) {
+	public LocalVarOutput getLocalVar(String name) {
 		return localVars.get(name);
 	}
 	

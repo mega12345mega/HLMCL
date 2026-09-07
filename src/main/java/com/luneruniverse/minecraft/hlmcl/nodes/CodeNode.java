@@ -4,16 +4,16 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 public class CodeNode extends Node {
 	
 	private final List<StmtNode> stmts;
 	
-	public CodeNode(ParserRuleContext context, List<StmtNode> stmts) {
-		super(context);
+	public CodeNode(ParserRuleContext ctx, List<StmtNode> stmts) {
+		super(ctx);
 		this.stmts = stmts;
 	}
 	
@@ -25,6 +25,11 @@ public class CodeNode extends Node {
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		for (StmtNode stmt : stmts)
 			stmt.validate(problems, datapack, function);
+	}
+	
+	@Override
+	public CodeNode simplify(DatapackOutput datapack, FunctionOutput function) {
+		return new CodeNode(getCtx(), stmts.stream().map(stmt -> stmt.simplify(datapack, function)).toList());
 	}
 	
 	@Override

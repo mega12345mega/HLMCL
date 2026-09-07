@@ -1,14 +1,12 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import java.util.Optional;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.FloatTag;
 import net.querz.nbt.tag.IntTag;
@@ -36,8 +34,8 @@ public class BinaryExprNode extends ExprNode {
 	private final ExprNode leftExpr;
 	private final ExprNode rightExpr;
 	
-	public BinaryExprNode(ParserRuleContext context, Operator op, ExprNode leftExpr, ExprNode rightExpr) {
-		super(context);
+	public BinaryExprNode(ParserRuleContext ctx, Operator op, ExprNode leftExpr, ExprNode rightExpr) {
+		super(ctx);
 		this.op = op;
 		this.leftExpr = leftExpr;
 		this.rightExpr = rightExpr;
@@ -64,7 +62,7 @@ public class BinaryExprNode extends ExprNode {
 		PrimitiveType rightType = rightExpr.getType(datapack, function);
 		
 		if (leftType != rightType) {
-			problems.addProblem(getContext(), "Mismatched types: " + leftType.getTypeString() + " != " + rightType.getTypeString());
+			problems.addProblem(getCtx(), "Mismatched types: " + leftType.getTypeString() + " != " + rightType.getTypeString());
 			return;
 		}
 		
@@ -72,85 +70,27 @@ public class BinaryExprNode extends ExprNode {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				// TODO support all number types
 				if (leftType != PrimitiveType.INT && leftType != PrimitiveType.FLOAT)
-					problems.addProblem(getContext(), "Not the type 'int' or 'float': " + leftType.getTypeString());
+					problems.addProblem(getCtx(), "Not the type 'int' or 'float': " + leftType.getTypeString());
 			}
 			case EQUALS, NOT_EQUALS -> {
 				// TODO support all types
 				if (leftType.isLikeString() || leftType.isComplex())
-					problems.addProblem(getContext(), "Type doesn't support equality testing: " + leftType.getTypeString());
+					problems.addProblem(getCtx(), "Type doesn't support equality testing: " + leftType.getTypeString());
 			}
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!leftType.isNumber())
-					problems.addProblem(getContext(), "Not a number type: " + leftType.getTypeString());
+					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
 			}
 			case AND, OR -> {
 				if (!leftType.isLikeBool())
-					problems.addProblem(getContext(), "Not a boolean type: " + leftType.getTypeString());
+					problems.addProblem(getCtx(), "Not a boolean type: " + leftType.getTypeString());
 			}
 		}
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
-		return switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType(datapack, function);
-			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
-		};
-	}
-	
-	@Override
-	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
-		return leftExpr.preCompute(datapack, function).flatMap(leftTag -> {
-			return rightExpr.preCompute(datapack, function).map(rightTag -> {
-				return switch (op) {
-					case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-						if (leftExpr.getType(datapack, function) == PrimitiveType.INT) {
-							try {
-								int leftValue = ((IntTag) leftTag).asInt();
-								int rightValue = ((IntTag) rightTag).asInt();
-								yield new IntTag(switch (op) {
-									case ADD -> Math.addExact(leftValue, rightValue);
-									case SUBTRACT -> Math.subtractExact(leftValue, rightValue);
-									case MULTIPLY -> Math.multiplyExact(leftValue, rightValue);
-									case DIVIDE -> leftValue / rightValue;
-									default -> throw new AssertionError();
-								});
-							} catch (ArithmeticException e) {
-								yield new IntTag(0);
-							}
-						} else {
-							float leftValue = ((FloatTag) leftTag).asFloat();
-							float rightValue = ((FloatTag) rightTag).asFloat();
-							float output = switch (op) {
-								case ADD -> leftValue + rightValue;
-								case SUBTRACT -> leftValue - rightValue;
-								case MULTIPLY -> leftValue * rightValue;
-								case DIVIDE -> leftValue / rightValue;
-								default -> throw new AssertionError();
-							};
-							if (Float.isFinite(output))
-								yield new FloatTag(output);
-							yield new FloatTag(0);
-						}
-					}
-					case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-						@SuppressWarnings("unchecked")
-						int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
-						yield new IntTag(switch (op) {
-							case EQUALS -> comparison == 0;
-							case NOT_EQUALS -> comparison != 0;
-							case LESS_THAN -> comparison < 0;
-							case LESS_THAN_OR_EQUALS -> comparison <= 0;
-							case GREATER_THAN -> comparison > 0;
-							case GREATER_THAN_OR_EQUALS -> comparison >= 0;
-							default -> throw new AssertionError();
-						} ? 1 : 0);
-					}
-					case AND -> new IntTag(Util.asBoolean(leftTag) && Util.asBoolean(rightTag) ? 1 : 0);
-					case OR -> new IntTag(Util.asBoolean(leftTag) || Util.asBoolean(rightTag) ? 1 : 0);
-				};
-			});
-		});
+	public BinaryExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+		return new BinaryExprNode(getCtx(), op, leftExpr.simplify(datapack, function), rightExpr.simplify(datapack, function));
 	}
 	
 	@Override
@@ -193,6 +133,73 @@ public class BinaryExprNode extends ExprNode {
 			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
 		function.popStack();
+	}
+	
+	@Override
+	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+		return switch (op) {
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType(datapack, function);
+			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
+		};
+	}
+	
+	@Override
+	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+		return leftExpr.isConstant(datapack, function) && rightExpr.isConstant(datapack, function);
+	}
+	
+	@Override
+	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+		Tag<?> leftTag = leftExpr.calcConstant(datapack, function);
+		Tag<?> rightTag = rightExpr.calcConstant(datapack, function);
+		
+		return switch (op) {
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
+				if (leftExpr.getType(datapack, function) == PrimitiveType.INT) {
+					try {
+						int leftValue = ((IntTag) leftTag).asInt();
+						int rightValue = ((IntTag) rightTag).asInt();
+						yield new IntTag(switch (op) {
+							case ADD -> Math.addExact(leftValue, rightValue);
+							case SUBTRACT -> Math.subtractExact(leftValue, rightValue);
+							case MULTIPLY -> Math.multiplyExact(leftValue, rightValue);
+							case DIVIDE -> leftValue / rightValue;
+							default -> throw new AssertionError();
+						});
+					} catch (ArithmeticException e) {
+						yield new IntTag(0);
+					}
+				} else {
+					float leftValue = ((FloatTag) leftTag).asFloat();
+					float rightValue = ((FloatTag) rightTag).asFloat();
+					float output = switch (op) {
+						case ADD -> leftValue + rightValue;
+						case SUBTRACT -> leftValue - rightValue;
+						case MULTIPLY -> leftValue * rightValue;
+						case DIVIDE -> leftValue / rightValue;
+						default -> throw new AssertionError();
+					};
+					if (Float.isFinite(output))
+						yield new FloatTag(output);
+					yield new FloatTag(0);
+				}
+			}
+			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+				@SuppressWarnings("unchecked")
+				int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
+				yield new IntTag(switch (op) {
+					case EQUALS -> comparison == 0;
+					case NOT_EQUALS -> comparison != 0;
+					case LESS_THAN -> comparison < 0;
+					case LESS_THAN_OR_EQUALS -> comparison <= 0;
+					case GREATER_THAN -> comparison > 0;
+					case GREATER_THAN_OR_EQUALS -> comparison >= 0;
+					default -> throw new AssertionError();
+				} ? 1 : 0);
+			}
+			case AND -> new IntTag(Util.asBoolean(leftTag) && Util.asBoolean(rightTag) ? 1 : 0);
+			case OR -> new IntTag(Util.asBoolean(leftTag) || Util.asBoolean(rightTag) ? 1 : 0);
+		};
 	}
 	
 	@Override

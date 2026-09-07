@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.output;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -2,16 +2,16 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 public class ExprStmtNode extends StmtNode {
 	
 	private final ExprNode expr;
 	
-	public ExprStmtNode(ParserRuleContext context, ExprNode expr) {
-		super(context);
+	public ExprStmtNode(ParserRuleContext ctx, ExprNode expr) {
+		super(ctx);
 		this.expr = expr;
 	}
 	
@@ -22,6 +22,11 @@ public class ExprStmtNode extends StmtNode {
 	@Override
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.validate(problems, datapack, function);
+	}
+	
+	@Override
+	public ExprStmtNode simplify(DatapackOutput datapack, FunctionOutput function) {
+		return new ExprStmtNode(getCtx(), expr.simplify(datapack, function));
 	}
 	
 	@Override

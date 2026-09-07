@@ -9,6 +9,7 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 
 public class HLMCL {
 	
@@ -16,6 +17,7 @@ public class HLMCL {
 		HLMCL hlmcl = new HLMCL("""
 				int num;
 				num := -4;
+				num := num + 2;
 				num := num + 2;
 				""");
 		
@@ -33,6 +35,7 @@ public class HLMCL {
 	private HLMCLParser.RootContext rootCtx;
 	private RootNode rootNode;
 	private DatapackOutput datapack;
+	private RootNode simplifiedRootNode;
 	private boolean compiled;
 	
 	public HLMCL(String code) {
@@ -115,13 +118,30 @@ public class HLMCL {
 		return true;
 	}
 	
-	public boolean compile() {
-		if (compiled)
+	public boolean simplify() {
+		if (simplifiedRootNode != null)
 			return true;
 		if (!validate() || !problems.isEmpty())
 			return false;
 		
-		rootNode.compileTo(problems, datapack, datapack.getFunction("main"));
+		simplifiedRootNode = rootNode.simplify(datapack, datapack.getFunction("main"));
+		
+		ProblemList testProblems = new ProblemList(code);
+		DatapackOutput testDatapack = new DatapackOutput();
+		simplifiedRootNode.validate(testProblems, testDatapack, testDatapack.getFunction("main"));
+		if (!testProblems.isEmpty())
+			throw new RuntimeException("Failed to validate simplified nodes");
+		
+		return true;
+	}
+	
+	public boolean compile() {
+		if (compiled)
+			return true;
+		if (!simplify() || !problems.isEmpty())
+			return false;
+		
+		simplifiedRootNode.compileTo(problems, datapack, datapack.getFunction("main"));
 		
 		if (!problems.isEmpty())
 			return false;

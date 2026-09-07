@@ -41,7 +41,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.LiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.Node;
-import com.luneruniverse.minecraft.hlmcl.nodes.ParenExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
@@ -136,8 +135,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public ParenExprNode visitParenExpr(ParenExprContext ctx) {
-		return new ParenExprNode(ctx, visitExpr(ctx.expr()));
+	public ExprNode visitParenExpr(ParenExprContext ctx) {
+		return visitExpr(ctx.expr());
 	}
 	
 	@Override

@@ -1,14 +1,12 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import java.util.Optional;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.FloatTag;
 import net.querz.nbt.tag.IntTag;
@@ -24,8 +22,8 @@ public class UnaryExprNode extends ExprNode {
 	private final Operator op;
 	private final ExprNode expr;
 	
-	public UnaryExprNode(ParserRuleContext context, Operator op, ExprNode expr) {
-		super(context);
+	public UnaryExprNode(ParserRuleContext ctx, Operator op, ExprNode expr) {
+		super(ctx);
 		this.op = op;
 		this.expr = expr;
 	}
@@ -46,39 +44,18 @@ public class UnaryExprNode extends ExprNode {
 			case NEGATE -> {
 				// TODO support all number types
 				if (type != PrimitiveType.INT && type != PrimitiveType.FLOAT)
-					problems.addProblem(getContext(), "Not the type 'int' or 'float': " + type.getTypeString());
+					problems.addProblem(getCtx(), "Not the type 'int' or 'float': " + type.getTypeString());
 			}
 			case NOT -> {
 				if (!type.isLikeBool())
-					problems.addProblem(getContext(), "Not a boolean type: " + type.getTypeString());
+					problems.addProblem(getCtx(), "Not a boolean type: " + type.getTypeString());
 			}
 		}
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
-		return expr.getType(datapack, function);
-	}
-	
-	@Override
-	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
-		return expr.preCompute(datapack, function).map(valueTag -> {
-			return switch (op) {
-				case NEGATE -> switch (expr.getType(datapack, function)) {
-					case INT -> {
-						int value = ((IntTag) valueTag).asInt();
-						yield new IntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
-					}
-					case FLOAT -> {
-						float value = ((FloatTag) valueTag).asFloat();
-						float output = 0 - value;
-						yield new FloatTag(Float.isFinite(output) ? output : 0);
-					}
-					default -> throw new AssertionError();
-				};
-				case NOT -> new IntTag(Util.asBoolean(valueTag) ? 0 : 1);
-			};
-		});
+	public UnaryExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+		return new UnaryExprNode(getCtx(), op, expr.simplify(datapack, function));
 	}
 	
 	@Override
@@ -93,6 +70,37 @@ public class UnaryExprNode extends ExprNode {
 			} + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 			case NOT -> "integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 		});
+	}
+	
+	@Override
+	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+		return expr.getType(datapack, function);
+	}
+	
+	@Override
+	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+		return expr.isConstant(datapack, function);
+	}
+	
+	@Override
+	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+		Tag<?> valueTag = expr.calcConstant(datapack, function);
+		
+		return switch (op) {
+			case NEGATE -> switch (expr.getType(datapack, function)) {
+				case INT -> {
+					int value = ((IntTag) valueTag).asInt();
+					yield new IntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
+				}
+				case FLOAT -> {
+					float value = ((FloatTag) valueTag).asFloat();
+					float output = 0 - value;
+					yield new FloatTag(Float.isFinite(output) ? output : 0);
+				}
+				default -> throw new AssertionError();
+			};
+			case NOT -> new IntTag(Util.asBoolean(valueTag) ? 0 : 1);
+		};
 	}
 	
 	@Override

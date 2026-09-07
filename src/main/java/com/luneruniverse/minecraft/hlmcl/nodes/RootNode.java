@@ -2,16 +2,16 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 public class RootNode extends Node {
 	
 	private final CodeNode code;
 	
-	public RootNode(ParserRuleContext context, CodeNode code) {
-		super(context);
+	public RootNode(ParserRuleContext ctx, CodeNode code) {
+		super(ctx);
 		this.code = code;
 	}
 	
@@ -22,6 +22,11 @@ public class RootNode extends Node {
 	@Override
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		code.validate(problems, datapack, function);
+	}
+	
+	@Override
+	public RootNode simplify(DatapackOutput datapack, FunctionOutput function) {
+		return new RootNode(getCtx(), code.simplify(datapack, function));
 	}
 	
 	@Override
