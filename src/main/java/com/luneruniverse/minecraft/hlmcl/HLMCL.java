@@ -21,7 +21,8 @@ public class HLMCL {
 				num /= 2;
 				int num2 := -++num;
 				--num2;
-				""");
+				""",
+				HLMCLOptions.builder().build());
 		
 		if (!hlmcl.compile()) {
 			System.err.println(hlmcl.getNiceProblemsString());
@@ -32,6 +33,7 @@ public class HLMCL {
 	}
 	
 	private final Code code;
+	private final HLMCLOptions options;
 	private final ProblemList problems;
 	
 	private HLMCLParser.RootContext rootCtx;
@@ -40,8 +42,9 @@ public class HLMCL {
 	private RootNode simplifiedRootNode;
 	private boolean compiled;
 	
-	public HLMCL(String code) {
+	public HLMCL(String code, HLMCLOptions options) {
 		this.code = new Code(code);
+		this.options = options;
 		this.problems = new ProblemList(this.code);
 	}
 	
@@ -125,6 +128,11 @@ public class HLMCL {
 			return true;
 		if (!validate() || !problems.isEmpty())
 			return false;
+		
+		if (!options.simplify()) {
+			simplifiedRootNode = rootNode;
+			return true;
+		}
 		
 		simplifiedRootNode = rootNode.simplify(datapack, datapack.getFunction("main"));
 		
