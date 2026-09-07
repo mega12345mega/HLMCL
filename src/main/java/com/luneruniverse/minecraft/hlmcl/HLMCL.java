@@ -15,12 +15,7 @@ public class HLMCL {
 	
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
-				int num;
-				3 + 2 + num;
-				num := (2 + 5) * (num := 1 + 3) + 2 * 3;
-				num /= 2;
-				int num2 := -++num;
-				--num2;
+				bool output := "asdf" = "asdf";
 				""",
 				HLMCLOptions.builder().build());
 		

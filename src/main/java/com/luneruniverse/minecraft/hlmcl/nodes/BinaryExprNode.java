@@ -75,11 +75,7 @@ public class BinaryExprNode extends ExprNode {
 				if (leftType != PrimitiveType.INT && leftType != PrimitiveType.FLOAT)
 					problems.addProblem(getCtx(), "Not the type 'int' or 'float': " + leftType.getTypeString());
 			}
-			case EQUALS, NOT_EQUALS -> {
-				// TODO support all types
-				if (leftType.isLikeString() || leftType.isComplex())
-					problems.addProblem(getCtx(), "Type doesn't support equality testing: " + leftType.getTypeString());
-			}
+			case EQUALS, NOT_EQUALS -> {}
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!leftType.isNumber())
 					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
@@ -101,12 +97,22 @@ public class BinaryExprNode extends ExprNode {
 		leftExpr.compileTo(problems, datapack, function);
 		rightExpr.compileTo(problems, datapack, function);
 		
+		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS) {
+			function.println("execute store result storage hlmcl:data stack[-2] int 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
+			function.popStack();
+			if (op == Operator.EQUALS)
+				function.println("data modify storage hlmcl:data stack[-1] set compute default integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+			return;
+		}
+		
+		PrimitiveType inputType = leftExpr.getType(datapack, function);
+		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
 		
 		function.println("data modify storage hlmcl:data stack[-2] set compute default " + switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				String type = (leftExpr.getType(datapack, function) == PrimitiveType.INT ? "integer" : "float");
+				String type = (inputType == PrimitiveType.INT ? "integer" : "float");
 				String provider = switch (op) {
 					case ADD -> "add";
 					case SUBTRACT -> "sub";
@@ -121,13 +127,9 @@ public class BinaryExprNode extends ExprNode {
 					inputs = "left:" + leftProvider + ",right:" + rightProvider;
 				yield type + " {type:" + provider + "," + inputs + "}";
 			}
-			case EQUALS, NOT_EQUALS -> {
-				String type = (leftExpr.getType(datapack, function).isLikeFloat() ? "float" : "int");
-				String result = (op == Operator.EQUALS ? "on_true:1" : "on_true:0,on_false:1");
-				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:" + rightProvider + "}," + result + "}";
-			}
+			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				String type = (leftExpr.getType(datapack, function).isLikeFloat() ? "float" : "int");
+				String type = (inputType.isLikeFloat() ? "float" : "int");
 				String boundType = (op == Operator.LESS_THAN || op == Operator.GREATER_THAN_OR_EQUALS ? "min" : "max");
 				String result = (op == Operator.LESS_THAN_OR_EQUALS || op == Operator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
 				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
@@ -197,12 +199,12 @@ public class BinaryExprNode extends ExprNode {
 					yield new FloatTag(0);
 				}
 			}
-			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+			case EQUALS -> new IntTag(leftTag.equals(rightTag) ? 1 : 0);
+			case NOT_EQUALS -> new IntTag(leftTag.equals(rightTag) ? 0 : 1);
+			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				@SuppressWarnings("unchecked")
 				int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
 				yield new IntTag(switch (op) {
-					case EQUALS -> comparison == 0;
-					case NOT_EQUALS -> comparison != 0;
 					case LESS_THAN -> comparison < 0;
 					case LESS_THAN_OR_EQUALS -> comparison <= 0;
 					case GREATER_THAN -> comparison > 0;
