@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
@@ -33,6 +36,16 @@ public class ExprStmtNode extends StmtNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
 		function.popStack();
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return expr.hasSideEffects();
+	}
+	
+	@Override
+	public List<ExprStmtNode> getSideEffects() {
+		return hasSideEffects() ? List.of(this) : Collections.emptyList();
 	}
 	
 	@Override

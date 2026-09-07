@@ -16,9 +16,8 @@ public class HLMCL {
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
 				int num;
-				num := -4;
-				num := num + 2;
-				num := num + 2;
+				3 + 2 + num;
+				num := (2 + 5) * (num := 1 + 3) + 2 * 3;
 				""");
 		
 		if (!hlmcl.compile()) {

@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
@@ -21,6 +23,9 @@ public abstract class Node {
 	public abstract void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
 	public abstract Node simplify(DatapackOutput datapack, FunctionOutput function);
 	public abstract void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
+	
+	public abstract boolean hasSideEffects();
+	public abstract List<? extends Node> getSideEffects();
 	
 	@Override
 	public abstract String toString();

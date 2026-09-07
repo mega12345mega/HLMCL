@@ -1,6 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
@@ -40,6 +42,16 @@ public class LiteralExprNode extends ExprNode {
 			// Impossible
 			problems.addProblem(getCtx(), "SNBT writer had an internal error", e);
 		}
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return false;
+	}
+	
+	@Override
+	public List<SideEffectExprNode> getSideEffects() {
+		return Collections.emptyList();
 	}
 	
 	@Override

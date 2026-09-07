@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -70,6 +72,16 @@ public class UnaryExprNode extends ExprNode {
 			} + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 			case NOT -> "integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 		});
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return expr.hasSideEffects();
+	}
+	
+	@Override
+	public List<? extends SideEffectExprNode> getSideEffects() {
+		return expr.getSideEffects();
 	}
 	
 	@Override

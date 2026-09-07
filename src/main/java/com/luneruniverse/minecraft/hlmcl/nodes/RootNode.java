@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
@@ -32,6 +35,16 @@ public class RootNode extends Node {
 	@Override
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		code.compileTo(problems, datapack, function);
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return code.hasSideEffects();
+	}
+	
+	@Override
+	public List<RootNode> getSideEffects() {
+		return hasSideEffects() ? List.of(this) : Collections.emptyList();
 	}
 	
 	@Override

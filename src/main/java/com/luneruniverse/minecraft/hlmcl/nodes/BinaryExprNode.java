@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -133,6 +136,16 @@ public class BinaryExprNode extends ExprNode {
 			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
 		function.popStack();
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return leftExpr.hasSideEffects() || rightExpr.hasSideEffects();
+	}
+	
+	@Override
+	public List<SideEffectExprNode> getSideEffects() {
+		return Stream.concat(leftExpr.getSideEffects().stream(), rightExpr.getSideEffects().stream()).toList();
 	}
 	
 	@Override

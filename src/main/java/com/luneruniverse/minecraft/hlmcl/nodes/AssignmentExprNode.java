@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.Tag;
 
-public class AssignmentExprNode extends ExprNode {
+public class AssignmentExprNode extends SideEffectExprNode {
 	
 	private final String name;
 	private final ExprNode value;
@@ -62,12 +62,12 @@ public class AssignmentExprNode extends ExprNode {
 	
 	@Override
 	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		return false;
+		return value.isConstant(datapack, function);
 	}
 	
 	@Override
 	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		throw new AssertionError();
+		return value.calcConstant(datapack, function);
 	}
 	
 	@Override

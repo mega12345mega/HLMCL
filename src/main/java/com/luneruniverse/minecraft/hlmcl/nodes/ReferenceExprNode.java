@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -32,6 +35,16 @@ public class ReferenceExprNode extends ExprNode {
 	@Override
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return false;
+	}
+	
+	@Override
+	public List<SideEffectExprNode> getSideEffects() {
+		return Collections.emptyList();
 	}
 	
 	@Override

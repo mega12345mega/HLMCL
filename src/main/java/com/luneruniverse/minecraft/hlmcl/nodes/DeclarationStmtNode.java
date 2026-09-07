@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
@@ -52,6 +54,16 @@ public class DeclarationStmtNode extends StmtNode {
 		value.compileTo(problems, datapack, function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 		function.popStack();
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return true;
+	}
+	
+	@Override
+	public List<DeclarationStmtNode> getSideEffects() {
+		return List.of(this);
 	}
 	
 	@Override

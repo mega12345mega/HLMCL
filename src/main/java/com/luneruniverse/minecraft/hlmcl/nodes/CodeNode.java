@@ -29,13 +29,23 @@ public class CodeNode extends Node {
 	
 	@Override
 	public CodeNode simplify(DatapackOutput datapack, FunctionOutput function) {
-		return new CodeNode(getCtx(), stmts.stream().map(stmt -> stmt.simplify(datapack, function)).toList());
+		return new CodeNode(getCtx(), stmts.stream().filter(StmtNode::hasSideEffects).map(stmt -> stmt.simplify(datapack, function)).toList());
 	}
 	
 	@Override
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		for (StmtNode stmt : stmts)
 			stmt.compileTo(problems, datapack, function);
+	}
+	
+	@Override
+	public boolean hasSideEffects() {
+		return stmts.stream().anyMatch(StmtNode::hasSideEffects);
+	}
+	
+	@Override
+	public List<StmtNode> getSideEffects() {
+		return stmts.stream().filter(StmtNode::hasSideEffects).toList();
 	}
 	
 	@Override
