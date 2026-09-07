@@ -17,10 +17,6 @@ EQUALS: '=';
 LESS_THAN: '<';
 GREATER_THAN: '>';
 
-COMMA: ',';
-
-PERIOD: '.';
-
 OPEN_PAREN: '(';
 CLOSE_PAREN: ')';
 
@@ -30,23 +26,10 @@ CLOSE_SQUARE: ']';
 OPEN_CURLY: '{';
 CLOSE_CURLY: '}';
 
+COMMA: ',';
+PERIOD: '.';
+COLON: ':';
 SEMICOLON: ';';
-
-// Primitive Types
-
-BOOL: 'bool';
-BYTE: 'byte';
-SHORT: 'short';
-INT: 'int';
-LONG: 'long';
-FLOAT: 'float';
-DOUBLE: 'double';
-STRING: 'string';
-LIST: 'list';
-BLIST: 'blist';
-ILIST: 'ilist';
-LLIST: 'llist';
-COMPOUND: 'compound';
 
 // Literals
 

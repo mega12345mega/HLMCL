@@ -12,6 +12,7 @@ code: stmt*;
 
 stmt:
 	block # BlockStmt
+	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
 	| expr SEMICOLON # ExprStmt
 	;
 
@@ -27,6 +28,8 @@ expr:
 
 atom:
 	OPEN_PAREN expr CLOSE_PAREN # ParenAtom
+	| name=IDENTIFIER COLON EQUALS value=expr # AssignmentAtom
+	| IDENTIFIER # ReferenceAtom
 	| literal # LiteralAtom
 	;
 
@@ -36,20 +39,4 @@ literal:
 	| integer=NUMBER_LITERAL PERIOD decimal=NUMBER_LITERAL # Float
 	| value=NUMBER_LITERAL # Integer
 	| value=(FALSE | TRUE) # Boolean
-	;
-
-type:
-	BOOL
-	| BYTE
-	| SHORT
-	| INT
-	| LONG
-	| FLOAT
-	| DOUBLE
-	| STRING
-	| LIST
-	| BLIST
-	| ILIST
-	| LLIST
-	| COMPOUND
 	;

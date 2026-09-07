@@ -10,6 +10,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentAtomContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockContext;
@@ -17,6 +18,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CodeContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
@@ -27,19 +29,22 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenAtomContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceAtomContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.TypeContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
+import com.luneruniverse.minecraft.hlmcl.nodes.AssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.CodeNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.DeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.LiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.Node;
 import com.luneruniverse.minecraft.hlmcl.nodes.ParenExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.ReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
@@ -102,6 +107,25 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	@Override
 	public BlockStmtNode visitBlockStmt(BlockStmtContext ctx) {
 		return new BlockStmtNode(ctx, visitBlock(ctx.block()));
+	}
+	
+	@Override
+	public DeclarationStmtNode visitDeclarationStmt(DeclarationStmtContext ctx) {
+		PrimitiveType type = PrimitiveType.forTypeString(ctx.type.getText());
+		String name = ctx.name.getText();
+		ExprNode value;
+		
+		if (type == null) {
+			problems.addProblem(ctx.type, "Unknown type");
+			type = PrimitiveType.INT;
+		}
+		
+		if (ctx.value == null)
+			value = new LiteralExprNode(ctx, type, type.newDefaultValue());
+		else
+			value = visitExpr(ctx.value);
+		
+		return new DeclarationStmtNode(ctx, type, name, value);
 	}
 	
 	@Override
@@ -193,6 +217,16 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
+	public AssignmentExprNode visitAssignmentAtom(AssignmentAtomContext ctx) {
+		return new AssignmentExprNode(ctx, ctx.name.getText(), visitExpr(ctx.value));
+	}
+	
+	@Override
+	public ReferenceExprNode visitReferenceAtom(ReferenceAtomContext ctx) {
+		return new ReferenceExprNode(ctx, ctx.IDENTIFIER().getText());
+	}
+	
+	@Override
 	public LiteralExprNode visitLiteralAtom(LiteralAtomContext ctx) {
 		return visitLiteral(ctx.literal());
 	}
@@ -251,12 +285,6 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	@Override
 	public LiteralExprNode visitBoolean(BooleanContext ctx) {
 		return new LiteralExprNode(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
-	}
-	
-	@Override
-	public Node visitType(TypeContext ctx) {
-		// TODO Auto-generated method stub
-		return null;
 	}
 	
 	private String unwrapSNBT(String raw) {

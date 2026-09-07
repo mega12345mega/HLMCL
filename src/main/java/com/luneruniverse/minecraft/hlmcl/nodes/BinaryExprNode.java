@@ -4,7 +4,8 @@ import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.MCFFile;
+import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.Util;
@@ -55,12 +56,12 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems) {
-		leftExpr.validate(problems);
-		rightExpr.validate(problems);
+	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		leftExpr.validate(problems, datapack, function);
+		rightExpr.validate(problems, datapack, function);
 		
-		PrimitiveType leftType = leftExpr.getType();
-		PrimitiveType rightType = rightExpr.getType();
+		PrimitiveType leftType = leftExpr.getType(datapack, function);
+		PrimitiveType rightType = rightExpr.getType(datapack, function);
 		
 		if (leftType != rightType) {
 			problems.addProblem(getContext(), "Mismatched types: " + leftType.getTypeString() + " != " + rightType.getTypeString());
@@ -90,20 +91,20 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType() {
+	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
 		return switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType();
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType(datapack, function);
 			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
 		};
 	}
 	
 	@Override
-	public Optional<Tag<?>> preCompute() {
-		return leftExpr.preCompute().flatMap(leftTag -> {
-			return rightExpr.preCompute().map(rightTag -> {
+	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
+		return leftExpr.preCompute(datapack, function).flatMap(leftTag -> {
+			return rightExpr.preCompute(datapack, function).map(rightTag -> {
 				return switch (op) {
 					case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-						if (leftExpr.getType() == PrimitiveType.INT) {
+						if (leftExpr.getType(datapack, function) == PrimitiveType.INT) {
 							try {
 								int leftValue = ((IntTag) leftTag).asInt();
 								int rightValue = ((IntTag) rightTag).asInt();
@@ -153,16 +154,16 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(MCFFile file) {
-		leftExpr.compileTo(file);
-		rightExpr.compileTo(file);
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		leftExpr.compileTo(problems, datapack, function);
+		rightExpr.compileTo(problems, datapack, function);
 		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
 		
-		file.println("data modify storage hlmcl:data stack[-2] set compute default " + switch (op) {
+		function.println("data modify storage hlmcl:data stack[-2] set compute default " + switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				String type = (leftExpr.getType() == PrimitiveType.INT ? "integer" : "float");
+				String type = (leftExpr.getType(datapack, function) == PrimitiveType.INT ? "integer" : "float");
 				String provider = switch (op) {
 					case ADD -> "add";
 					case SUBTRACT -> "sub";
@@ -178,12 +179,12 @@ public class BinaryExprNode extends ExprNode {
 				yield type + " {type:" + provider + "," + inputs + "}";
 			}
 			case EQUALS, NOT_EQUALS -> {
-				String type = (leftExpr.getType().isLikeFloat() ? "float" : "int");
+				String type = (leftExpr.getType(datapack, function).isLikeFloat() ? "float" : "int");
 				String result = (op == Operator.EQUALS ? "on_true:1" : "on_true:0,on_false:1");
 				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:" + rightProvider + "}," + result + "}";
 			}
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				String type = (leftExpr.getType().isLikeFloat() ? "float" : "int");
+				String type = (leftExpr.getType(datapack, function).isLikeFloat() ? "float" : "int");
 				String boundType = (op == Operator.LESS_THAN || op == Operator.GREATER_THAN_OR_EQUALS ? "min" : "max");
 				String result = (op == Operator.LESS_THAN_OR_EQUALS || op == Operator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
 				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
@@ -191,7 +192,7 @@ public class BinaryExprNode extends ExprNode {
 			case AND -> "integer {type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
 			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
-		file.println("data remove storage hlmcl:data stack[-1]");
+		function.popStack();
 	}
 	
 	@Override

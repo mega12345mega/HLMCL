@@ -2,6 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
 public class BlockStmtNode extends StmtNode {
@@ -18,8 +20,13 @@ public class BlockStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems) {
-		code.validate(problems);
+	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		code.validate(problems, datapack, function);
+	}
+	
+	@Override
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		code.compileTo(problems, datapack, function);
 	}
 	
 	@Override

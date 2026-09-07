@@ -2,6 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
 public abstract class Node {
@@ -16,7 +18,8 @@ public abstract class Node {
 		return context;
 	}
 	
-	public abstract void validate(ProblemList problems);
+	public abstract void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
+	public abstract void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
 	
 	@Override
 	public abstract String toString();

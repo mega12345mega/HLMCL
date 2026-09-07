@@ -46,12 +46,16 @@ public class Code {
 		return new CodePosition(this, lineCharIndices[line - 1] + column, line, column);
 	}
 	
+	public CodePosition getPosFromLineColumnOffset(int line, int column, int offset) {
+		return getPosFromIndex(getPosFromLineColumn(line, column).index() + offset);
+	}
+	
 	public CodePosition getPosFromTokenStart(Token token) {
 		return getPosFromLineColumn(token.getLine(), token.getCharPositionInLine());
 	}
 	
 	public CodePosition getPosFromTokenEnd(Token token) {
-		return getPosFromIndex(getPosFromTokenStart(token).index() + token.getText().length());
+		return getPosFromLineColumnOffset(token.getLine(), token.getCharPositionInLine(), token.getText().length());
 	}
 	
 }

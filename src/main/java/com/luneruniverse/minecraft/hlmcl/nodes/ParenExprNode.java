@@ -4,7 +4,8 @@ import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.MCFFile;
+import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
@@ -24,23 +25,23 @@ public class ParenExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems) {
-		expr.validate(problems);
+	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		expr.validate(problems, datapack, function);
 	}
 	
 	@Override
-	public PrimitiveType getType() {
-		return expr.getType();
+	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+		return expr.getType(datapack, function);
 	}
 	
 	@Override
-	public Optional<Tag<?>> preCompute() {
-		return expr.preCompute();
+	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
+		return expr.preCompute(datapack, function);
 	}
 	
 	@Override
-	public void compileTo(MCFFile file) {
-		expr.compileTo(file);
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		expr.compileTo(problems, datapack, function);
 	}
 	
 	@Override

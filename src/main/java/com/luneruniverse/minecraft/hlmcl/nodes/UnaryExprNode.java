@@ -4,7 +4,8 @@ import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.MCFFile;
+import com.luneruniverse.minecraft.hlmcl.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.Util;
@@ -38,8 +39,8 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems) {
-		PrimitiveType type = expr.getType();
+	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		PrimitiveType type = expr.getType(datapack, function);
 		
 		switch (op) {
 			case NEGATE -> {
@@ -55,15 +56,15 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType() {
-		return expr.getType();
+	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+		return expr.getType(datapack, function);
 	}
 	
 	@Override
-	public Optional<Tag<?>> preCompute() {
-		return expr.preCompute().map(valueTag -> {
+	public Optional<Tag<?>> preCompute(DatapackOutput datapack, FunctionOutput function) {
+		return expr.preCompute(datapack, function).map(valueTag -> {
 			return switch (op) {
-				case NEGATE -> switch (expr.getType()) {
+				case NEGATE -> switch (expr.getType(datapack, function)) {
 					case INT -> {
 						int value = ((IntTag) valueTag).asInt();
 						yield new IntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
@@ -81,11 +82,11 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(MCFFile file) {
-		expr.compileTo(file);
+	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		expr.compileTo(problems, datapack, function);
 		
-		file.println("data modify storage hlmcl:data stack[-1] set compute default " + switch (op) {
-			case NEGATE -> switch (expr.getType()) {
+		function.println("data modify storage hlmcl:data stack[-1] set compute default " + switch (op) {
+			case NEGATE -> switch (expr.getType(datapack, function)) {
 				case INT -> "integer";
 				case FLOAT -> "float";
 				default -> throw new AssertionError();

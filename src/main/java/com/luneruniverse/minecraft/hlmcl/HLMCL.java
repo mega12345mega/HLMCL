@@ -8,35 +8,23 @@ import org.antlr.v4.gui.TreeViewer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
-import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 
 public class HLMCL {
 	
 	public static void main(String[] args) {
-		HLMCL hlmcl = new HLMCL("5 + (2 * 3);");
-		hlmcl.showAntlrTree();
+		HLMCL hlmcl = new HLMCL("""
+				int num;
+				num := -4;
+				num := (num + 2);
+				""");
 		
-		if (!hlmcl.validate()) {
+		if (!hlmcl.compile()) {
 			System.err.println(hlmcl.getNiceProblemsString());
 			return;
 		}
 		
-		System.out.println(hlmcl.rootNode);
-		
-		ExprNode expr = ((ExprStmtNode) hlmcl.rootNode.getCode().getStmts().get(0)).getExpr();
-		System.out.println(expr.preCompute());
-		
-		MCFFile file = new MCFFile(hlmcl.problems);
-		expr.compileTo(file);
-		
-		if (hlmcl.hasProblems()) {
-			System.err.println(hlmcl.getNiceProblemsString());
-			return;
-		}
-		
-		System.out.println(file.getContents());
+		System.out.println(hlmcl.datapack.getFunction("main").getContents());
 	}
 	
 	private final Code code;
@@ -44,7 +32,8 @@ public class HLMCL {
 	
 	private HLMCLParser.RootContext rootCtx;
 	private RootNode rootNode;
-	private boolean validated;
+	private DatapackOutput datapack;
+	private boolean compiled;
 	
 	public HLMCL(String code) {
 		this.code = new Code(code);
@@ -111,17 +100,33 @@ public class HLMCL {
 	}
 	
 	public boolean validate() {
-		if (validated)
+		if (datapack != null)
 			return true;
 		if (!hlmclParse() || !problems.isEmpty())
 			return false;
 		
-		rootNode.validate(problems);
+		DatapackOutput datapack = new DatapackOutput();
+		rootNode.validate(problems, datapack, datapack.getFunction("main"));
 		
 		if (!problems.isEmpty())
 			return false;
 		
-		validated = true;
+		this.datapack = datapack;
+		return true;
+	}
+	
+	public boolean compile() {
+		if (compiled)
+			return true;
+		if (!validate() || !problems.isEmpty())
+			return false;
+		
+		rootNode.compileTo(problems, datapack, datapack.getFunction("main"));
+		
+		if (!problems.isEmpty())
+			return false;
+		
+		compiled = true;
 		return true;
 	}
 	

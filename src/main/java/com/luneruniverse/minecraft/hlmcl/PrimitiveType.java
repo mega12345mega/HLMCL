@@ -17,19 +17,19 @@ import net.querz.nbt.tag.StringTag;
 import net.querz.nbt.tag.Tag;
 
 public enum PrimitiveType {
-	BOOL,
-	BYTE,
-	SHORT,
-	INT,
-	LONG,
-	FLOAT,
-	DOUBLE,
-	STRING,
-	LIST,
-	BLIST,
-	ILIST,
-	LLIST,
-	COMPOUND;
+	BOOL(new ByteTag()),
+	BYTE(new ByteTag()),
+	SHORT(new ShortTag()),
+	INT(new IntTag()),
+	LONG(new LongTag()),
+	FLOAT(new FloatTag()),
+	DOUBLE(new DoubleTag()),
+	STRING(new StringTag()),
+	LIST(ListTag.createUnchecked(null)),
+	BLIST(new ByteArrayTag()),
+	ILIST(new IntArrayTag()),
+	LLIST(new LongArrayTag()),
+	COMPOUND(new CompoundTag());
 	
 	public static final EnumSet<PrimitiveType> LIKE_BOOL = EnumSet.of(BOOL);
 	public static final EnumSet<PrimitiveType> LIKE_INT = EnumSet.of(BYTE, SHORT, INT, LONG);
@@ -40,6 +40,17 @@ public enum PrimitiveType {
 	
 	public static final EnumSet<PrimitiveType> NUMBER = EnumSet.of(BYTE, SHORT, INT, LONG, FLOAT, DOUBLE);
 	public static final EnumSet<PrimitiveType> COMPLEX = EnumSet.of(LIST, BLIST, ILIST, LLIST, COMPOUND);
+	
+	public static PrimitiveType forTypeString(String type) {
+		if (!type.toLowerCase().equals(type))
+			return null;
+		
+		try {
+			return valueOf(type.toUpperCase());
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
 	
 	public static PrimitiveType forTag(Tag<?> tag) {
 		return switch (tag.getID()) {
@@ -59,8 +70,21 @@ public enum PrimitiveType {
 		};
 	}
 	
+	private final Tag<?> defaultValue;
+	
+	private PrimitiveType(Tag<?> defaultValue) {
+		this.defaultValue = defaultValue;
+	}
+	
 	public String getTypeString() {
 		return name().toLowerCase();
+	}
+	
+	public boolean isDefaultValue(Tag<?> value) {
+		return value.equals(defaultValue);
+	}
+	public Tag<?> newDefaultValue() {
+		return defaultValue.clone();
 	}
 	
 	public boolean isLikeBool() {

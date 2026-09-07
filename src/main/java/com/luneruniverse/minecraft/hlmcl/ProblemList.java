@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.antlr.v4.runtime.Token;
 
 public class ProblemList {
 	
@@ -26,11 +27,18 @@ public class ProblemList {
 		addProblem(new Problem(code.getPosFromIndex(startIndex), code.getPosFromIndex(endIndex), msg));
 	}
 	
-	public void addProblem(int startLine, int startColumn, int endLine, int endColumn, String msg, Throwable cause) {
-		addProblem(new Problem(code.getPosFromLineColumn(startLine, startColumn), code.getPosFromLineColumn(endLine, endColumn), msg, cause));
+	public void addProblem(int line, int column, int length, String msg, Throwable cause) {
+		addProblem(new Problem(code.getPosFromLineColumn(line, column), code.getPosFromLineColumnOffset(line, column, length), msg, cause));
 	}
-	public void addProblem(int startLine, int startColumn, int endLine, int endColumn, String msg) {
-		addProblem(new Problem(code.getPosFromLineColumn(startLine, startColumn), code.getPosFromLineColumn(endLine, endColumn), msg));
+	public void addProblem(int line, int column, int length, String msg) {
+		addProblem(new Problem(code.getPosFromLineColumn(line, column), code.getPosFromLineColumnOffset(line, column, length), msg));
+	}
+	
+	public void addProblem(Token token, String msg, Throwable cause) {
+		addProblem(new Problem(code.getPosFromTokenStart(token), code.getPosFromTokenEnd(token), msg, cause));
+	}
+	public void addProblem(Token token, String msg) {
+		addProblem(new Problem(code.getPosFromTokenStart(token), code.getPosFromTokenEnd(token), msg));
 	}
 	
 	public void addProblem(ParserRuleContext ctx, String msg, Throwable cause) {
