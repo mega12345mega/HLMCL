@@ -39,6 +39,9 @@ public enum PrimitiveType {
 	public static final EnumSet<PrimitiveType> LIKE_COMPOUND = EnumSet.of(COMPOUND);
 	
 	public static final EnumSet<PrimitiveType> NUMBER = EnumSet.of(BYTE, SHORT, INT, LONG, FLOAT, DOUBLE);
+	public static final EnumSet<PrimitiveType> SMALL_NUMBER = EnumSet.of(BYTE, SHORT, INT, FLOAT);
+	public static final EnumSet<PrimitiveType> BIG_NUMBER = EnumSet.of(LONG, DOUBLE);
+	
 	public static final EnumSet<PrimitiveType> COMPLEX = EnumSet.of(LIST, BLIST, ILIST, LLIST, COMPOUND);
 	
 	public static PrimitiveType forTypeString(String type) {
@@ -70,10 +73,10 @@ public enum PrimitiveType {
 		};
 	}
 	
-	private final Tag<?> defaultValue;
+	private final Tag<?> defaultTag;
 	
-	private PrimitiveType(Tag<?> defaultValue) {
-		this.defaultValue = defaultValue;
+	private PrimitiveType(Tag<?> defaultTag) {
+		this.defaultTag = defaultTag;
 	}
 	
 	public String getTypeString() {
@@ -88,11 +91,27 @@ public enum PrimitiveType {
 		throw new IllegalStateException("No number type for " + this);
 	}
 	
-	public boolean isDefaultValue(Tag<?> value) {
-		return value.equals(defaultValue);
+	public String getShortComputeTypeString() {
+		if (isLikeInt())
+			return "int";
+		if (isLikeFloat())
+			return "float";
+		throw new IllegalStateException("No compute type for " + this);
 	}
-	public Tag<?> newDefaultValue() {
-		return defaultValue.clone();
+	
+	public String getLongComputeTypeString() {
+		if (isLikeInt())
+			return "integer";
+		if (isLikeFloat())
+			return "float";
+		throw new IllegalStateException("No compute type for " + this);
+	}
+	
+	public boolean isDefaultTag(Tag<?> tag) {
+		return tag.equals(defaultTag);
+	}
+	public Tag<?> newDefaultTag() {
+		return defaultTag.clone();
 	}
 	
 	public boolean isLikeBool() {
@@ -117,7 +136,38 @@ public enum PrimitiveType {
 	public boolean isNumber() {
 		return NUMBER.contains(this);
 	}
+	public boolean isSmallNumber() {
+		return SMALL_NUMBER.contains(this);
+	}
+	public boolean isBigNumber() {
+		return BIG_NUMBER.contains(this);
+	}
+	
 	public boolean isComplex() {
 		return COMPLEX.contains(this);
+	}
+	
+	public Tag<?> newIntTag(int value) {
+		if (!isLikeInt())
+			throw new IllegalStateException("Not an int-like number");
+		
+		return switch (this) {
+			case BYTE -> new ByteTag((byte) value);
+			case SHORT -> new ShortTag((short) value);
+			case INT -> new IntTag(value);
+			case LONG -> new LongTag(value);
+			default -> throw new AssertionError();
+		};
+	}
+	
+	public Tag<?> newFloatTag(float value) {
+		if (!isLikeFloat())
+			throw new IllegalStateException("Not an float-like number");
+		
+		return switch (this) {
+			case FLOAT -> new FloatTag(value);
+			case DOUBLE -> new DoubleTag(value);
+			default -> throw new AssertionError();
+		};
 	}
 }

@@ -10,8 +10,7 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.ByteTag;
-import net.querz.nbt.tag.FloatTag;
-import net.querz.nbt.tag.IntTag;
+import net.querz.nbt.tag.NumberTag;
 import net.querz.nbt.tag.Tag;
 
 public class UnaryExprNode extends ExprNode {
@@ -44,9 +43,10 @@ public class UnaryExprNode extends ExprNode {
 		
 		switch (op) {
 			case NEGATE -> {
-				// TODO support all number types
-				if (type != PrimitiveType.INT && type != PrimitiveType.FLOAT)
-					problems.addProblem(getCtx(), "Not the type 'int' or 'float': " + type.getTypeString());
+				if (!type.isNumber())
+					problems.addProblem(getCtx(), "Not a number type: " + type.getTypeString());
+				if (type.isBigNumber())
+					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + type.getTypeString());
 			}
 			case NOT -> {
 				if (!type.isLikeBool())
@@ -67,11 +67,7 @@ public class UnaryExprNode extends ExprNode {
 		PrimitiveType type = expr.getType(datapack, function);
 		
 		function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default " + switch (op) {
-			case NEGATE -> switch (type) {
-				case INT -> "integer";
-				case FLOAT -> "float";
-				default -> throw new AssertionError();
-			} + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
+			case NEGATE -> type.getLongComputeTypeString() + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 			case NOT -> "integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
 		});
 	}
@@ -101,18 +97,19 @@ public class UnaryExprNode extends ExprNode {
 		Tag<?> valueTag = expr.calcConstant(datapack, function);
 		
 		return switch (op) {
-			case NEGATE -> switch (expr.getType(datapack, function)) {
-				case INT -> {
-					int value = ((IntTag) valueTag).asInt();
-					yield new IntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
-				}
-				case FLOAT -> {
-					float value = ((FloatTag) valueTag).asFloat();
+			case NEGATE -> {
+				PrimitiveType type = expr.getType(datapack, function);
+				if (type.isLikeInt()) {
+					int value = ((NumberTag<?>) valueTag).asInt();
+					yield type.newIntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
+				} else if (type.isLikeFloat()) {
+					float value = ((NumberTag<?>) valueTag).asFloat();
 					float output = 0 - value;
-					yield new FloatTag(Float.isFinite(output) ? output : 0);
+					yield type.newFloatTag(Float.isFinite(output) ? output : 0);
+				} else {
+					throw new AssertionError();
 				}
-				default -> throw new AssertionError();
-			};
+			}
 			case NOT -> new ByteTag(!((ByteTag) valueTag).asBoolean());
 		};
 	}

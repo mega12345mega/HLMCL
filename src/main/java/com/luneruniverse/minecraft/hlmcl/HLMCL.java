@@ -15,7 +15,7 @@ public class HLMCL {
 	
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
-				bool output := "asdf" = "asdf";
+				byte output := #127b# + #1b#;
 				""",
 				HLMCLOptions.builder().build());
 		

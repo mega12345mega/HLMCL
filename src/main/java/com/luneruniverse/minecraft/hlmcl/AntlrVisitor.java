@@ -119,7 +119,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		}
 		
 		if (ctx.value == null)
-			value = new LiteralExprNode(ctx, type, type.newDefaultValue());
+			value = new LiteralExprNode(ctx, type, type.newDefaultTag());
 		else
 			value = visitExpr(ctx.value);
 		

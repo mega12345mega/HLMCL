@@ -11,8 +11,6 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 import net.querz.nbt.tag.ByteTag;
-import net.querz.nbt.tag.FloatTag;
-import net.querz.nbt.tag.IntTag;
 import net.querz.nbt.tag.NumberTag;
 import net.querz.nbt.tag.Tag;
 
@@ -71,14 +69,17 @@ public class BinaryExprNode extends ExprNode {
 		
 		switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				// TODO support all number types
-				if (leftType != PrimitiveType.INT && leftType != PrimitiveType.FLOAT)
-					problems.addProblem(getCtx(), "Not the type 'int' or 'float': " + leftType.getTypeString());
+				if (!leftType.isNumber())
+					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
+				if (leftType.isBigNumber())
+					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + leftType.getTypeString());
 			}
 			case EQUALS, NOT_EQUALS -> {}
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!leftType.isNumber())
 					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
+				if (leftType.isBigNumber())
+					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + leftType.getTypeString());
 			}
 			case AND, OR -> {
 				if (!leftType.isLikeBool())
@@ -112,7 +113,7 @@ public class BinaryExprNode extends ExprNode {
 		
 		function.println("execute store result storage hlmcl:data stack[-2] " + inputType.getNumberTypeString() + " 1 run compute default " + switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				String type = (inputType == PrimitiveType.INT ? "integer" : "float");
+				String type = inputType.getLongComputeTypeString();
 				String provider = switch (op) {
 					case ADD -> "add";
 					case SUBTRACT -> "sub";
@@ -129,7 +130,7 @@ public class BinaryExprNode extends ExprNode {
 			}
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				String type = (inputType.isLikeFloat() ? "float" : "int");
+				String type = inputType.getShortComputeTypeString();
 				String boundType = (op == Operator.LESS_THAN || op == Operator.GREATER_THAN_OR_EQUALS ? "min" : "max");
 				String result = (op == Operator.LESS_THAN_OR_EQUALS || op == Operator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
 				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
@@ -170,11 +171,12 @@ public class BinaryExprNode extends ExprNode {
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				if (leftExpr.getType(datapack, function) == PrimitiveType.INT) {
+				PrimitiveType inputType = leftExpr.getType(datapack, function);
+				if (inputType.isLikeInt()) {
 					try {
-						int leftValue = ((IntTag) leftTag).asInt();
-						int rightValue = ((IntTag) rightTag).asInt();
-						yield new IntTag(switch (op) {
+						int leftValue = ((NumberTag<?>) leftTag).asInt();
+						int rightValue = ((NumberTag<?>) rightTag).asInt();
+						yield inputType.newIntTag(switch (op) {
 							case ADD -> Math.addExact(leftValue, rightValue);
 							case SUBTRACT -> Math.subtractExact(leftValue, rightValue);
 							case MULTIPLY -> Math.multiplyExact(leftValue, rightValue);
@@ -182,11 +184,11 @@ public class BinaryExprNode extends ExprNode {
 							default -> throw new AssertionError();
 						});
 					} catch (ArithmeticException e) {
-						yield new IntTag(0);
+						yield inputType.newDefaultTag();
 					}
-				} else {
-					float leftValue = ((FloatTag) leftTag).asFloat();
-					float rightValue = ((FloatTag) rightTag).asFloat();
+				} else if (inputType.isLikeFloat()) {
+					float leftValue = ((NumberTag<?>) leftTag).asFloat();
+					float rightValue = ((NumberTag<?>) rightTag).asFloat();
 					float output = switch (op) {
 						case ADD -> leftValue + rightValue;
 						case SUBTRACT -> leftValue - rightValue;
@@ -195,8 +197,10 @@ public class BinaryExprNode extends ExprNode {
 						default -> throw new AssertionError();
 					};
 					if (Float.isFinite(output))
-						yield new FloatTag(output);
-					yield new FloatTag(0);
+						yield inputType.newFloatTag(output);
+					yield inputType.newDefaultTag();
+				} else {
+					throw new AssertionError();
 				}
 			}
 			case EQUALS -> new ByteTag(leftTag.equals(rightTag));
