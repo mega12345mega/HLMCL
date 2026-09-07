@@ -8,6 +8,7 @@ import org.antlr.v4.gui.TreeViewer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
+import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 
@@ -24,8 +25,11 @@ public class HLMCL {
 		
 		System.out.println(hlmcl.rootNode);
 		
+		ExprNode expr = ((ExprStmtNode) hlmcl.rootNode.getCode().getStmts().get(0)).getExpr();
+		System.out.println(expr.preCompute());
+		
 		MCFFile file = new MCFFile(hlmcl.problems);
-		((ExprStmtNode) hlmcl.rootNode.getCode().getStmts().get(0)).getExpr().compileTo(file);
+		expr.compileTo(file);
 		
 		if (hlmcl.hasProblems()) {
 			System.err.println(hlmcl.getNiceProblemsString());

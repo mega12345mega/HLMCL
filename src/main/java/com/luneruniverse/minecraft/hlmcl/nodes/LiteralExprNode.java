@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
@@ -28,6 +29,11 @@ public class LiteralExprNode extends ExprNode {
 	@Override
 	public PrimitiveType getType() {
 		return type;
+	}
+	
+	@Override
+	public Optional<Tag<?>> preCompute() {
+		return Optional.of(nbt);
 	}
 	
 	@Override

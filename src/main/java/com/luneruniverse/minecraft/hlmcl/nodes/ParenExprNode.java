@@ -1,10 +1,14 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Optional;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+
+import net.querz.nbt.tag.Tag;
 
 public class ParenExprNode extends ExprNode {
 	
@@ -27,6 +31,11 @@ public class ParenExprNode extends ExprNode {
 	@Override
 	public PrimitiveType getType() {
 		return expr.getType();
+	}
+	
+	@Override
+	public Optional<Tag<?>> preCompute() {
+		return expr.preCompute();
 	}
 	
 	@Override

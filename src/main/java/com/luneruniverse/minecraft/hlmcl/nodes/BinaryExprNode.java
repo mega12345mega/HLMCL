@@ -1,10 +1,18 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Optional;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.Util;
+
+import net.querz.nbt.tag.FloatTag;
+import net.querz.nbt.tag.IntTag;
+import net.querz.nbt.tag.NumberTag;
+import net.querz.nbt.tag.Tag;
 
 public class BinaryExprNode extends ExprNode {
 	
@@ -87,6 +95,61 @@ public class BinaryExprNode extends ExprNode {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType();
 			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
 		};
+	}
+	
+	@Override
+	public Optional<Tag<?>> preCompute() {
+		return leftExpr.preCompute().flatMap(leftTag -> {
+			return rightExpr.preCompute().map(rightTag -> {
+				return switch (op) {
+					case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
+						if (leftExpr.getType() == PrimitiveType.INT) {
+							try {
+								int leftValue = ((IntTag) leftTag).asInt();
+								int rightValue = ((IntTag) rightTag).asInt();
+								yield new IntTag(switch (op) {
+									case ADD -> Math.addExact(leftValue, rightValue);
+									case SUBTRACT -> Math.subtractExact(leftValue, rightValue);
+									case MULTIPLY -> Math.multiplyExact(leftValue, rightValue);
+									case DIVIDE -> leftValue / rightValue;
+									default -> throw new AssertionError();
+								});
+							} catch (ArithmeticException e) {
+								yield new IntTag(0);
+							}
+						} else {
+							float leftValue = ((FloatTag) leftTag).asFloat();
+							float rightValue = ((FloatTag) rightTag).asFloat();
+							float output = switch (op) {
+								case ADD -> leftValue + rightValue;
+								case SUBTRACT -> leftValue - rightValue;
+								case MULTIPLY -> leftValue * rightValue;
+								case DIVIDE -> leftValue / rightValue;
+								default -> throw new AssertionError();
+							};
+							if (Float.isFinite(output))
+								yield new FloatTag(output);
+							yield new FloatTag(0);
+						}
+					}
+					case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+						@SuppressWarnings("unchecked")
+						int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
+						yield new IntTag(switch (op) {
+							case EQUALS -> comparison == 0;
+							case NOT_EQUALS -> comparison != 0;
+							case LESS_THAN -> comparison < 0;
+							case LESS_THAN_OR_EQUALS -> comparison <= 0;
+							case GREATER_THAN -> comparison > 0;
+							case GREATER_THAN_OR_EQUALS -> comparison >= 0;
+							default -> throw new AssertionError();
+						} ? 1 : 0);
+					}
+					case AND -> new IntTag(Util.asBoolean(leftTag) && Util.asBoolean(rightTag) ? 1 : 0);
+					case OR -> new IntTag(Util.asBoolean(leftTag) || Util.asBoolean(rightTag) ? 1 : 0);
+				};
+			});
+		});
 	}
 	
 	@Override

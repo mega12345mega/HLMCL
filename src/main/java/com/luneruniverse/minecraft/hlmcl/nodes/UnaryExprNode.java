@@ -1,10 +1,17 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Optional;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.Util;
+
+import net.querz.nbt.tag.FloatTag;
+import net.querz.nbt.tag.IntTag;
+import net.querz.nbt.tag.Tag;
 
 public class UnaryExprNode extends ExprNode {
 	
@@ -50,6 +57,27 @@ public class UnaryExprNode extends ExprNode {
 	@Override
 	public PrimitiveType getType() {
 		return expr.getType();
+	}
+	
+	@Override
+	public Optional<Tag<?>> preCompute() {
+		return expr.preCompute().map(valueTag -> {
+			return switch (op) {
+				case NEGATE -> switch (expr.getType()) {
+					case INT -> {
+						int value = ((IntTag) valueTag).asInt();
+						yield new IntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
+					}
+					case FLOAT -> {
+						float value = ((FloatTag) valueTag).asFloat();
+						float output = 0 - value;
+						yield new FloatTag(Float.isFinite(output) ? output : 0);
+					}
+					default -> throw new AssertionError();
+				};
+				case NOT -> new IntTag(Util.asBoolean(valueTag) ? 0 : 1);
+			};
+		});
 	}
 	
 	@Override
