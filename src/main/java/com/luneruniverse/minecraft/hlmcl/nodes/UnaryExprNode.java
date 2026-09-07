@@ -6,10 +6,10 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
+import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.FloatTag;
 import net.querz.nbt.tag.IntTag;
 import net.querz.nbt.tag.Tag;
@@ -64,8 +64,10 @@ public class UnaryExprNode extends ExprNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
 		
-		function.println("data modify storage hlmcl:data stack[-1] set compute default " + switch (op) {
-			case NEGATE -> switch (expr.getType(datapack, function)) {
+		PrimitiveType type = expr.getType(datapack, function);
+		
+		function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default " + switch (op) {
+			case NEGATE -> switch (type) {
 				case INT -> "integer";
 				case FLOAT -> "float";
 				default -> throw new AssertionError();
@@ -111,7 +113,7 @@ public class UnaryExprNode extends ExprNode {
 				}
 				default -> throw new AssertionError();
 			};
-			case NOT -> new IntTag(Util.asBoolean(valueTag) ? 0 : 1);
+			case NOT -> new ByteTag(!((ByteTag) valueTag).asBoolean());
 		};
 	}
 	

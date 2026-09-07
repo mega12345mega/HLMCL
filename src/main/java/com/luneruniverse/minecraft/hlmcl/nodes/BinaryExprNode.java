@@ -7,10 +7,10 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
+import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.FloatTag;
 import net.querz.nbt.tag.IntTag;
 import net.querz.nbt.tag.NumberTag;
@@ -98,10 +98,10 @@ public class BinaryExprNode extends ExprNode {
 		rightExpr.compileTo(problems, datapack, function);
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS) {
-			function.println("execute store result storage hlmcl:data stack[-2] int 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
+			function.println("execute store result storage hlmcl:data stack[-2] byte 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
 			function.popStack();
 			if (op == Operator.EQUALS)
-				function.println("data modify storage hlmcl:data stack[-1] set compute default integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+				function.println("execute store result storage hlmcl:data stack[-1] byte 1 run compute default integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
 			return;
 		}
 		
@@ -110,7 +110,7 @@ public class BinaryExprNode extends ExprNode {
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
 		
-		function.println("data modify storage hlmcl:data stack[-2] set compute default " + switch (op) {
+		function.println("execute store result storage hlmcl:data stack[-2] " + inputType.getNumberTypeString() + " 1 run compute default " + switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				String type = (inputType == PrimitiveType.INT ? "integer" : "float");
 				String provider = switch (op) {
@@ -199,21 +199,21 @@ public class BinaryExprNode extends ExprNode {
 					yield new FloatTag(0);
 				}
 			}
-			case EQUALS -> new IntTag(leftTag.equals(rightTag) ? 1 : 0);
-			case NOT_EQUALS -> new IntTag(leftTag.equals(rightTag) ? 0 : 1);
+			case EQUALS -> new ByteTag(leftTag.equals(rightTag));
+			case NOT_EQUALS -> new ByteTag(!leftTag.equals(rightTag));
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				@SuppressWarnings("unchecked")
 				int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
-				yield new IntTag(switch (op) {
+				yield new ByteTag(switch (op) {
 					case LESS_THAN -> comparison < 0;
 					case LESS_THAN_OR_EQUALS -> comparison <= 0;
 					case GREATER_THAN -> comparison > 0;
 					case GREATER_THAN_OR_EQUALS -> comparison >= 0;
 					default -> throw new AssertionError();
-				} ? 1 : 0);
+				});
 			}
-			case AND -> new IntTag(Util.asBoolean(leftTag) && Util.asBoolean(rightTag) ? 1 : 0);
-			case OR -> new IntTag(Util.asBoolean(leftTag) || Util.asBoolean(rightTag) ? 1 : 0);
+			case AND -> new ByteTag(((ByteTag) leftTag).asBoolean() && ((ByteTag) rightTag).asBoolean());
+			case OR -> new ByteTag(((ByteTag) leftTag).asBoolean() || ((ByteTag) rightTag).asBoolean());
 		};
 	}
 	

@@ -80,6 +80,14 @@ public enum PrimitiveType {
 		return name().toLowerCase();
 	}
 	
+	public String getNumberTypeString() {
+		if (isNumber())
+			return getTypeString();
+		if (isLikeBool())
+			return "byte";
+		throw new IllegalStateException("No number type for " + this);
+	}
+	
 	public boolean isDefaultValue(Tag<?> value) {
 		return value.equals(defaultValue);
 	}
