@@ -206,7 +206,26 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public AssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
-		return new AssignmentExprNode(ctx, ctx.name.getText(), visitExpr(ctx.value));
+		ExprNode right = visitExpr(ctx.value);
+		ExprNode value;
+		
+		if (ctx.op.getType() == HLMCLParser.COLON) {
+			value = right;
+		} else {
+			BinaryExprNode.Operator op = switch (ctx.op.getType()) {
+				case HLMCLParser.ADD -> BinaryExprNode.Operator.ADD;
+				case HLMCLParser.SUBTRACT -> BinaryExprNode.Operator.SUBTRACT;
+				case HLMCLParser.MULTIPLY -> BinaryExprNode.Operator.MULTIPLY;
+				case HLMCLParser.DIVIDE -> BinaryExprNode.Operator.DIVIDE;
+				case HLMCLParser.AND -> BinaryExprNode.Operator.AND;
+				case HLMCLParser.OR -> BinaryExprNode.Operator.OR;
+				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
+			};
+			
+			value = new BinaryExprNode(ctx, op, new ReferenceExprNode(ctx, ctx.name.getText()), right);
+		}
+		
+		return new AssignmentExprNode(ctx, ctx.name.getText(), value);
 	}
 	
 	@Override

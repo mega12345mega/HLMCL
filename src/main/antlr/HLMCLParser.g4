@@ -24,7 +24,7 @@ expr:
 	| left=expr (((NOT | LESS_THAN | GREATER_THAN)? EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| name=IDENTIFIER COLON EQUALS value=expr # AssignmentExpr
+	| name=IDENTIFIER op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS value=expr # AssignmentExpr
 	| IDENTIFIER # ReferenceExpr
 	| literal # LiteralExpr
 	;
