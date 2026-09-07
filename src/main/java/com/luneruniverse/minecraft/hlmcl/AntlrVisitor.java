@@ -32,16 +32,14 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.TypeContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
-import com.luneruniverse.minecraft.hlmcl.nodes.AtomExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.AtomNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.CodeNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.LiteralAtomNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.LiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.Node;
-import com.luneruniverse.minecraft.hlmcl.nodes.ParenAtomNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.ParenExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
@@ -181,51 +179,51 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public AtomExprNode visitAtomExpr(AtomExprContext ctx) {
-		return new AtomExprNode(ctx, visitAtom(ctx.atom()));
+	public ExprNode visitAtomExpr(AtomExprContext ctx) {
+		return visitAtom(ctx.atom());
 	}
 	
-	public AtomNode visitAtom(AtomContext ctx) {
-		return (AtomNode) ctx.accept(this);
-	}
-	
-	@Override
-	public ParenAtomNode visitParenAtom(ParenAtomContext ctx) {
-		return new ParenAtomNode(ctx, visitExpr(ctx.expr()));
+	public ExprNode visitAtom(AtomContext ctx) {
+		return (ExprNode) ctx.accept(this);
 	}
 	
 	@Override
-	public LiteralAtomNode visitLiteralAtom(LiteralAtomContext ctx) {
+	public ParenExprNode visitParenAtom(ParenAtomContext ctx) {
+		return new ParenExprNode(ctx, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public LiteralExprNode visitLiteralAtom(LiteralAtomContext ctx) {
 		return visitLiteral(ctx.literal());
 	}
 	
-	public LiteralAtomNode visitLiteral(LiteralContext ctx) {
-		return (LiteralAtomNode) ctx.accept(this);
+	public LiteralExprNode visitLiteral(LiteralContext ctx) {
+		return (LiteralExprNode) ctx.accept(this);
 	}
 	
 	@Override
-	public LiteralAtomNode visitNBT(NBTContext ctx) {
+	public LiteralExprNode visitNBT(NBTContext ctx) {
 		Tag<?> nbt;
 		try {
 			nbt = SNBTUtil.fromSNBT(unwrapSNBT(ctx.NBT_LITERAL().getText()));
 		} catch (ParseException e) {
 			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
-			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
+			return new LiteralExprNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		} catch (IOException e) {
 			// Impossible
 			problems.addProblem(ctx, "SNBT parser had an internal error", e);
-			return new LiteralAtomNode(ctx, PrimitiveType.BYTE, new ByteTag());
+			return new LiteralExprNode(ctx, PrimitiveType.BYTE, new ByteTag());
 		}
-		return new LiteralAtomNode(ctx, PrimitiveType.forTag(nbt), nbt);
+		return new LiteralExprNode(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
 	
 	@Override
-	public LiteralAtomNode visitString(StringContext ctx) {
-		return new LiteralAtomNode(ctx, PrimitiveType.STRING, new StringTag(unwrapString(ctx, ctx.STRING_LITERAL().getText())));
+	public LiteralExprNode visitString(StringContext ctx) {
+		return new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(unwrapString(ctx, ctx.STRING_LITERAL().getText())));
 	}
 	
 	@Override
-	public LiteralAtomNode visitFloat(FloatContext ctx) {
+	public LiteralExprNode visitFloat(FloatContext ctx) {
 		float value;
 		try {
 			value = Float.parseFloat(ctx.getText());
@@ -233,26 +231,26 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 				throw new NumberFormatException();
 		} catch (NumberFormatException e) {
 			problems.addProblem(ctx, "Float is out of range");
-			return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag());
+			return new LiteralExprNode(ctx, PrimitiveType.FLOAT, new FloatTag());
 		}
-		return new LiteralAtomNode(ctx, PrimitiveType.FLOAT, new FloatTag(value));
+		return new LiteralExprNode(ctx, PrimitiveType.FLOAT, new FloatTag(value));
 	}
 	
 	@Override
-	public LiteralAtomNode visitInteger(IntegerContext ctx) {
+	public LiteralExprNode visitInteger(IntegerContext ctx) {
 		int value;
 		try {
 			value = Integer.parseInt(ctx.NUMBER_LITERAL().getText());
 		} catch (NumberFormatException e) {
 			problems.addProblem(ctx, "Integer is out of range");
-			return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag());
+			return new LiteralExprNode(ctx, PrimitiveType.INT, new IntTag());
 		}
-		return new LiteralAtomNode(ctx, PrimitiveType.INT, new IntTag(value));
+		return new LiteralExprNode(ctx, PrimitiveType.INT, new IntTag(value));
 	}
 	
 	@Override
-	public LiteralAtomNode visitBoolean(BooleanContext ctx) {
-		return new LiteralAtomNode(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
+	public LiteralExprNode visitBoolean(BooleanContext ctx) {
+		return new LiteralExprNode(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
 	}
 	
 	@Override

@@ -11,12 +11,12 @@ import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import net.querz.nbt.io.SNBTUtil;
 import net.querz.nbt.tag.Tag;
 
-public class LiteralAtomNode extends AtomNode {
+public class LiteralExprNode extends ExprNode {
 	
 	private final PrimitiveType type;
 	private final Tag<?> nbt;
 	
-	public LiteralAtomNode(ParserRuleContext context, PrimitiveType type, Tag<?> nbt) {
+	public LiteralExprNode(ParserRuleContext context, PrimitiveType type, Tag<?> nbt) {
 		super(context);
 		this.type = type;
 		this.nbt = nbt;
@@ -42,7 +42,7 @@ public class LiteralAtomNode extends AtomNode {
 	
 	@Override
 	public String toString() {
-		return "literal_atom";
+		return "literal_expr";
 	}
 	
 }

@@ -6,11 +6,11 @@ import com.luneruniverse.minecraft.hlmcl.MCFFile;
 import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.ProblemList;
 
-public class ParenAtomNode extends AtomNode {
+public class ParenExprNode extends ExprNode {
 	
 	private final ExprNode expr;
 	
-	public ParenAtomNode(ParserRuleContext context, ExprNode expr) {
+	public ParenExprNode(ParserRuleContext context, ExprNode expr) {
 		super(context);
 		this.expr = expr;
 	}
@@ -36,7 +36,7 @@ public class ParenAtomNode extends AtomNode {
 	
 	@Override
 	public String toString() {
-		return "(paren_atom " + expr + ")";
+		return "(paren_expr " + expr + ")";
 	}
 	
 }
