@@ -22,8 +22,12 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 public class HLMCL {
 	
 	public static void main(String[] args) throws IOException {
-		if (args.length != 4) {
-			System.out.println("Usage: <file to compile> <datapack directory> <description json> <namespace>");
+		if (args.length < 4) {
+			System.out.print("""
+					Usage: <file to compile> <datapack directory> <description json> <namespace> [flags...]
+					Flags:
+						--simplify=(true|false)
+					""");
 			return;
 		}
 		
@@ -56,7 +60,44 @@ public class HLMCL {
 			return;
 		}
 		
-		HLMCL hlmcl = new HLMCL(code, HLMCLOptions.builder().build());
+		HLMCLOptions.Builder options = HLMCLOptions.builder();
+		
+		for (int i = 4; i < args.length; i++) {
+			String arg = args[i];
+			int equalsIndex = arg.indexOf('=');
+			
+			String flag;
+			String value;
+			
+			if (equalsIndex == -1) {
+				flag = arg;
+				value = null;
+			} else {
+				flag = arg.substring(0, equalsIndex);
+				value = arg.substring(equalsIndex + 1);
+			}
+			
+			switch (flag) {
+				case "--simplify" -> {
+					if (value == null) {
+						System.out.println("Missing value for --simplify");
+						return;
+					}
+					if (!value.equals("true") && !value.equals("false")) {
+						System.out.println("Invalid value for --simplify: " + value);
+						return;
+					}
+					
+					options.withSimplify(value.equals("true"));
+				}
+				default -> {
+					System.out.println("Unknown flag: " + flag);
+					return;
+				}
+			}
+		}
+		
+		HLMCL hlmcl = new HLMCL(code, options.build());
 		
 		if (!hlmcl.compile()) {
 			System.err.println(hlmcl.getNiceProblemsString());
