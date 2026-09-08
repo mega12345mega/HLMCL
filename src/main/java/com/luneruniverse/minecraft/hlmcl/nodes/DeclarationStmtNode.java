@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -23,26 +22,26 @@ public class DeclarationStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void validate(ProblemList problems, FunctionOutput function) {
 		if (function.hasLocalVar(name))
 			problems.addProblem(getCtx(), "Duplicate local variable");
 		else
 			function.addLocalVar(name, getCtx(), type);
 		
-		value.validate(problems, datapack, function);
+		value.validate(problems, function);
 		
-		Type valueType = value.getType(datapack, function);
+		Type valueType = value.getType(function);
 		if (!type.isSuperSetOf(valueType))
 			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + type.getTypeString() + "': " + valueType.getTypeString());
 	}
 	
 	@Override
-	public DeclarationStmtNode simplify(DatapackOutput datapack, FunctionOutput function) {
-		ExprNode simplifiedValue = value.simplify(datapack, function);
+	public DeclarationStmtNode simplify(FunctionOutput function) {
+		ExprNode simplifiedValue = value.simplify(function);
 		DeclarationStmtNode simplified = new DeclarationStmtNode(getCtx(), type, name, simplifiedValue);
 		
-		if (simplifiedValue.isConstant(datapack, function))
-			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(datapack, function));
+		if (simplifiedValue.isConstant(function))
+			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(function));
 		else
 			function.getLocalVar(name).setValueUnknown();
 		
@@ -50,8 +49,8 @@ public class DeclarationStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		value.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		value.compileTo(problems, function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 		function.printPopStack();
 	}

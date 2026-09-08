@@ -7,7 +7,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -27,15 +26,15 @@ public class LiteralExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {}
+	public void validate(ProblemList problems, FunctionOutput function) {}
 	
 	@Override
-	public LiteralExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+	public LiteralExprNode simplifyNonConstant(FunctionOutput function) {
 		throw new AssertionError();
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void compileTo(ProblemList problems, FunctionOutput function) {
 		try {
 			function.println("data modify storage hlmcl:data stack append value " + SNBTUtil.toSNBT(nbt));
 		} catch (IOException e) {
@@ -55,17 +54,17 @@ public class LiteralExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Type getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(FunctionOutput function) {
 		return type;
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+	public boolean isConstant(FunctionOutput function) {
 		return true;
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+	public Tag<?> calcConstant(FunctionOutput function) {
 		return nbt;
 	}
 	

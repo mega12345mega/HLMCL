@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
@@ -23,18 +22,18 @@ public class ReferenceExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void validate(ProblemList problems, FunctionOutput function) {
 		if (!function.hasLocalVar(name))
 			problems.addProblem(getCtx(), "Variable is not defined");
 	}
 	
 	@Override
-	public ReferenceExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
+	public ReferenceExprNode simplifyNonConstant(FunctionOutput function) {
 		return this;
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void compileTo(ProblemList problems, FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
 	}
 	
@@ -49,19 +48,19 @@ public class ReferenceExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Type getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(FunctionOutput function) {
 		if (!function.hasLocalVar(name))
 			return AnyType.INSTANCE;
 		return function.getLocalVar(name).getType();
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
+	public boolean isConstant(FunctionOutput function) {
 		return function.getLocalVar(name).hasKnownValue();
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
+	public Tag<?> calcConstant(FunctionOutput function) {
 		return function.getLocalVar(name).getKnownValue();
 	}
 	

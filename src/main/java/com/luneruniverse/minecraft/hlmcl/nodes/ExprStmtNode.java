@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
@@ -23,18 +22,18 @@ public class ExprStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		expr.validate(problems, function);
 	}
 	
 	@Override
-	public ExprStmtNode simplify(DatapackOutput datapack, FunctionOutput function) {
-		return new ExprStmtNode(getCtx(), expr.simplify(datapack, function));
+	public ExprStmtNode simplify(FunctionOutput function) {
+		return new ExprStmtNode(getCtx(), expr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		expr.compileTo(problems, function);
 		function.printPopStack();
 	}
 	

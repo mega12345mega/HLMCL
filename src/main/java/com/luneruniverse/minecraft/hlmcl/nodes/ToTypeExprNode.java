@@ -5,7 +5,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -27,10 +26,10 @@ public class ToTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		expr.validate(problems, function);
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		
 		if (exprType.isAny()) {
 			problems.addProblem(getCtx(), "Type of argument is unknown");
@@ -57,15 +56,15 @@ public class ToTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public ToTypeExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		return new ToTypeExprNode(getCtx(), type, expr.simplify(datapack, function));
+	public ToTypeExprNode simplifyNonConstant(FunctionOutput function) {
+		return new ToTypeExprNode(getCtx(), type, expr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		expr.compileTo(problems, function);
 		
-		PrimitiveType inputType = expr.getType(datapack, function).asPrimitive();
+		PrimitiveType inputType = expr.getType(function).asPrimitive();
 		
 		if (type == inputType)
 			return;
@@ -97,19 +96,19 @@ public class ToTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public PrimitiveType getType(FunctionOutput function) {
 		return type;
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		return expr.isConstant(datapack, function);
+	public boolean isConstant(FunctionOutput function) {
+		return expr.isConstant(function);
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		PrimitiveType inputType = expr.getType(datapack, function).asPrimitive();
-		Tag<?> inputTag = expr.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		PrimitiveType inputType = expr.getType(function).asPrimitive();
+		Tag<?> inputTag = expr.calcConstant(function);
 		
 		if (type == inputType)
 			return inputTag;

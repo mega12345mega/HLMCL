@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 import javax.swing.JFrame;
@@ -8,6 +11,9 @@ import org.antlr.v4.gui.TreeViewer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonSyntaxException;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
@@ -15,19 +21,49 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
 public class HLMCL {
 	
-	public static void main(String[] args) {
-		HLMCL hlmcl = new HLMCL("""
-				any value := 0;
-				bool output := is:byte(value);
-				""",
-				HLMCLOptions.builder().build());
+	public static void main(String[] args) throws IOException {
+		if (args.length != 4) {
+			System.out.println("Usage: <file to compile> <datapack directory> <description json> <namespace>");
+			return;
+		}
+		
+		Path file = Path.of(args[0]);
+		if (!Files.exists(file)) {
+			System.out.println("File doesn't exist: " + file);
+			return;
+		}
+		String code = Files.readString(file);
+		
+		Path directory = Path.of(args[1]);
+		if (!Files.exists(directory))
+			Files.createDirectories(directory);
+		
+		JsonElement description;
+		try {
+			description = new Gson().fromJson(args[2], JsonElement.class);
+		} catch (JsonSyntaxException e) {
+			System.out.println("Invalid json: " + args[2]);
+			return;
+		}
+		
+		String namespace = args[3];
+		if (!namespace.matches("[a-z0-9_.-]+") || namespace.equals(".") || namespace.equals("..")) {
+			System.out.println("Invalid namespace: " + namespace);
+			return;
+		}
+		if (namespace.equals("hlmcl")) {
+			System.out.println("Reserved namespace: " + namespace);
+			return;
+		}
+		
+		HLMCL hlmcl = new HLMCL(code, HLMCLOptions.builder().build());
 		
 		if (!hlmcl.compile()) {
 			System.err.println(hlmcl.getNiceProblemsString());
 			return;
 		}
 		
-		System.out.println(hlmcl.datapack.getFunction("main").getContents());
+		hlmcl.writeDatapack(directory, description, namespace);
 	}
 	
 	private final Code code;
@@ -112,7 +148,7 @@ public class HLMCL {
 			return false;
 		
 		DatapackOutput datapack = new DatapackOutput();
-		rootNode.validate(problems, datapack, datapack.getFunction("main"));
+		rootNode.validate(problems, datapack.getFunction("main"));
 		
 		if (!problems.isEmpty())
 			return false;
@@ -132,11 +168,11 @@ public class HLMCL {
 			return true;
 		}
 		
-		simplifiedRootNode = rootNode.simplify(datapack, datapack.getFunction("main"));
+		simplifiedRootNode = rootNode.simplify(datapack.getFunction("main"));
 		
 		ProblemList testProblems = new ProblemList(code);
 		DatapackOutput testDatapack = new DatapackOutput();
-		simplifiedRootNode.validate(testProblems, testDatapack, testDatapack.getFunction("main"));
+		simplifiedRootNode.validate(testProblems, testDatapack.getFunction("main"));
 		if (!testProblems.isEmpty())
 			throw new RuntimeException("Failed to validate simplified nodes");
 		
@@ -149,13 +185,22 @@ public class HLMCL {
 		if (!simplify() || !problems.isEmpty())
 			return false;
 		
-		simplifiedRootNode.compileTo(problems, datapack, datapack.getFunction("main"));
+		datapack.getFunction("main").printInternalFunction("entrypoint_setup");
+		simplifiedRootNode.compileTo(problems, datapack.getFunction("main"));
+		datapack.getFunction("main").printInternalFunction("entrypoint_cleanup");
 		
 		if (!problems.isEmpty())
 			return false;
 		
 		compiled = true;
 		return true;
+	}
+	
+	public void writeDatapack(Path directory, JsonElement description, String namespace) throws IOException {
+		if (!compiled)
+			throw new IllegalStateException("Must compile datapack before writing it");
+		
+		datapack.write(directory, description, namespace);
 	}
 	
 }

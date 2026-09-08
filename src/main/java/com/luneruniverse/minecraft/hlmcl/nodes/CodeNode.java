@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
@@ -22,20 +21,20 @@ public class CodeNode extends Node {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void validate(ProblemList problems, FunctionOutput function) {
 		for (StmtNode stmt : stmts)
-			stmt.validate(problems, datapack, function);
+			stmt.validate(problems, function);
 	}
 	
 	@Override
-	public CodeNode simplify(DatapackOutput datapack, FunctionOutput function) {
-		return new CodeNode(getCtx(), stmts.stream().filter(StmtNode::hasSideEffects).map(stmt -> stmt.simplify(datapack, function)).toList());
+	public CodeNode simplify(FunctionOutput function) {
+		return new CodeNode(getCtx(), stmts.stream().filter(StmtNode::hasSideEffects).map(stmt -> stmt.simplify(function)).toList());
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void compileTo(ProblemList problems, FunctionOutput function) {
 		for (StmtNode stmt : stmts)
-			stmt.compileTo(problems, datapack, function);
+			stmt.compileTo(problems, function);
 	}
 	
 	@Override

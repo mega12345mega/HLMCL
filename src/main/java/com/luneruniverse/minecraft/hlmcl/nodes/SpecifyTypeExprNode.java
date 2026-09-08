@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -25,23 +24,23 @@ public class SpecifyTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		expr.validate(problems, function);
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		
 		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType))
 			problems.addProblem(getCtx(), "Type of argument is incompatible with '" + type.getTypeString() + "': " + exprType.getTypeString());
 	}
 	
 	@Override
-	public SpecifyTypeExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		return new SpecifyTypeExprNode(getCtx(), type, expr.simplify(datapack, function));
+	public SpecifyTypeExprNode simplifyNonConstant(FunctionOutput function) {
+		return new SpecifyTypeExprNode(getCtx(), type, expr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		expr.compileTo(problems, function);
 	}
 	
 	@Override
@@ -55,18 +54,18 @@ public class SpecifyTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public PrimitiveType getType(FunctionOutput function) {
 		return type;
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		if (!expr.isConstant(datapack, function))
+	public boolean isConstant(FunctionOutput function) {
+		if (!expr.isConstant(function))
 			return false;
 		
 		// Prevent ClassCastException by pushing invalid casts to Minecraft
 		
-		Tag<?> actualTag = expr.calcConstant(datapack, function);
+		Tag<?> actualTag = expr.calcConstant(function);
 		PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
 		
 		if (type == actualInputType)
@@ -82,8 +81,8 @@ public class SpecifyTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		return expr.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		return expr.calcConstant(function);
 	}
 	
 	@Override

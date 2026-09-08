@@ -2,7 +2,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -21,28 +20,28 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+	public void validate(ProblemList problems, FunctionOutput function) {
 		boolean varExists = function.hasLocalVar(name);
 		if (!varExists)
 			problems.addProblem(getCtx(), "Variable is not defined");
 		
-		value.validate(problems, datapack, function);
+		value.validate(problems, function);
 		
 		if (varExists) {
 			Type varType = function.getLocalVar(name).getType();
-			Type valueType = value.getType(datapack, function);
+			Type valueType = value.getType(function);
 			if (!varType.isSuperSetOf(valueType))
 				problems.addProblem(value.getCtx(), "Doesn't fit into type '" + varType.getTypeString() + "': " + valueType.getTypeString());
 		}
 	}
 	
 	@Override
-	public AssignmentExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		ExprNode simplifiedValue = value.simplify(datapack, function);
+	public AssignmentExprNode simplifyNonConstant(FunctionOutput function) {
+		ExprNode simplifiedValue = value.simplify(function);
 		AssignmentExprNode simplified = new AssignmentExprNode(getCtx(), name, simplifiedValue);
 		
-		if (simplifiedValue.isConstant(datapack, function))
-			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(datapack, function));
+		if (simplifiedValue.isConstant(function))
+			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(function));
 		else
 			function.getLocalVar(name).setValueUnknown();
 		
@@ -50,24 +49,24 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		value.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		value.compileTo(problems, function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 	}
 	
 	@Override
-	public Type getType(DatapackOutput datapack, FunctionOutput function) {
-		return value.getType(datapack, function);
+	public Type getType(FunctionOutput function) {
+		return value.getType(function);
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		return value.isConstant(datapack, function);
+	public boolean isConstant(FunctionOutput function) {
+		return value.isConstant(function);
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		return value.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		return value.calcConstant(function);
 	}
 	
 	@Override

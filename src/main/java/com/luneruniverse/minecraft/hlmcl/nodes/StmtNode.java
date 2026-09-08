@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 
 public abstract class StmtNode extends Node {
@@ -14,7 +13,7 @@ public abstract class StmtNode extends Node {
 	}
 	
 	@Override
-	public abstract StmtNode simplify(DatapackOutput datapack, FunctionOutput function);
+	public abstract StmtNode simplify(FunctionOutput function);
 	
 	@Override
 	public abstract List<? extends StmtNode> getSideEffects();

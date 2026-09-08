@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.output;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -9,12 +12,18 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class FunctionOutput {
 	
+	private final DatapackOutput datapack;
 	private final Map<String, LocalVarOutput> localVars;
 	private final StringBuilder builder;
 	
-	public FunctionOutput() {
+	public FunctionOutput(DatapackOutput datapack) {
+		this.datapack = datapack;
 		this.localVars = new HashMap<>();
 		this.builder = new StringBuilder();
+	}
+	
+	public DatapackOutput getDatapack() {
+		return datapack;
 	}
 	
 	public void addLocalVar(String name, ParserRuleContext declarationCtx, Type type) {
@@ -32,13 +41,13 @@ public class FunctionOutput {
 		return localVars.get(name);
 	}
 	
-	public String getContents() {
-		return builder.toString();
-	}
-	
 	public void println(String line) {
 		builder.append(line);
 		builder.append('\n');
+	}
+	
+	public void printInternalFunction(String name) {
+		println(datapack.getInternalFunction(name).getContents());
 	}
 	
 	public void printNot() {
@@ -47,6 +56,12 @@ public class FunctionOutput {
 	
 	public void printPopStack() {
 		println("data remove storage hlmcl:data stack[-1]");
+	}
+	
+	public void write(Path directory, String namespace, String name) throws IOException {
+		Path path = directory.resolve("data", namespace, "function", name + ".mcfunction");
+		Files.createDirectories(path.getParent());
+		Files.writeString(path, builder.toString());
 	}
 	
 }

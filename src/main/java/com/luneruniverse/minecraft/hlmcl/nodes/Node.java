@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
@@ -20,9 +19,9 @@ public abstract class Node {
 		return ctx;
 	}
 	
-	public abstract void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
-	public abstract Node simplify(DatapackOutput datapack, FunctionOutput function);
-	public abstract void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function);
+	public abstract void validate(ProblemList problems, FunctionOutput function);
+	public abstract Node simplify(FunctionOutput function);
+	public abstract void compileTo(ProblemList problems, FunctionOutput function);
 	
 	public abstract boolean hasSideEffects();
 	public abstract List<? extends Node> getSideEffects();

@@ -5,7 +5,6 @@ import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
@@ -57,15 +56,15 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		leftExpr.validate(problems, datapack, function);
-		rightExpr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		leftExpr.validate(problems, function);
+		rightExpr.validate(problems, function);
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS)
 			return;
 		
-		Type leftType = leftExpr.getType(datapack, function);
-		Type rightType = rightExpr.getType(datapack, function);
+		Type leftType = leftExpr.getType(function);
+		Type rightType = rightExpr.getType(function);
 		
 		if (leftType.isAny())
 			problems.addProblem(getCtx(), "Type of left operand is unknown");
@@ -100,14 +99,14 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public BinaryExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		return new BinaryExprNode(getCtx(), op, leftExpr.simplify(datapack, function), rightExpr.simplify(datapack, function));
+	public BinaryExprNode simplifyNonConstant(FunctionOutput function) {
+		return new BinaryExprNode(getCtx(), op, leftExpr.simplify(function), rightExpr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		leftExpr.compileTo(problems, datapack, function);
-		rightExpr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		leftExpr.compileTo(problems, function);
+		rightExpr.compileTo(problems, function);
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS) {
 			function.println("execute store result storage hlmcl:data stack[-2] byte 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
@@ -117,7 +116,7 @@ public class BinaryExprNode extends ExprNode {
 			return;
 		}
 		
-		PrimitiveType inputType = leftExpr.getType(datapack, function).asPrimitive();
+		PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
 		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
@@ -163,11 +162,11 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Type getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(FunctionOutput function) {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				Type leftType = leftExpr.getType(datapack, function);
-				Type rightType = leftExpr.getType(datapack, function);
+				Type leftType = leftExpr.getType(function);
+				Type rightType = leftExpr.getType(function);
 				
 				if (leftType.isAny() || rightType.isAny())
 					yield AnyType.INSTANCE;
@@ -185,18 +184,18 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		return leftExpr.isConstant(datapack, function) && rightExpr.isConstant(datapack, function);
+	public boolean isConstant(FunctionOutput function) {
+		return leftExpr.isConstant(function) && rightExpr.isConstant(function);
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		Tag<?> leftTag = leftExpr.calcConstant(datapack, function);
-		Tag<?> rightTag = rightExpr.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		Tag<?> leftTag = leftExpr.calcConstant(function);
+		Tag<?> rightTag = rightExpr.calcConstant(function);
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				PrimitiveType inputType = leftExpr.getType(datapack, function).asPrimitive();
+				PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
 				if (inputType.isLikeInt()) {
 					try {
 						int leftValue = ((NumberTag<?>) leftTag).asInt();

@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -25,23 +24,23 @@ public class IsTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		expr.validate(problems, function);
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		
 		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType))
 			problems.addProblem(getCtx(), "Type of argument is incompatible with '" + type.getTypeString() + "': " + exprType.getTypeString());
 	}
 	
 	@Override
-	public IsTypeExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		return new IsTypeExprNode(getCtx(), type, expr.simplify(datapack, function));
+	public IsTypeExprNode simplifyNonConstant(FunctionOutput function) {
+		return new IsTypeExprNode(getCtx(), type, expr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		expr.compileTo(problems, function);
 		
 		switch (type) {
 			case BOOL -> {
@@ -110,23 +109,23 @@ public class IsTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public PrimitiveType getType(FunctionOutput function) {
 		return PrimitiveType.BOOL;
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		if (expr.isConstant(datapack, function))
+	public boolean isConstant(FunctionOutput function) {
+		if (expr.isConstant(function))
 			return true;
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		return type.isSuperSetOf(exprType) || !exprType.isSuperSetOf(type);
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		if (expr.isConstant(datapack, function)) {
-			Tag<?> actualTag = expr.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		if (expr.isConstant(function)) {
+			Tag<?> actualTag = expr.calcConstant(function);
 			PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
 			
 			if (type == actualInputType)
@@ -141,7 +140,7 @@ public class IsTypeExprNode extends ExprNode {
 			return new ByteTag(false);
 		}
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		if (type.isSuperSetOf(exprType))
 			return new ByteTag(true);
 		if (!exprType.isSuperSetOf(type))

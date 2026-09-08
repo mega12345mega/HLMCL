@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -39,10 +38,10 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.validate(problems, datapack, function);
+	public void validate(ProblemList problems, FunctionOutput function) {
+		expr.validate(problems, function);
 		
-		Type exprType = expr.getType(datapack, function);
+		Type exprType = expr.getType(function);
 		
 		if (exprType.isAny()) {
 			problems.addProblem(getCtx(), "Type of operand is unknown");
@@ -66,17 +65,17 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public UnaryExprNode simplifyNonConstant(DatapackOutput datapack, FunctionOutput function) {
-		return new UnaryExprNode(getCtx(), op, expr.simplify(datapack, function));
+	public UnaryExprNode simplifyNonConstant(FunctionOutput function) {
+		return new UnaryExprNode(getCtx(), op, expr.simplify(function));
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
-		expr.compileTo(problems, datapack, function);
+	public void compileTo(ProblemList problems, FunctionOutput function) {
+		expr.compileTo(problems, function);
 		
 		switch (op) {
 			case NEGATE -> {
-				PrimitiveType type = expr.getType(datapack, function).asPrimitive();
+				PrimitiveType type = expr.getType(function).asPrimitive();
 				function.println(
 						"execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() +
 						" 1 run compute default " + type.getLongComputeTypeString() +
@@ -97,22 +96,22 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Type getType(DatapackOutput datapack, FunctionOutput function) {
-		return expr.getType(datapack, function);
+	public Type getType(FunctionOutput function) {
+		return expr.getType(function);
 	}
 	
 	@Override
-	public boolean isConstant(DatapackOutput datapack, FunctionOutput function) {
-		return expr.isConstant(datapack, function);
+	public boolean isConstant(FunctionOutput function) {
+		return expr.isConstant(function);
 	}
 	
 	@Override
-	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		Tag<?> valueTag = expr.calcConstant(datapack, function);
+	public Tag<?> calcConstant(FunctionOutput function) {
+		Tag<?> valueTag = expr.calcConstant(function);
 		
 		return switch (op) {
 			case NEGATE -> {
-				PrimitiveType type = expr.getType(datapack, function).asPrimitive();
+				PrimitiveType type = expr.getType(function).asPrimitive();
 				if (type.isLikeInt()) {
 					int value = ((NumberTag<?>) valueTag).asInt();
 					yield type.newIntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
