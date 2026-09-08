@@ -21,7 +21,8 @@ public class InternalFunctionOutput {
 		}
 		List<String> lines = new ArrayList<>(Arrays.asList(initialContents.replace("\r", "").split("\n", -1)));
 		
-		Pattern replacePattern = Pattern.compile("%(.*)%");
+		Pattern replacePattern = Pattern.compile("%([^%\\n]*)%");
+		boolean inline = true;
 		List<String> includes = new ArrayList<>();
 		
 		for (ListIterator<String> i = lines.listIterator(); i.hasNext();) {
@@ -31,6 +32,7 @@ public class InternalFunctionOutput {
 				String[] parts = line.split("\\s+");
 				
 				switch (parts[1]) {
+					case "inline" -> inline = Boolean.parseBoolean(parts[2]);
 					case "include" -> includes.add(path + "/" + parts[2]);
 					default -> throw new RuntimeException("Unknown instruction: " + parts[1]);
 				}
@@ -49,16 +51,22 @@ public class InternalFunctionOutput {
 		
 		String contents = String.join("\n", lines);
 		
-		return new InternalFunctionOutput(includes, contents);
+		return new InternalFunctionOutput(inline, includes, contents);
 	}
 	
+	private final boolean inline;
 	private final List<String> includes;
 	private final String contents;
 	private boolean required;
 	
-	public InternalFunctionOutput(List<String> includes, String contents) {
+	public InternalFunctionOutput(boolean inline, List<String> includes, String contents) {
+		this.inline = inline;
 		this.includes = includes;
 		this.contents = contents;
+	}
+	
+	public boolean isInline() {
+		return inline;
 	}
 	
 	public List<String> getIncludes() {

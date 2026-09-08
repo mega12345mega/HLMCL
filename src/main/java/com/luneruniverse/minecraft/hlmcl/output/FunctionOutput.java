@@ -47,7 +47,14 @@ public class FunctionOutput {
 	}
 	
 	public void printInternalFunction(String name) {
-		println(datapack.getInternalFunction(name).getContents());
+		InternalFunctionOutput function = datapack.getInternalFunction(name);
+		
+		if (function.isInline()) {
+			println(function.getContents());
+		} else {
+			println("function hlmcl:internal/" + name);
+			function.require();
+		}
 	}
 	
 	public void printNot() {
