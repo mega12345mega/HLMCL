@@ -1,0 +1,15 @@
+package com.luneruniverse.minecraft.hlmcl.types;
+
+public interface Type {
+	public static Type forTypeString(String type) {
+		if (type.equals("any"))
+			return AnyType.INSTANCE;
+		return PrimitiveType.forTypeString(type);
+	}
+	
+	public String getTypeString();
+	
+	public boolean isAny();
+	public PrimitiveType asPrimitive();
+	public boolean isSuperSetOf(Type type);
+}

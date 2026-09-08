@@ -16,7 +16,7 @@ import net.querz.nbt.tag.ShortTag;
 import net.querz.nbt.tag.StringTag;
 import net.querz.nbt.tag.Tag;
 
-public enum PrimitiveType {
+public enum PrimitiveType implements Type {
 	BOOL(new ByteTag()),
 	BYTE(new ByteTag()),
 	SHORT(new ShortTag()),
@@ -79,8 +79,24 @@ public enum PrimitiveType {
 		this.defaultTag = defaultTag;
 	}
 	
+	@Override
 	public String getTypeString() {
 		return name().toLowerCase();
+	}
+	
+	@Override
+	public boolean isAny() {
+		return false;
+	}
+	
+	@Override
+	public PrimitiveType asPrimitive() {
+		return this;
+	}
+	
+	@Override
+	public boolean isSuperSetOf(Type type) {
+		return this == type;
 	}
 	
 	public String getNumberTypeString() {

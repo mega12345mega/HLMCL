@@ -7,15 +7,15 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class DeclarationStmtNode extends StmtNode {
 	
-	private final PrimitiveType type;
+	private final Type type;
 	private final String name;
 	private final ExprNode value;
 	
-	public DeclarationStmtNode(ParserRuleContext ctx, PrimitiveType type, String name, ExprNode value) {
+	public DeclarationStmtNode(ParserRuleContext ctx, Type type, String name, ExprNode value) {
 		super(ctx);
 		this.type = type;
 		this.name = name;
@@ -31,9 +31,9 @@ public class DeclarationStmtNode extends StmtNode {
 		
 		value.validate(problems, datapack, function);
 		
-		PrimitiveType valueType = value.getType(datapack, function);
-		if (type != valueType)
-			problems.addProblem(value.getCtx(), "Not the type '" + type.getTypeString() + "': " + valueType.getTypeString());
+		Type valueType = value.getType(datapack, function);
+		if (!type.isSuperSetOf(valueType))
+			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + type.getTypeString() + "': " + valueType.getTypeString());
 	}
 	
 	@Override

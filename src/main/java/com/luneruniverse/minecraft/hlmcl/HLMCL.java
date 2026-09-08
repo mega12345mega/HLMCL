@@ -17,7 +17,9 @@ public class HLMCL {
 	
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
-				double output := to:double(to:long(to:int(17.6)));
+				any value1 := 0;
+				any value2 := 0.0;
+				bool output := value1 = value2;
 				""",
 				HLMCLOptions.builder().build());
 		

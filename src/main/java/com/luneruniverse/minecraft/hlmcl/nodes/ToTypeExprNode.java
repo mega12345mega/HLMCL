@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.NumberTag;
 import net.querz.nbt.tag.StringTag;
@@ -29,7 +30,14 @@ public class ToTypeExprNode extends ExprNode {
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.validate(problems, datapack, function);
 		
-		PrimitiveType inputType = expr.getType(datapack, function);
+		Type exprType = expr.getType(datapack, function);
+		
+		if (exprType.isAny()) {
+			problems.addProblem(getCtx(), "Type of argument is unknown");
+			return;
+		}
+		
+		PrimitiveType inputType = exprType.asPrimitive();
 		
 		if (type == inputType)
 			return;
@@ -57,7 +65,7 @@ public class ToTypeExprNode extends ExprNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
 		
-		PrimitiveType inputType = expr.getType(datapack, function);
+		PrimitiveType inputType = expr.getType(datapack, function).asPrimitive();
 		
 		if (type == inputType)
 			return;
@@ -100,7 +108,7 @@ public class ToTypeExprNode extends ExprNode {
 	
 	@Override
 	public Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function) {
-		PrimitiveType inputType = expr.getType(datapack, function);
+		PrimitiveType inputType = expr.getType(datapack, function).asPrimitive();
 		Tag<?> inputTag = expr.calcConstant(datapack, function);
 		
 		if (type == inputType)

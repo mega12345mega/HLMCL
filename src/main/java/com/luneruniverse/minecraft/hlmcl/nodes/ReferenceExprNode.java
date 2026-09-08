@@ -8,7 +8,8 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.AnyType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.Tag;
 
@@ -48,9 +49,9 @@ public class ReferenceExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(DatapackOutput datapack, FunctionOutput function) {
 		if (!function.hasLocalVar(name))
-			return PrimitiveType.INT;
+			return AnyType.INSTANCE;
 		return function.getLocalVar(name).getType();
 	}
 	

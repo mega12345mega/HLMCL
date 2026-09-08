@@ -6,7 +6,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.Tag;
 
@@ -19,7 +19,7 @@ public abstract class ExprNode extends Node {
 	@Override
 	public ExprNode simplify(DatapackOutput datapack, FunctionOutput function) {
 		if (isConstant(datapack, function)) {
-			PrimitiveType type = getType(datapack, function);
+			Type type = getType(datapack, function);
 			Tag<?> value = calcConstant(datapack, function);
 			
 			if (!hasSideEffects())
@@ -36,7 +36,7 @@ public abstract class ExprNode extends Node {
 	@Override
 	public abstract List<? extends SideEffectExprNode> getSideEffects();
 	
-	public abstract PrimitiveType getType(DatapackOutput datapack, FunctionOutput function);
+	public abstract Type getType(DatapackOutput datapack, FunctionOutput function);
 	public abstract boolean isConstant(DatapackOutput datapack, FunctionOutput function);
 	public abstract Tag<?> calcConstant(DatapackOutput datapack, FunctionOutput function);
 	

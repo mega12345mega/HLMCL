@@ -8,6 +8,7 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.NumberTag;
@@ -41,7 +42,14 @@ public class UnaryExprNode extends ExprNode {
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.validate(problems, datapack, function);
 		
-		PrimitiveType type = expr.getType(datapack, function);
+		Type exprType = expr.getType(datapack, function);
+		
+		if (exprType.isAny()) {
+			problems.addProblem(getCtx(), "Type of operand is unknown");
+			return;
+		}
+		
+		PrimitiveType type = exprType.asPrimitive();
 		
 		switch (op) {
 			case NEGATE -> {
@@ -66,7 +74,7 @@ public class UnaryExprNode extends ExprNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
 		
-		PrimitiveType type = expr.getType(datapack, function);
+		PrimitiveType type = expr.getType(datapack, function).asPrimitive();
 		
 		function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default " + switch (op) {
 			case NEGATE -> type.getLongComputeTypeString() + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
@@ -85,7 +93,7 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(DatapackOutput datapack, FunctionOutput function) {
 		return expr.getType(datapack, function);
 	}
 	
@@ -100,7 +108,7 @@ public class UnaryExprNode extends ExprNode {
 		
 		return switch (op) {
 			case NEGATE -> {
-				PrimitiveType type = expr.getType(datapack, function);
+				PrimitiveType type = expr.getType(datapack, function).asPrimitive();
 				if (type.isLikeInt()) {
 					int value = ((NumberTag<?>) valueTag).asInt();
 					yield type.newIntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);

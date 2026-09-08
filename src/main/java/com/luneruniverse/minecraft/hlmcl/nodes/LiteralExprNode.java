@@ -10,17 +10,17 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.io.SNBTUtil;
 import net.querz.nbt.tag.Tag;
 
 public class LiteralExprNode extends ExprNode {
 	
-	private final PrimitiveType type;
+	private final Type type;
 	private final Tag<?> nbt;
 	
-	public LiteralExprNode(ParserRuleContext ctx, PrimitiveType type, Tag<?> nbt) {
+	public LiteralExprNode(ParserRuleContext ctx, Type type, Tag<?> nbt) {
 		super(ctx);
 		this.type = type;
 		this.nbt = nbt;
@@ -55,7 +55,7 @@ public class LiteralExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(DatapackOutput datapack, FunctionOutput function) {
 		return type;
 	}
 	

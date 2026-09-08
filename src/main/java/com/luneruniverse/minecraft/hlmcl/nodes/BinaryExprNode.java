@@ -8,7 +8,9 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.NumberTag;
@@ -59,32 +61,41 @@ public class BinaryExprNode extends ExprNode {
 		leftExpr.validate(problems, datapack, function);
 		rightExpr.validate(problems, datapack, function);
 		
-		PrimitiveType leftType = leftExpr.getType(datapack, function);
-		PrimitiveType rightType = rightExpr.getType(datapack, function);
+		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS)
+			return;
 		
-		if (leftType != rightType) {
-			problems.addProblem(getCtx(), "Mismatched types: " + leftType.getTypeString() + " != " + rightType.getTypeString());
+		Type leftType = leftExpr.getType(datapack, function);
+		Type rightType = rightExpr.getType(datapack, function);
+		
+		if (leftType.isAny())
+			problems.addProblem(getCtx(), "Type of left operand is unknown");
+		if (rightType.isAny())
+			problems.addProblem(getCtx(), "Type of right operand is unknown");
+		if (leftType.isAny() || rightType.isAny())
+			return;
+		
+		PrimitiveType leftPrimitiveType = leftType.asPrimitive();
+		PrimitiveType rightPrimitiveType = rightType.asPrimitive();
+		
+		if (leftPrimitiveType != rightPrimitiveType) {
+			problems.addProblem(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());
 			return;
 		}
 		
+		PrimitiveType inputType = leftPrimitiveType;
+		
 		switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				if (!leftType.isNumber())
-					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
-				if (leftType.isBigNumber())
-					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + leftType.getTypeString());
-			}
-			case EQUALS, NOT_EQUALS -> {}
-			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				if (!leftType.isNumber())
-					problems.addProblem(getCtx(), "Not a number type: " + leftType.getTypeString());
-				if (leftType.isBigNumber())
-					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + leftType.getTypeString());
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+				if (!inputType.isNumber())
+					problems.addProblem(getCtx(), "Not a number type: " + inputType.getTypeString());
+				if (inputType.isBigNumber())
+					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
 			}
 			case AND, OR -> {
-				if (!leftType.isLikeBool())
-					problems.addProblem(getCtx(), "Not a boolean type: " + leftType.getTypeString());
+				if (!inputType.isLikeBool())
+					problems.addProblem(getCtx(), "Not a boolean type: " + inputType.getTypeString());
 			}
+			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 		}
 	}
 	
@@ -106,7 +117,7 @@ public class BinaryExprNode extends ExprNode {
 			return;
 		}
 		
-		PrimitiveType inputType = leftExpr.getType(datapack, function);
+		PrimitiveType inputType = leftExpr.getType(datapack, function).asPrimitive();
 		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
@@ -152,9 +163,23 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(DatapackOutput datapack, FunctionOutput function) {
 		return switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType(datapack, function);
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
+				Type leftType = leftExpr.getType(datapack, function);
+				Type rightType = leftExpr.getType(datapack, function);
+				
+				if (leftType.isAny() || rightType.isAny())
+					yield AnyType.INSTANCE;
+				
+				PrimitiveType leftPrimitiveType = leftType.asPrimitive();
+				PrimitiveType rightPrimitiveType = rightType.asPrimitive();
+				
+				if (leftPrimitiveType != rightPrimitiveType)
+					yield AnyType.INSTANCE;
+				
+				yield leftPrimitiveType;
+			}
 			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
 		};
 	}
@@ -171,7 +196,7 @@ public class BinaryExprNode extends ExprNode {
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				PrimitiveType inputType = leftExpr.getType(datapack, function);
+				PrimitiveType inputType = leftExpr.getType(datapack, function).asPrimitive();
 				if (inputType.isLikeInt()) {
 					try {
 						int leftValue = ((NumberTag<?>) leftTag).asInt();

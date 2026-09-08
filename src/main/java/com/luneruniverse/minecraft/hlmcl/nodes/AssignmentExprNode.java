@@ -5,7 +5,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.Tag;
 
@@ -29,10 +29,10 @@ public class AssignmentExprNode extends SideEffectExprNode {
 		value.validate(problems, datapack, function);
 		
 		if (varExists) {
-			PrimitiveType varType = function.getLocalVar(name).getType();
-			PrimitiveType valueType = value.getType(datapack, function);
-			if (varType != valueType)
-				problems.addProblem(value.getCtx(), "Not the type '" + varType.getTypeString() + "': " + valueType.getTypeString());
+			Type varType = function.getLocalVar(name).getType();
+			Type valueType = value.getType(datapack, function);
+			if (!varType.isSuperSetOf(valueType))
+				problems.addProblem(value.getCtx(), "Doesn't fit into type '" + varType.getTypeString() + "': " + valueType.getTypeString());
 		}
 	}
 	
@@ -56,7 +56,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public PrimitiveType getType(DatapackOutput datapack, FunctionOutput function) {
+	public Type getType(DatapackOutput datapack, FunctionOutput function) {
 		return value.getType(datapack, function);
 	}
 	

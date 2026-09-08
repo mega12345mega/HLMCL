@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class FunctionOutput {
 	
@@ -17,7 +17,7 @@ public class FunctionOutput {
 		this.builder = new StringBuilder();
 	}
 	
-	public void addLocalVar(String name, ParserRuleContext declarationCtx, PrimitiveType type) {
+	public void addLocalVar(String name, ParserRuleContext declarationCtx, Type type) {
 		if (localVars.containsKey(name))
 			throw new IllegalArgumentException("Variable already exists");
 		

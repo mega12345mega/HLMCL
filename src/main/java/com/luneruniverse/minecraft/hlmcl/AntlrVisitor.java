@@ -51,7 +51,9 @@ import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.io.ParseException;
 import net.querz.nbt.io.SNBTUtil;
@@ -115,17 +117,19 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public DeclarationStmtNode visitDeclarationStmt(DeclarationStmtContext ctx) {
-		PrimitiveType type = PrimitiveType.forTypeString(ctx.type.getText());
+		Type type = Type.forTypeString(ctx.type.getText());
 		String name = ctx.name.getText();
 		ExprNode value;
 		
 		if (type == null) {
 			problems.addProblem(ctx.type, "Unknown type");
-			type = PrimitiveType.INT;
+			type = AnyType.INSTANCE;
+		} else if (type.isAny() && ctx.value == null) {
+			problems.addProblem(ctx, "Missing value for type without default: " + type.getTypeString());
 		}
 		
 		if (ctx.value == null)
-			value = new LiteralExprNode(ctx, type, type.newDefaultTag());
+			value = new LiteralExprNode(ctx, type, type.isAny() ? new IntTag() : type.asPrimitive().newDefaultTag());
 		else
 			value = visitExpr(ctx.value);
 		
@@ -254,15 +258,18 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public ToTypeExprNode visitToTypeExpr(ToTypeExprContext ctx) {
-		PrimitiveType type = PrimitiveType.forTypeString(ctx.type.getText());
+	public ExprNode visitToTypeExpr(ToTypeExprContext ctx) {
+		Type type = Type.forTypeString(ctx.type.getText());
 		
 		if (type == null) {
 			problems.addProblem(ctx.type, "Unknown type");
-			type = PrimitiveType.INT;
+			type = AnyType.INSTANCE;
 		}
 		
-		return new ToTypeExprNode(ctx, type, visitExpr(ctx.value));
+		if (type.isAny())
+			return visitExpr(ctx.value);
+		
+		return new ToTypeExprNode(ctx, type.asPrimitive(), visitExpr(ctx.value));
 	}
 	
 	@Override
@@ -292,11 +299,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 			nbt = SNBTUtil.fromSNBT(unwrapSNBT(ctx.NBT_LITERAL().getText()));
 		} catch (ParseException e) {
 			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
-			return new LiteralExprNode(ctx, PrimitiveType.BYTE, new ByteTag());
+			return new LiteralExprNode(ctx, AnyType.INSTANCE, new IntTag());
 		} catch (IOException e) {
 			// Impossible
 			problems.addProblem(ctx, "SNBT parser had an internal error", e);
-			return new LiteralExprNode(ctx, PrimitiveType.BYTE, new ByteTag());
+			return new LiteralExprNode(ctx, AnyType.INSTANCE, new IntTag());
 		}
 		return new LiteralExprNode(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
