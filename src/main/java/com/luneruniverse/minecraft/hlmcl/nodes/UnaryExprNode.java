@@ -39,6 +39,8 @@ public class UnaryExprNode extends ExprNode {
 	
 	@Override
 	public void validate(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
+		expr.validate(problems, datapack, function);
+		
 		PrimitiveType type = expr.getType(datapack, function);
 		
 		switch (op) {

@@ -2,6 +2,12 @@ lexer grammar HLMCLLexer;
 
 WHITESPACE: [ \t\n\r] -> skip;
 
+// Type Handling
+
+IS_TYPE: 'is:';
+TO_TYPE: 'to:';
+SPECIFY_TYPE: 'type:';
+
 // Symbols
 
 INCREMENT: '++';

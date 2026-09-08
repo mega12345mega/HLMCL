@@ -22,6 +22,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
@@ -30,8 +31,10 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.nodes.AssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryExprNode;
@@ -45,6 +48,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.Node;
 import com.luneruniverse.minecraft.hlmcl.nodes.ReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.ToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
 
 import net.querz.nbt.io.ParseException;
@@ -239,6 +243,30 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		}
 		
 		return new AssignmentExprNode(ctx, ctx.name.getText(), value);
+	}
+	
+	@Override
+	public Node visitIsTypeExpr(IsTypeExprContext ctx) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	
+	@Override
+	public ToTypeExprNode visitToTypeExpr(ToTypeExprContext ctx) {
+		PrimitiveType type = PrimitiveType.forTypeString(ctx.type.getText());
+		
+		if (type == null) {
+			problems.addProblem(ctx.type, "Unknown type");
+			type = PrimitiveType.INT;
+		}
+		
+		return new ToTypeExprNode(ctx, type, visitExpr(ctx.value));
+	}
+	
+	@Override
+	public Node visitSpecifyTypeExpr(SpecifyTypeExprContext ctx) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 	@Override

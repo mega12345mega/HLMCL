@@ -26,6 +26,9 @@ expr:
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
 	| name=IDENTIFIER op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS value=expr # AssignmentExpr
+	| IS_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # IsTypeExpr
+	| TO_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # ToTypeExpr
+	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
 	| IDENTIFIER # ReferenceExpr
 	| literal # LiteralExpr
 	;

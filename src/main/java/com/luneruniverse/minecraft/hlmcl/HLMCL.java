@@ -15,7 +15,7 @@ public class HLMCL {
 	
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
-				byte output := #127b# + #1b#;
+				double output := to:double(to:long(to:int(17.6)));
 				""",
 				HLMCLOptions.builder().build());
 		
