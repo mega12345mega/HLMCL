@@ -47,6 +47,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.LiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.Node;
 import com.luneruniverse.minecraft.hlmcl.nodes.ReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.SpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
@@ -273,9 +274,18 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public Node visitSpecifyTypeExpr(SpecifyTypeExprContext ctx) {
-		// TODO Auto-generated method stub
-		return null;
+	public ExprNode visitSpecifyTypeExpr(SpecifyTypeExprContext ctx) {
+		Type type = Type.forTypeString(ctx.type.getText());
+		
+		if (type == null) {
+			problems.addProblem(ctx.type, "Unknown type");
+			type = AnyType.INSTANCE;
+		}
+		
+		if (type.isAny())
+			return visitExpr(ctx.value);
+		
+		return new SpecifyTypeExprNode(ctx, type.asPrimitive(), visitExpr(ctx.value));
 	}
 	
 	@Override
