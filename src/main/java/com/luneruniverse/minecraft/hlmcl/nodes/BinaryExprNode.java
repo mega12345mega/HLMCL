@@ -13,6 +13,7 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import net.querz.nbt.tag.ByteTag;
 import net.querz.nbt.tag.NumberTag;
+import net.querz.nbt.tag.StringTag;
 import net.querz.nbt.tag.Tag;
 
 public class BinaryExprNode extends ExprNode {
@@ -84,7 +85,13 @@ public class BinaryExprNode extends ExprNode {
 		PrimitiveType inputType = leftPrimitiveType;
 		
 		switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+			case ADD -> {
+				if (!inputType.isNumber() && !inputType.isLikeString())
+					problems.addProblem(getCtx(), "Not a number or string type: " + inputType.getTypeString());
+				if (inputType.isBigNumber())
+					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
+			}
+			case SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!inputType.isNumber())
 					problems.addProblem(getCtx(), "Not a number type: " + inputType.getTypeString());
 				if (inputType.isBigNumber())
@@ -117,6 +124,14 @@ public class BinaryExprNode extends ExprNode {
 		}
 		
 		PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
+		
+		if (inputType.isLikeString()) {
+			if (op == Operator.ADD) {
+				function.printInternalFunction("stack/concat");
+				return;
+			}
+			throw new AssertionError();
+		}
 		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
@@ -196,7 +211,11 @@ public class BinaryExprNode extends ExprNode {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
-				if (inputType.isLikeInt()) {
+				if (inputType.isLikeString()) {
+					if (op == Operator.ADD)
+						yield new StringTag(((StringTag) leftTag).getValue() + ((StringTag) rightTag).getValue());
+					throw new AssertionError();
+				} else if (inputType.isLikeInt()) {
 					try {
 						int leftValue = ((NumberTag<?>) leftTag).asInt();
 						int rightValue = ((NumberTag<?>) rightTag).asInt();
