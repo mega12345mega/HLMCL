@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
 public class FunctionOutput {
 	

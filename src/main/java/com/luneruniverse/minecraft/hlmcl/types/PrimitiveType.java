@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.types;
 
 import java.util.EnumSet;
 

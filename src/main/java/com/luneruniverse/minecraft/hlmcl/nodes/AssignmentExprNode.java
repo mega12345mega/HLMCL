@@ -2,10 +2,10 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.PrimitiveType;
-import com.luneruniverse.minecraft.hlmcl.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
 import net.querz.nbt.tag.Tag;
 

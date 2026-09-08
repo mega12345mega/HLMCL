@@ -10,6 +10,8 @@ import org.antlr.v4.runtime.CommonTokenStream;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
 public class HLMCL {
 	

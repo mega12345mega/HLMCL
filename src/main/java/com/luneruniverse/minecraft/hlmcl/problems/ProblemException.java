@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.problems;
 
 @SuppressWarnings("serial")
 public class ProblemException extends Exception {

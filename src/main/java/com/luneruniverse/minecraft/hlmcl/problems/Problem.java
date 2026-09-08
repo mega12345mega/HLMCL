@@ -1,4 +1,7 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.problems;
+
+import com.luneruniverse.minecraft.hlmcl.Code;
+import com.luneruniverse.minecraft.hlmcl.CodePosition;
 
 public class Problem {
 	

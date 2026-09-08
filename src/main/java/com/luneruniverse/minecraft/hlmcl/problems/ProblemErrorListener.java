@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.problems;
 
 import java.util.BitSet;
 

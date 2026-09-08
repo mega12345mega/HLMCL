@@ -50,6 +50,8 @@ import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.StmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
 import net.querz.nbt.io.ParseException;
 import net.querz.nbt.io.SNBTUtil;

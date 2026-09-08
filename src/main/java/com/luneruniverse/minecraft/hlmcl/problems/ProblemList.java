@@ -1,10 +1,12 @@
-package com.luneruniverse.minecraft.hlmcl;
+package com.luneruniverse.minecraft.hlmcl.problems;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
+
+import com.luneruniverse.minecraft.hlmcl.Code;
 
 public class ProblemList {
 	
