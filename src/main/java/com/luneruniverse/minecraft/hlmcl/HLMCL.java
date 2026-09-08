@@ -17,10 +17,8 @@ public class HLMCL {
 	
 	public static void main(String[] args) {
 		HLMCL hlmcl = new HLMCL("""
-				any value1 := 0;
-				any value2 := 2.3;
-				bool output := value1 = value2;
-				float value2AsFloat := type:float(value2);
+				any value := 0;
+				bool output := is:byte(value);
 				""",
 				HLMCLOptions.builder().build());
 		

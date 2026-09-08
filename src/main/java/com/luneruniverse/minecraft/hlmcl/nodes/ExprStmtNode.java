@@ -35,7 +35,7 @@ public class ExprStmtNode extends StmtNode {
 	@Override
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
-		function.popStack();
+		function.printPopStack();
 	}
 	
 	@Override

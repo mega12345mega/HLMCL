@@ -74,12 +74,16 @@ public class UnaryExprNode extends ExprNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		expr.compileTo(problems, datapack, function);
 		
-		PrimitiveType type = expr.getType(datapack, function).asPrimitive();
-		
-		function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default " + switch (op) {
-			case NEGATE -> type.getLongComputeTypeString() + " {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
-			case NOT -> "integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}";
-		});
+		switch (op) {
+			case NEGATE -> {
+				PrimitiveType type = expr.getType(datapack, function).asPrimitive();
+				function.println(
+						"execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() +
+						" 1 run compute default " + type.getLongComputeTypeString() +
+						" {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+			}
+			case NOT -> function.printNot();
+		}
 	}
 	
 	@Override

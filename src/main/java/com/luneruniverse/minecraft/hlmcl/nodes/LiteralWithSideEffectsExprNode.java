@@ -42,7 +42,7 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		for (ExprNode sideEffect : sideEffects) {
 			sideEffect.compileTo(problems, datapack, function);
-			function.popStack();
+			function.printPopStack();
 		}
 		
 		try {

@@ -53,7 +53,7 @@ public class DeclarationStmtNode extends StmtNode {
 	public void compileTo(ProblemList problems, DatapackOutput datapack, FunctionOutput function) {
 		value.compileTo(problems, datapack, function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
-		function.popStack();
+		function.printPopStack();
 	}
 	
 	@Override

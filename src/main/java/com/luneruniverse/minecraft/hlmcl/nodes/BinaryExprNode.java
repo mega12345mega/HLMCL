@@ -111,9 +111,9 @@ public class BinaryExprNode extends ExprNode {
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS) {
 			function.println("execute store result storage hlmcl:data stack[-2] byte 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
-			function.popStack();
+			function.printPopStack();
 			if (op == Operator.EQUALS)
-				function.println("execute store result storage hlmcl:data stack[-1] byte 1 run compute default integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+				function.printNot();
 			return;
 		}
 		
@@ -149,7 +149,7 @@ public class BinaryExprNode extends ExprNode {
 			case AND -> "integer {type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
 			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
-		function.popStack();
+		function.printPopStack();
 	}
 	
 	@Override

@@ -41,7 +41,11 @@ public class FunctionOutput {
 		builder.append('\n');
 	}
 	
-	public void popStack() {
+	public void printNot() {
+		println("execute store result storage hlmcl:data stack[-1] byte 1 run compute default integer {type:sub,left:1,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+	}
+	
+	public void printPopStack() {
 		println("data remove storage hlmcl:data stack[-1]");
 	}
 	
