@@ -34,6 +34,8 @@ expr:
 	| literal # LiteralExpr
 	;
 
+path: (PERIOD? IDENTIFIER | PERIOD OPEN_SQUARE expr CLOSE_SQUARE) (PERIOD IDENTIFIER | PERIOD? OPEN_SQUARE expr CLOSE_SQUARE)*;
+
 literal:
 	value=NBT_LITERAL # NBT
 	| value=STRING_LITERAL # String

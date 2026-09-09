@@ -1,6 +1,5 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -10,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.io.SNBTUtil;
 import net.querz.nbt.tag.Tag;
 
 public class LiteralWithSideEffectsExprNode extends ExprNode {
@@ -44,12 +42,7 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 			function.printPopStack();
 		}
 		
-		try {
-			function.println("data modify storage hlmcl:data stack append value " + SNBTUtil.toSNBT(nbt));
-		} catch (IOException e) {
-			// Impossible
-			problems.addProblem(getCtx(), "SNBT writer had an internal error", e);
-		}
+		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(nbt));
 	}
 	
 	@Override

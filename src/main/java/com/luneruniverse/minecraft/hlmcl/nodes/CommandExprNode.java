@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
-import net.querz.nbt.tag.Tag;
+import net.querz.nbt.tag.IntTag;
 
 public class CommandExprNode extends SideEffectExprNode {
 	
@@ -49,7 +49,7 @@ public class CommandExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(FunctionOutput function) {
+	public IntTag calcConstant(FunctionOutput function) {
 		throw new AssertionError();
 	}
 	

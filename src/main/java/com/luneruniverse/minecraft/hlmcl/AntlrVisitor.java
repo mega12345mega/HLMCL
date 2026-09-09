@@ -1,6 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.TreeMap;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -30,6 +32,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
@@ -48,6 +51,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.IsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.LiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.Node;
+import com.luneruniverse.minecraft.hlmcl.nodes.PathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.RootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.SpecifyTypeExprNode;
@@ -318,6 +322,20 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	@Override
 	public LiteralExprNode visitLiteralExpr(LiteralExprContext ctx) {
 		return visitLiteral(ctx.literal());
+	}
+	
+	@Override
+	public PathExprNode visitPath(PathContext ctx) {
+		TreeMap<Integer, ExprNode> names = new TreeMap<>();
+		
+		for (TerminalNode identifier : ctx.IDENTIFIER()) {
+			names.put(ctx.children.indexOf(identifier),
+					new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(identifier.getText())));
+		}
+		for (ExprContext expr : ctx.expr())
+			names.put(ctx.children.indexOf(expr), visitExpr(expr));
+		
+		return new PathExprNode(ctx, new ArrayList<>(names.values()));
 	}
 	
 	public LiteralExprNode visitLiteral(LiteralContext ctx) {

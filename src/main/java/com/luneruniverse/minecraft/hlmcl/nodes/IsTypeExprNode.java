@@ -123,7 +123,7 @@ public class IsTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(FunctionOutput function) {
+	public ByteTag calcConstant(FunctionOutput function) {
 		if (expr.isConstant(function)) {
 			Tag<?> actualTag = expr.calcConstant(function);
 			PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
