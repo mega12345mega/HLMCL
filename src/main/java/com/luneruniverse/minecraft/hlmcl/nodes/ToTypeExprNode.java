@@ -78,7 +78,7 @@ public class ToTypeExprNode extends ExprNode {
 		}
 		
 		if (type == PrimitiveType.STRING && !inputType.isComplex()) {
-			function.println("data modify storage hlmcl:data stack[-1] set string storage hlmcl:data stack[-1]");
+			function.printInternalFunction("stack/to_string");
 			return;
 		}
 		
@@ -123,7 +123,7 @@ public class ToTypeExprNode extends ExprNode {
 		}
 		
 		if (type == PrimitiveType.STRING && !inputType.isComplex())
-			return new StringTag(Util.toSNBT(inputTag));
+			return new StringTag(Util.toMacroString(inputTag));
 		
 		throw new AssertionError();
 	}
