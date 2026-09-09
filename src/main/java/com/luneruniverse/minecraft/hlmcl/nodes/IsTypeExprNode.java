@@ -9,8 +9,8 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.tag.ByteTag;
-import net.querz.nbt.tag.Tag;
+import io.github.ensgijs.nbt.tag.ByteTag;
+import io.github.ensgijs.nbt.tag.Tag;
 
 public class IsTypeExprNode extends ExprNode {
 	

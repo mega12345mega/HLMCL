@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.tag.Tag;
+import io.github.ensgijs.nbt.tag.Tag;
 
 public class AssignmentExprNode extends SideEffectExprNode {
 	

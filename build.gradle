@@ -5,15 +5,12 @@ plugins {
 
 repositories {
 	mavenCentral()
-	maven {
-		url "https://jitpack.io/"
-	}
 }
 
 dependencies {
 	antlr libs.antlr
 	implementation libs.gson
-	implementation libs.querz.nbt
+	implementation libs.ensgijs.nbt
 }
 
 java {

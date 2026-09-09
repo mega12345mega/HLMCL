@@ -1,4 +1,4 @@
 [libraries]
 antlr = "org.antlr:antlr4:4.13.2"
 gson = "com.google.code.gson:gson:2.14.0"
-querz-nbt = "com.github.Querz:NBT:6.1"
+ensgijs-nbt = "io.github.ens-gijs.nbt:nbt:0.1.1"

@@ -1,28 +1,29 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-import net.querz.nbt.io.SNBTUtil;
-import net.querz.nbt.tag.ByteTag;
-import net.querz.nbt.tag.DoubleTag;
-import net.querz.nbt.tag.FloatTag;
-import net.querz.nbt.tag.IntTag;
-import net.querz.nbt.tag.LongTag;
-import net.querz.nbt.tag.ShortTag;
-import net.querz.nbt.tag.StringTag;
-import net.querz.nbt.tag.Tag;
+import io.github.ensgijs.nbt.io.ParseException;
+import io.github.ensgijs.nbt.io.TextNbtHelpers;
+import io.github.ensgijs.nbt.io.TextNbtParser;
+import io.github.ensgijs.nbt.tag.ByteTag;
+import io.github.ensgijs.nbt.tag.DoubleTag;
+import io.github.ensgijs.nbt.tag.FloatTag;
+import io.github.ensgijs.nbt.tag.IntTag;
+import io.github.ensgijs.nbt.tag.LongTag;
+import io.github.ensgijs.nbt.tag.ShortTag;
+import io.github.ensgijs.nbt.tag.StringTag;
+import io.github.ensgijs.nbt.tag.Tag;
 
 public class Util {
 	
+	public static Tag<?> fromSNBT(String snbt) throws ParseException {
+		return new TextNbtParser(snbt).parse();
+	}
+	
 	public static String toSNBT(Tag<?> tag) {
-		try {
-			return SNBTUtil.toSNBT(tag);
-		} catch (IOException e) {
-			throw new RuntimeException("SNBT writer had an internal error", e);
-		}
+		return TextNbtHelpers.toTextNbt(tag, false, true);
 	}
 	
 	private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT));

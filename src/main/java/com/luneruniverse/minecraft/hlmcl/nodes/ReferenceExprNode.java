@@ -10,7 +10,7 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.tag.Tag;
+import io.github.ensgijs.nbt.tag.Tag;
 
 public class ReferenceExprNode extends ExprNode {
 	

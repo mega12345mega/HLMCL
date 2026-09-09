@@ -13,7 +13,7 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.tag.StringTag;
+import io.github.ensgijs.nbt.tag.StringTag;
 
 public class PathExprNode extends ExprNode {
 	

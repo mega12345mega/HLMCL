@@ -7,7 +7,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import net.querz.nbt.tag.Tag;
+import io.github.ensgijs.nbt.tag.Tag;
 
 public abstract class ExprNode extends Node {
 	

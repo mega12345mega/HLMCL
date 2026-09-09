@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
-import net.querz.nbt.tag.IntTag;
+import io.github.ensgijs.nbt.tag.IntTag;
 
 public class CommandExprNode extends SideEffectExprNode {
 	
