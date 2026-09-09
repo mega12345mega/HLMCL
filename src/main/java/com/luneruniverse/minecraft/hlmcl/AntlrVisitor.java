@@ -15,6 +15,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CodeContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
@@ -40,6 +41,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.AssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.CodeNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.CommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.DeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
@@ -304,6 +306,16 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
+	public CommandExprNode visitCommandExpr(CommandExprContext ctx) {
+		String command = unwrapHash(ctx.COMMAND().getText());
+		return new CommandExprNode(ctx, switch (command.charAt(0)) {
+			case '/' -> CommandExprNode.Output.RESULT;
+			case '?' -> CommandExprNode.Output.SUCCESS;
+			default -> throw new AssertionError("Unknown output: " + command.charAt(0));
+		}, command.substring(1));
+	}
+	
+	@Override
 	public LiteralExprNode visitLiteralExpr(LiteralExprContext ctx) {
 		return visitLiteral(ctx.literal());
 	}
@@ -316,7 +328,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	public LiteralExprNode visitNBT(NBTContext ctx) {
 		Tag<?> nbt;
 		try {
-			nbt = SNBTUtil.fromSNBT(unwrapSNBT(ctx.NBT_LITERAL().getText()));
+			nbt = SNBTUtil.fromSNBT(unwrapHash(ctx.NBT_LITERAL().getText()));
 		} catch (ParseException e) {
 			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
 			return new LiteralExprNode(ctx, AnyType.INSTANCE, new IntTag());
@@ -364,7 +376,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 		return new LiteralExprNode(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
 	}
 	
-	private String unwrapSNBT(String raw) {
+	private String unwrapHash(String raw) {
 		StringBuilder builder = new StringBuilder();
 		boolean escaped = false;
 		for (int i = 1; i < raw.length() - 1; i++) {

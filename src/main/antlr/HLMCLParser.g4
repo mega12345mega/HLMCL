@@ -30,6 +30,7 @@ expr:
 	| TO_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # ToTypeExpr
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
 	| IDENTIFIER # ReferenceExpr
+	| COMMAND # CommandExpr
 	| literal # LiteralExpr
 	;
 

@@ -46,8 +46,9 @@ FALSE: 'false';
 TRUE: 'true';
 NUMBER_LITERAL: [0-9]+;
 STRING_LITERAL: '"' ('\\'. | ~["\\])* '"';
-NBT_LITERAL: '#' ('\\'. | ~[#\\])* '#';
+NBT_LITERAL: '#' ~[/?] ('\\'. | ~[#\\])* '#';
 
 // Other
 
 IDENTIFIER: [a-zA-Z_] [a-zA-Z_0-9]*;
+COMMAND: '#' [/?] ('\\'. | ~[#\\])* '#';
