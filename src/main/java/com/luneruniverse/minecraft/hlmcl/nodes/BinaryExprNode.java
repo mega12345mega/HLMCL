@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
@@ -77,6 +78,14 @@ public class BinaryExprNode extends ExprNode {
 		PrimitiveType leftPrimitiveType = leftType.asPrimitive();
 		PrimitiveType rightPrimitiveType = rightType.asPrimitive();
 		
+		if (op == Operator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString())) {
+			if (leftPrimitiveType.isComplex())
+				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + leftPrimitiveType.getTypeString());
+			if (rightPrimitiveType.isComplex())
+				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
+			return;
+		}
+		
 		if (leftPrimitiveType != rightPrimitiveType) {
 			problems.addProblem(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());
 			return;
@@ -85,13 +94,7 @@ public class BinaryExprNode extends ExprNode {
 		PrimitiveType inputType = leftPrimitiveType;
 		
 		switch (op) {
-			case ADD -> {
-				if (!inputType.isNumber() && !inputType.isLikeString())
-					problems.addProblem(getCtx(), "Not a number or string type: " + inputType.getTypeString());
-				if (inputType.isBigNumber())
-					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
-			}
-			case SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!inputType.isNumber())
 					problems.addProblem(getCtx(), "Not a number type: " + inputType.getTypeString());
 				if (inputType.isBigNumber())
@@ -125,12 +128,20 @@ public class BinaryExprNode extends ExprNode {
 		
 		PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
 		
-		if (inputType.isLikeString()) {
-			if (op == Operator.ADD) {
+		if (op == Operator.ADD) {
+			boolean leftString = inputType.isLikeString();
+			boolean rightString = rightExpr.getType(function).asPrimitive().isLikeString();
+			
+			if (leftString && rightString) {
 				function.printInternalFunction("stack/concat");
 				return;
+			} else if (leftString) {
+				function.printInternalFunction("stack/concat_string_number");
+				return;
+			} else if (rightString) {
+				function.printInternalFunction("stack/concat_number_string");
+				return;
 			}
-			throw new AssertionError();
 		}
 		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
@@ -181,13 +192,16 @@ public class BinaryExprNode extends ExprNode {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				Type leftType = leftExpr.getType(function);
-				Type rightType = leftExpr.getType(function);
+				Type rightType = rightExpr.getType(function);
 				
 				if (leftType.isAny() || rightType.isAny())
 					yield AnyType.INSTANCE;
 				
 				PrimitiveType leftPrimitiveType = leftType.asPrimitive();
 				PrimitiveType rightPrimitiveType = rightType.asPrimitive();
+				
+				if (op == Operator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString()))
+					yield PrimitiveType.STRING;
 				
 				if (leftPrimitiveType != rightPrimitiveType)
 					yield AnyType.INSTANCE;
@@ -211,14 +225,24 @@ public class BinaryExprNode extends ExprNode {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				PrimitiveType inputType = leftExpr.getType(function).asPrimitive();
-				if (inputType.isLikeString()) {
-					if (op == Operator.ADD)
+				
+				if (op == Operator.ADD) {
+					boolean leftString = inputType.isLikeString();
+					boolean rightString = rightExpr.getType(function).asPrimitive().isLikeString();
+					
+					if (leftString && rightString)
 						yield new StringTag(((StringTag) leftTag).getValue() + ((StringTag) rightTag).getValue());
-					throw new AssertionError();
-				} else if (inputType.isLikeInt()) {
+					if (leftString)
+						yield new StringTag(((StringTag) leftTag).getValue() + Util.toMacroString(rightTag));
+					if (rightString)
+						yield new StringTag(Util.toMacroString(leftTag) + ((StringTag) rightTag).getValue());
+				}
+				
+				if (inputType.isLikeInt()) {
 					try {
 						int leftValue = ((NumberTag<?>) leftTag).asInt();
 						int rightValue = ((NumberTag<?>) rightTag).asInt();
+						
 						yield inputType.newIntTag(switch (op) {
 							case ADD -> Math.addExact(leftValue, rightValue);
 							case SUBTRACT -> Math.subtractExact(leftValue, rightValue);
@@ -232,6 +256,7 @@ public class BinaryExprNode extends ExprNode {
 				} else if (inputType.isLikeFloat()) {
 					float leftValue = ((NumberTag<?>) leftTag).asFloat();
 					float rightValue = ((NumberTag<?>) rightTag).asFloat();
+					
 					float output = switch (op) {
 						case ADD -> leftValue + rightValue;
 						case SUBTRACT -> leftValue - rightValue;
@@ -239,6 +264,7 @@ public class BinaryExprNode extends ExprNode {
 						case DIVIDE -> leftValue / rightValue;
 						default -> throw new AssertionError();
 					};
+					
 					if (Float.isFinite(output))
 						yield inputType.newFloatTag(output);
 					yield inputType.newDefaultTag();
