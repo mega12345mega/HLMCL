@@ -227,11 +227,8 @@ public class HLMCL {
 			return false;
 		
 		datapack.getFunction("main").printInternalFunction("entrypoint_setup");
-		simplifiedRootNode.compileTo(problems, datapack.getFunction("main"));
+		simplifiedRootNode.compileTo(datapack.getFunction("main"));
 		datapack.getFunction("main").printInternalFunction("entrypoint_cleanup");
-		
-		if (!problems.isEmpty())
-			return false;
 		
 		compiled = true;
 		return true;

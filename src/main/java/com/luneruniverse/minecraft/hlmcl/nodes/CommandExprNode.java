@@ -33,7 +33,7 @@ public class CommandExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append value 0");
 		function.println("execute store " + output.name().toLowerCase() + " storage hlmcl:data stack[-1] int 1 run " + command);
 	}

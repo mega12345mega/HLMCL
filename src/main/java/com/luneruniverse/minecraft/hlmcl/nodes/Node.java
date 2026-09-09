@@ -21,7 +21,7 @@ public abstract class Node {
 	
 	public abstract void validate(ProblemList problems, FunctionOutput function);
 	public abstract Node simplify(FunctionOutput function);
-	public abstract void compileTo(ProblemList problems, FunctionOutput function);
+	public abstract void compileTo(FunctionOutput function);
 	
 	public abstract boolean hasSideEffects();
 	public abstract List<? extends Node> getSideEffects();

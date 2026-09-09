@@ -36,9 +36,9 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		for (ExprNode sideEffect : sideEffects) {
-			sideEffect.compileTo(problems, function);
+			sideEffect.compileTo(function);
 			function.printPopStack();
 		}
 		

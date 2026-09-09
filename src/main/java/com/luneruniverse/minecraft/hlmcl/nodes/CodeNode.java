@@ -32,9 +32,9 @@ public class CodeNode extends Node {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		for (StmtNode stmt : stmts)
-			stmt.compileTo(problems, function);
+			stmt.compileTo(function);
 	}
 	
 	@Override

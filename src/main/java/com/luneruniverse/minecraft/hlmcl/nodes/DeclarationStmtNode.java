@@ -49,8 +49,8 @@ public class DeclarationStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
-		value.compileTo(problems, function);
+	public void compileTo(FunctionOutput function) {
+		value.compileTo(function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 		function.printPopStack();
 	}

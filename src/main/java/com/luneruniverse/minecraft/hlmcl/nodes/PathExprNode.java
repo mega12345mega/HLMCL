@@ -54,7 +54,7 @@ public class PathExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		StringAndExprCompressor compressor = new StringAndExprCompressor();
 		
 		for (ExprNode name : names) {
@@ -88,7 +88,7 @@ public class PathExprNode extends ExprNode {
 			if (string != null)
 				function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(new StringTag(string)));
 			else
-				expr.compileTo(problems, function);
+				expr.compileTo(function);
 			
 			if (concat.getPlain()) {
 				if (string != null) {

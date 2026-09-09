@@ -33,7 +33,7 @@ public class ReferenceExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
 	}
 	

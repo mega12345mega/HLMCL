@@ -114,9 +114,9 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
-		leftExpr.compileTo(problems, function);
-		rightExpr.compileTo(problems, function);
+	public void compileTo(FunctionOutput function) {
+		leftExpr.compileTo(function);
+		rightExpr.compileTo(function);
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS) {
 			function.println("execute store result storage hlmcl:data stack[-2] byte 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");

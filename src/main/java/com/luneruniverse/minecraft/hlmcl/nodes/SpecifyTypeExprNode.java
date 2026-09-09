@@ -39,8 +39,8 @@ public class SpecifyTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
-		expr.compileTo(problems, function);
+	public void compileTo(FunctionOutput function) {
+		expr.compileTo(function);
 	}
 	
 	@Override

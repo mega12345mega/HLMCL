@@ -32,7 +32,7 @@ public class LiteralExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
+	public void compileTo(FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(nbt));
 	}
 	

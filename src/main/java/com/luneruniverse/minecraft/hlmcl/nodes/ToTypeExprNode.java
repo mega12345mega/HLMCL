@@ -61,8 +61,8 @@ public class ToTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
-		expr.compileTo(problems, function);
+	public void compileTo(FunctionOutput function) {
+		expr.compileTo(function);
 		
 		PrimitiveType inputType = expr.getType(function).asPrimitive();
 		

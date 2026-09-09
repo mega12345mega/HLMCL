@@ -32,8 +32,8 @@ public class RootNode extends Node {
 	}
 	
 	@Override
-	public void compileTo(ProblemList problems, FunctionOutput function) {
-		code.compileTo(problems, function);
+	public void compileTo(FunctionOutput function) {
+		code.compileTo(function);
 	}
 	
 	@Override
