@@ -25,9 +25,11 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		boolean valid = true;
 		for (ExprNode sideEffect : sideEffects)
-			sideEffect.validate(problems, function);
+			valid &= sideEffect.validate(problems, function);
+		return valid;
 	}
 	
 	@Override

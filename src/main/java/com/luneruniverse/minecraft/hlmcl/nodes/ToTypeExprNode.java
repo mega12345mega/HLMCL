@@ -26,33 +26,41 @@ public class ToTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		expr.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		if (!expr.validate(problems, function))
+			return false;
 		
 		Type exprType = expr.getType(function);
 		
 		if (exprType.isAny()) {
 			problems.addProblem(getCtx(), "Type of argument is unknown");
-			return;
+			return false;
 		}
 		
 		PrimitiveType inputType = exprType.asPrimitive();
 		
 		if (type == inputType)
-			return;
+			return true;
 		
 		if (type.isNumber() && inputType.isNumber()) {
-			if (type == PrimitiveType.DOUBLE && inputType == PrimitiveType.FLOAT)
+			if (type == PrimitiveType.DOUBLE && inputType == PrimitiveType.FLOAT) {
 				problems.addProblem(getCtx(), "Cannot accurately convert 'float' to 'double'");
-			else if (type == PrimitiveType.LONG && inputType.isLikeFloat())
+				return false;
+			}
+			
+			if (type == PrimitiveType.LONG && inputType.isLikeFloat()) {
 				problems.addProblem(getCtx(), "Cannot accurately convert '" + inputType.getTypeString() + "' to 'long'");
-			return;
+				return false;
+			}
+			
+			return true;
 		}
 		
 		if (type == PrimitiveType.STRING && !inputType.isComplex())
-			return;
+			return true;
 		
 		problems.addProblem(getCtx(), "Cannot convert type to '" + type.getTypeString() + "': " + inputType.getTypeString());
+		return false;
 	}
 	
 	@Override

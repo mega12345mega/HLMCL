@@ -24,7 +24,9 @@ public class LiteralExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {}
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		return true;
+	}
 	
 	@Override
 	public LiteralExprNode simplifyNonConstant(FunctionOutput function) {

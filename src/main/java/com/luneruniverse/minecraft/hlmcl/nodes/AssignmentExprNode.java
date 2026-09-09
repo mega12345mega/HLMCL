@@ -20,19 +20,25 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
+	public boolean validate(ProblemList problems, FunctionOutput function) {
 		boolean varExists = function.hasLocalVar(name);
 		if (!varExists)
 			problems.addProblem(getCtx(), "Variable is not defined");
 		
-		value.validate(problems, function);
+		if (!value.validate(problems, function))
+			return false;
 		
-		if (varExists) {
-			Type varType = function.getLocalVar(name).getType();
-			Type valueType = value.getType(function);
-			if (!varType.isSuperSetOf(valueType))
-				problems.addProblem(value.getCtx(), "Doesn't fit into type '" + varType.getTypeString() + "': " + valueType.getTypeString());
+		if (!varExists)
+			return false;
+		
+		Type varType = function.getLocalVar(name).getType();
+		Type valueType = value.getType(function);
+		if (!varType.isSuperSetOf(valueType)) {
+			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + varType.getTypeString() + "': " + valueType.getTypeString());
+			return false;
 		}
+		
+		return true;
 	}
 	
 	@Override

@@ -19,7 +19,7 @@ public abstract class Node {
 		return ctx;
 	}
 	
-	public abstract void validate(ProblemList problems, FunctionOutput function);
+	public abstract boolean validate(ProblemList problems, FunctionOutput function);
 	public abstract Node simplify(FunctionOutput function);
 	public abstract void compileTo(FunctionOutput function);
 	

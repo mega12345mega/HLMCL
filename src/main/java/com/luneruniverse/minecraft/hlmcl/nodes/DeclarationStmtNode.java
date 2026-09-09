@@ -22,17 +22,23 @@ public class DeclarationStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		if (function.hasLocalVar(name))
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		boolean duplicate = function.hasLocalVar(name);
+		if (duplicate)
 			problems.addProblem(getCtx(), "Duplicate local variable");
 		else
 			function.addLocalVar(name, getCtx(), type);
 		
-		value.validate(problems, function);
+		if (!value.validate(problems, function))
+			return false;
 		
 		Type valueType = value.getType(function);
-		if (!type.isSuperSetOf(valueType))
+		if (!type.isSuperSetOf(valueType)) {
 			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + type.getTypeString() + "': " + valueType.getTypeString());
+			return false;
+		}
+		
+		return !duplicate;
 	}
 	
 	@Override

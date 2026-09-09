@@ -58,12 +58,12 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		leftExpr.validate(problems, function);
-		rightExpr.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		if (!(leftExpr.validate(problems, function) & rightExpr.validate(problems, function)))
+			return false;
 		
 		if (op == Operator.EQUALS || op == Operator.NOT_EQUALS)
-			return;
+			return true;
 		
 		Type leftType = leftExpr.getType(function);
 		Type rightType = rightExpr.getType(function);
@@ -73,7 +73,7 @@ public class BinaryExprNode extends ExprNode {
 		if (rightType.isAny())
 			problems.addProblem(getCtx(), "Type of right operand is unknown");
 		if (leftType.isAny() || rightType.isAny())
-			return;
+			return false;
 		
 		PrimitiveType leftPrimitiveType = leftType.asPrimitive();
 		PrimitiveType rightPrimitiveType = rightType.asPrimitive();
@@ -83,29 +83,37 @@ public class BinaryExprNode extends ExprNode {
 				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + leftPrimitiveType.getTypeString());
 			if (rightPrimitiveType.isComplex())
 				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
-			return;
+			return !(leftPrimitiveType.isComplex() || rightPrimitiveType.isComplex());
 		}
 		
 		if (leftPrimitiveType != rightPrimitiveType) {
 			problems.addProblem(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());
-			return;
+			return false;
 		}
 		
 		PrimitiveType inputType = leftPrimitiveType;
 		
 		switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				if (!inputType.isNumber())
+				if (!inputType.isNumber()) {
 					problems.addProblem(getCtx(), "Not a number type: " + inputType.getTypeString());
-				if (inputType.isBigNumber())
+					return false;
+				}
+				if (inputType.isBigNumber()) {
 					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
+					return false;
+				}
 			}
 			case AND, OR -> {
-				if (!inputType.isLikeBool())
+				if (!inputType.isLikeBool()) {
 					problems.addProblem(getCtx(), "Not a boolean type: " + inputType.getTypeString());
+					return false;
+				}
 			}
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 		}
+		
+		return true;
 	}
 	
 	@Override

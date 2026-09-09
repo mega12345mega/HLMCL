@@ -30,22 +30,32 @@ public class PathExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		boolean valid = true;
+		
 		for (ExprNode name : names) {
-			name.validate(problems, function);
+			if (!name.validate(problems, function)) {
+				valid = false;
+				continue;
+			}
 			
 			Type nameType = name.getType(function);
 			
 			if (nameType.isAny()) {
 				problems.addProblem(name.getCtx(), "Type of path element is unknown");
+				valid = false;
 				continue;
 			}
 			
 			PrimitiveType type = nameType.asPrimitive();
 			
-			if (!type.isLikeString() && !type.isLikeInt())
+			if (!type.isLikeString() && !type.isLikeInt()) {
 				problems.addProblem(name.getCtx(), "Not a string or int-like number: " + type.getTypeString());
+				valid = false;
+			}
 		}
+		
+		return valid;
 	}
 	
 	@Override

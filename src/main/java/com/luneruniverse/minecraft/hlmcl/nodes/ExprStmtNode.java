@@ -22,8 +22,8 @@ public class ExprStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		expr.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		return expr.validate(problems, function);
 	}
 	
 	@Override

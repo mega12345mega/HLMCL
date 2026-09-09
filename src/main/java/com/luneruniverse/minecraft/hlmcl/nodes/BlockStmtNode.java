@@ -21,8 +21,8 @@ public class BlockStmtNode extends StmtNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		code.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		return code.validate(problems, function);
 	}
 	
 	@Override

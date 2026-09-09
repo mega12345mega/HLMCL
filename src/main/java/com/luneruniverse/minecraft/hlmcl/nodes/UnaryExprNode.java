@@ -38,30 +38,39 @@ public class UnaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		expr.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		if (!expr.validate(problems, function))
+			return false;
 		
 		Type exprType = expr.getType(function);
 		
 		if (exprType.isAny()) {
 			problems.addProblem(getCtx(), "Type of operand is unknown");
-			return;
+			return false;
 		}
 		
 		PrimitiveType type = exprType.asPrimitive();
 		
 		switch (op) {
 			case NEGATE -> {
-				if (!type.isNumber())
+				if (!type.isNumber()) {
 					problems.addProblem(getCtx(), "Not a number type: " + type.getTypeString());
-				if (type.isBigNumber())
+					return false;
+				}
+				if (type.isBigNumber()) {
 					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + type.getTypeString());
+					return false;
+				}
 			}
 			case NOT -> {
-				if (!type.isLikeBool())
+				if (!type.isLikeBool()) {
 					problems.addProblem(getCtx(), "Not a boolean type: " + type.getTypeString());
+					return false;
+				}
 			}
 		}
+		
+		return true;
 	}
 	
 	@Override

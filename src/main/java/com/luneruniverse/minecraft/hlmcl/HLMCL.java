@@ -189,7 +189,8 @@ public class HLMCL {
 			return false;
 		
 		DatapackOutput datapack = new DatapackOutput();
-		rootNode.validate(problems, datapack.getFunction("main"));
+		if (!rootNode.validate(problems, datapack.getFunction("main")) && problems.isEmpty())
+			problems.addProblem(rootCtx, "Failed to validate for an unknown reason");
 		
 		if (!problems.isEmpty())
 			return false;

@@ -21,9 +21,11 @@ public class CodeNode extends Node {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		boolean valid = true;
 		for (StmtNode stmt : stmts)
-			stmt.validate(problems, function);
+			valid &= stmt.validate(problems, function);
+		return valid;
 	}
 	
 	@Override

@@ -24,13 +24,18 @@ public class IsTypeExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		expr.validate(problems, function);
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		if (!expr.validate(problems, function))
+			return false;
 		
 		Type exprType = expr.getType(function);
 		
-		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType))
+		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType)) {
 			problems.addProblem(getCtx(), "Type of argument is incompatible with '" + type.getTypeString() + "': " + exprType.getTypeString());
+			return false;
+		}
+		
+		return true;
 	}
 	
 	@Override

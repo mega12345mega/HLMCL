@@ -22,9 +22,12 @@ public class ReferenceExprNode extends ExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {
-		if (!function.hasLocalVar(name))
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		if (!function.hasLocalVar(name)) {
 			problems.addProblem(getCtx(), "Variable is not defined");
+			return false;
+		}
+		return true;
 	}
 	
 	@Override

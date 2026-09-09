@@ -25,7 +25,9 @@ public class CommandExprNode extends SideEffectExprNode {
 	}
 	
 	@Override
-	public void validate(ProblemList problems, FunctionOutput function) {}
+	public boolean validate(ProblemList problems, FunctionOutput function) {
+		return true;
+	}
 	
 	@Override
 	public CommandExprNode simplifyNonConstant(FunctionOutput function) {
