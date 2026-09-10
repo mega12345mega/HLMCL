@@ -1,7 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.util.ArrayList;
-import java.util.TreeMap;
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -324,16 +324,30 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public PathExprNode visitPath(PathContext ctx) {
-		TreeMap<Integer, ExprNode> names = new TreeMap<>();
+		SequencedMap<ExprNode, PathExprNode.PathElementConcatMode> names = new LinkedHashMap<>();
+		boolean raw = false;
+		boolean period = false;
 		
-		for (TerminalNode identifier : ctx.IDENTIFIER()) {
-			names.put(ctx.children.indexOf(identifier),
-					new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(identifier.getText())));
+		for (ParseTree child : ctx.children) {
+			if (child instanceof TerminalNode terminalNode) {
+				switch (terminalNode.getSymbol().getType()) {
+					case HLMCLParser.PERIOD -> period = true;
+					case HLMCLParser.IDENTIFIER -> {
+						names.put(
+								new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText())),
+								PathExprNode.PathElementConcatMode.NORMAL);
+						period = false;
+					}
+					case HLMCLParser.LESS_THAN -> raw = true;
+					case HLMCLParser.GREATER_THAN -> raw = false;
+				}
+			} else if (child instanceof ExprContext expr) {
+				names.put(visitExpr(expr), PathExprNode.PathElementConcatMode.of(raw, period));
+				period = false;
+			}
 		}
-		for (ExprContext expr : ctx.expr())
-			names.put(ctx.children.indexOf(expr), visitExpr(expr));
 		
-		return new PathExprNode(ctx, new ArrayList<>(names.values()));
+		return new PathExprNode(ctx, names);
 	}
 	
 	public LiteralExprNode visitLiteral(LiteralContext ctx) {

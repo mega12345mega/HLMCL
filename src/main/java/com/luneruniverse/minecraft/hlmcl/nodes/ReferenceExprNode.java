@@ -89,7 +89,7 @@ public class ReferenceExprNode extends ExprNode {
 		Path value = valueOptional.get();
 		
 		if (!value.isForCompound()) {
-			problems.addProblem(getCtx(), "Path must start with a compound tag name");
+			problems.addProblem(getCtx(), "Path must start with a compound tag name or compound filter");
 			return false;
 		}
 		

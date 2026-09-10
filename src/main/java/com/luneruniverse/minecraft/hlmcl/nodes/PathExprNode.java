@@ -1,6 +1,9 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.SequencedMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -17,9 +20,23 @@ import io.github.ensgijs.nbt.tag.StringTag;
 
 public class PathExprNode extends ExprNode {
 	
-	private final List<ExprNode> names;
+	public enum PathElementConcatMode {
+		NORMAL,
+		RAW_WITH_PERIOD,
+		RAW_WITHOUT_PERIOD;
+		
+		public static PathElementConcatMode of(boolean raw, boolean period) {
+			if (!raw)
+				return NORMAL;
+			if (period)
+				return RAW_WITH_PERIOD;
+			return RAW_WITHOUT_PERIOD;
+		}
+	}
 	
-	public PathExprNode(ParserRuleContext ctx, List<ExprNode> names) {
+	private final SequencedMap<ExprNode, PathElementConcatMode> names;
+	
+	public PathExprNode(ParserRuleContext ctx, SequencedMap<ExprNode, PathElementConcatMode> names) {
 		super(ctx);
 		this.names = names;
 		
@@ -31,7 +48,10 @@ public class PathExprNode extends ExprNode {
 	public boolean validate(ProblemList problems, FunctionOutput function) {
 		boolean valid = true;
 		
-		for (ExprNode name : names) {
+		for (Map.Entry<ExprNode, PathElementConcatMode> entry : names.entrySet()) {
+			ExprNode name = entry.getKey();
+			PathElementConcatMode concatMode = entry.getValue();
+			
 			if (!name.validate(problems, function)) {
 				valid = false;
 				continue;
@@ -47,9 +67,16 @@ public class PathExprNode extends ExprNode {
 			
 			PrimitiveType type = nameType.asPrimitive();
 			
-			if (!type.isLikeString() && !type.isLikeInt()) {
-				problems.addProblem(name.getCtx(), "Not a string or int-like number: " + type.getTypeString());
-				valid = false;
+			if (concatMode == PathElementConcatMode.NORMAL) {
+				if (!type.isLikeString() && !type.isLikeInt()) {
+					problems.addProblem(name.getCtx(), "Not a string or int-like number: " + type.getTypeString());
+					valid = false;
+				}
+			} else {
+				if (!type.isLikeString()) {
+					problems.addProblem(name.getCtx(), "Not a string: " + type.getTypeString());
+					valid = false;
+				}
 			}
 		}
 		
@@ -58,28 +85,40 @@ public class PathExprNode extends ExprNode {
 	
 	@Override
 	public PathExprNode simplifyNonConstant(FunctionOutput function) {
-		return new PathExprNode(getCtx(), names.stream().map(name -> name.simplify(function)).toList());
+		SequencedMap<ExprNode, PathElementConcatMode> simplifiedNames = new LinkedHashMap<>();
+		names.forEach((name, concatMode) -> simplifiedNames.put(name.simplify(function), concatMode));
+		return new PathExprNode(getCtx(), simplifiedNames);
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
 		StringAndExprCompressor compressor = new StringAndExprCompressor();
 		
-		for (ExprNode name : names) {
+		for (Map.Entry<ExprNode, PathElementConcatMode> entry : names.entrySet()) {
+			ExprNode name = entry.getKey();
+			PathElementConcatMode concatMode = entry.getValue();
+			
 			if (name.getType(function).asPrimitive().isLikeString()) {
-				if (!compressor.isEmpty())
+				boolean raw = (concatMode != PathElementConcatMode.NORMAL);
+				boolean period = (concatMode != PathElementConcatMode.RAW_WITHOUT_PERIOD);
+				
+				if (period && !compressor.isEmpty())
 					compressor.appendString(".");
 				
 				if (name.isConstant(function)) {
 					StringTag valueTag = (StringTag) name.calcConstant(function);
-					if (Path.requiresQuotesForName(valueTag.getValue()))
+					if (!raw && Path.requiresQuotesForName(valueTag.getValue()))
 						compressor.appendString(Util.toSNBT(valueTag));
 					else
 						compressor.appendString(valueTag.getValue());
 				} else {
-					compressor.appendString("\"");
-					compressor.appendExpr(name);
-					compressor.appendString("\"");
+					if (raw) {
+						compressor.appendExpr(name);
+					} else {
+						compressor.appendString("\"");
+						compressor.appendExpr(name);
+						compressor.appendString("\"");
+					}
 				}
 			} else {
 				compressor.appendString("[");
@@ -95,21 +134,22 @@ public class PathExprNode extends ExprNode {
 		
 		AtomicBoolean concat = new AtomicBoolean();
 		compressor.forEach((string, expr) -> {
-			if (string != null)
+			if (string != null) {
 				function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(new StringTag(string)));
-			else
+			} else {
 				expr.compileTo(function);
+				if (names.get(expr) == PathElementConcatMode.NORMAL)
+					function.printInternalFunction("stack/escape");
+			}
 			
 			if (concat.getPlain()) {
 				if (string != null) {
 					function.printInternalFunction("stack/concat");
 				} else {
-					if (expr.getType(function).asPrimitive().isLikeString()) {
-						function.printInternalFunction("stack/escape");
+					if (expr.getType(function).asPrimitive().isLikeString())
 						function.printInternalFunction("stack/concat");
-					} else {
+					else
 						function.printInternalFunction("stack/concat_string_number");
-					}
 				}
 			} else {
 				concat.setPlain(true);
@@ -119,12 +159,12 @@ public class PathExprNode extends ExprNode {
 	
 	@Override
 	public boolean hasSideEffects() {
-		return names.stream().anyMatch(ExprNode::hasSideEffects);
+		return names.keySet().stream().anyMatch(ExprNode::hasSideEffects);
 	}
 	
 	@Override
 	public List<? extends SideEffectExprNode> getSideEffects() {
-		return names.stream().flatMap(name -> name.getSideEffects().stream()).toList();
+		return names.keySet().stream().flatMap(name -> name.getSideEffects().stream()).toList();
 	}
 	
 	@Override
@@ -134,20 +174,34 @@ public class PathExprNode extends ExprNode {
 	
 	@Override
 	public boolean isConstant(FunctionOutput function) {
-		return names.stream().allMatch(name -> name.isConstant(function));
+		if (!names.keySet().stream().allMatch(name -> name.isConstant(function)))
+			return false;
+		
+		if (names.values().stream().noneMatch(concatMode -> concatMode != PathElementConcatMode.NORMAL))
+			return true;
+		
+		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
+		// If non-parsable paths were considered constant, they would be inlined and may produce an invalid datapack
+		return Path.parse(calcConstant(function).getValue()).filter(Path::isLiteral).isPresent();
 	}
 	
 	@Override
 	public StringTag calcConstant(FunctionOutput function) {
 		StringBuilder output = new StringBuilder();
 		
-		for (ExprNode name : names) {
+		for (Map.Entry<ExprNode, PathElementConcatMode> entry : names.entrySet()) {
+			ExprNode name = entry.getKey();
+			PathElementConcatMode concatMode = entry.getValue();
+			
 			if (name.getType(function).asPrimitive().isLikeString()) {
-				if (!output.isEmpty())
+				boolean raw = (concatMode != PathElementConcatMode.NORMAL);
+				boolean period = (concatMode != PathElementConcatMode.RAW_WITHOUT_PERIOD);
+				
+				if (period && !output.isEmpty())
 					output.append('.');
 				
 				StringTag valueTag = (StringTag) name.calcConstant(function);
-				if (Path.requiresQuotesForName(valueTag.getValue()))
+				if (!raw && Path.requiresQuotesForName(valueTag.getValue()))
 					output.append(Util.toSNBT(valueTag));
 				else
 					output.append(valueTag.getValue());
@@ -163,7 +217,8 @@ public class PathExprNode extends ExprNode {
 	
 	@Override
 	public String toString() {
-		return "(path_expr" + names.stream().map(ExprNode::toString).reduce("", (a, b) -> a + " " + b) + ")";
+		return "(path_expr" + names.entrySet().stream().map(entry -> entry.getKey() + " " + entry.getValue())
+				.reduce("", (a, b) -> a + " " + b) + ")";
 	}
 	
 }
