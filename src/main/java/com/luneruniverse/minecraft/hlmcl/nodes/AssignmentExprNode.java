@@ -38,6 +38,11 @@ public class AssignmentExprNode extends SideEffectExprNode {
 			return false;
 		}
 		
+		if (value.isConstant(function))
+			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
+		else
+			function.getLocalVar(name).setValueUnknown();
+		
 		return true;
 	}
 	
@@ -58,6 +63,11 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	public void compileTo(FunctionOutput function) {
 		value.compileTo(function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
+		
+		if (value.isConstant(function))
+			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
+		else
+			function.getLocalVar(name).setValueUnknown();
 	}
 	
 	@Override

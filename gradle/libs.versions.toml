@@ -2,3 +2,4 @@
 antlr = "org.antlr:antlr4:4.13.2"
 gson = "com.google.code.gson:gson:2.14.0"
 ensgijs-nbt = "io.github.ens-gijs.nbt:nbt:0.1.1"
+mojang-brigadier = "com.mojang:brigadier:1.0.18"

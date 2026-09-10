@@ -36,7 +36,13 @@ public abstract class ExprNode extends Node {
 	public abstract List<? extends SideEffectExprNode> getSideEffects();
 	
 	public abstract Type getType(FunctionOutput function);
+	/**
+	 * Only called if validated
+	 */
 	public abstract boolean isConstant(FunctionOutput function);
+	/**
+	 * Only called if validated
+	 */
 	public abstract Tag<?> calcConstant(FunctionOutput function);
 	
 }

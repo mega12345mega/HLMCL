@@ -304,7 +304,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public ReferenceExprNode visitReferenceExpr(ReferenceExprContext ctx) {
-		return new ReferenceExprNode(ctx, ctx.IDENTIFIER().getText());
+		return new ReferenceExprNode(ctx, visitPath(ctx.path()));
 	}
 	
 	@Override

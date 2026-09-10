@@ -38,6 +38,11 @@ public class DeclarationStmtNode extends StmtNode {
 			return false;
 		}
 		
+		if (value.isConstant(function))
+			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
+		else
+			function.getLocalVar(name).setValueUnknown();
+		
 		return !duplicate;
 	}
 	
@@ -59,6 +64,11 @@ public class DeclarationStmtNode extends StmtNode {
 		value.compileTo(function);
 		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
 		function.printPopStack();
+		
+		if (value.isConstant(function))
+			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
+		else
+			function.getLocalVar(name).setValueUnknown();
 	}
 	
 	@Override

@@ -2,13 +2,13 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Pattern;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.StringAndExprCompressor;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.path.Path;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -16,8 +16,6 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 import io.github.ensgijs.nbt.tag.StringTag;
 
 public class PathExprNode extends ExprNode {
-	
-	private static final Pattern NAME_REQUIRES_QUOTES = Pattern.compile("[ \"'\\[\\].{}]");
 	
 	private final List<ExprNode> names;
 	
@@ -74,12 +72,14 @@ public class PathExprNode extends ExprNode {
 				
 				if (name.isConstant(function)) {
 					StringTag valueTag = (StringTag) name.calcConstant(function);
-					if (NAME_REQUIRES_QUOTES.matcher(valueTag.getValue()).find())
+					if (Path.requiresQuotesForName(valueTag.getValue()))
 						compressor.appendString(Util.toSNBT(valueTag));
 					else
 						compressor.appendString(valueTag.getValue());
 				} else {
+					compressor.appendString("\"");
 					compressor.appendExpr(name);
+					compressor.appendString("\"");
 				}
 			} else {
 				compressor.appendString("[");
@@ -147,7 +147,7 @@ public class PathExprNode extends ExprNode {
 					output.append('.');
 				
 				StringTag valueTag = (StringTag) name.calcConstant(function);
-				if (NAME_REQUIRES_QUOTES.matcher(valueTag.getValue()).find())
+				if (Path.requiresQuotesForName(valueTag.getValue()))
 					output.append(Util.toSNBT(valueTag));
 				else
 					output.append(valueTag.getValue());
