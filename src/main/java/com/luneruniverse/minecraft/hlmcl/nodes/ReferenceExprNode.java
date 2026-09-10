@@ -18,9 +18,9 @@ import io.github.ensgijs.nbt.tag.Tag;
 
 public class ReferenceExprNode extends ExprNode {
 	
-	private static class ConstantPath extends ReferenceExprNode {
+	private static class ConstantLiteralPath extends ReferenceExprNode {
 		
-		public ConstantPath(ParserRuleContext ctx, ExprNode path) {
+		public ConstantLiteralPath(ParserRuleContext ctx, ExprNode path) {
 			super(ctx, path);
 		}
 		
@@ -65,8 +65,13 @@ public class ReferenceExprNode extends ExprNode {
 	@Override
 	public ReferenceExprNode simplifyNonConstant(FunctionOutput function) {
 		ExprNode simplifiedPath = path.simplify(function);
-		if (simplifiedPath.isConstant(function))
-			return new ConstantPath(getCtx(), simplifiedPath);
+		
+		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
+		// If non-parsable paths were inlined, the result may be an invalid datapack
+		PathInfo pathInfo = PathInfo.forAlreadyValidated(function, simplifiedPath);
+		if (pathInfo.path() != null && pathInfo.path().isLiteral())
+			return new ConstantLiteralPath(getCtx(), simplifiedPath);
+		
 		return new ReferenceExprNode(getCtx(), simplifiedPath);
 	}
 	

@@ -13,9 +13,9 @@ import io.github.ensgijs.nbt.tag.Tag;
 
 public class AssignmentExprNode extends SideEffectExprNode {
 	
-	private static class ConstantPath extends AssignmentExprNode {
+	private static class ConstantLiteralPath extends AssignmentExprNode {
 		
-		public ConstantPath(ParserRuleContext ctx, ExprNode path, ExprNode value) {
+		public ConstantLiteralPath(ParserRuleContext ctx, ExprNode path, ExprNode value) {
 			super(ctx, path, value);
 		}
 		
@@ -91,8 +91,12 @@ public class AssignmentExprNode extends SideEffectExprNode {
 		
 		updateVarState(function, PathInfo.forAlreadyValidated(function, simplifiedPath), simplifiedValue);
 		
-		if (simplifiedPath.isConstant(function))
-			return new ConstantPath(getCtx(), simplifiedPath, simplifiedValue);
+		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
+		// If non-parsable paths were inlined, the result may be an invalid datapack
+		PathInfo pathInfo = PathInfo.forAlreadyValidated(function, simplifiedPath);
+		if (pathInfo.path() != null && pathInfo.path().isLiteral())
+			return new ConstantLiteralPath(getCtx(), simplifiedPath, simplifiedValue);
+		
 		return new AssignmentExprNode(getCtx(), simplifiedPath, simplifiedValue);
 	}
 	

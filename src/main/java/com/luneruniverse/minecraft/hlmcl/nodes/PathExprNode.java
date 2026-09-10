@@ -174,15 +174,7 @@ public class PathExprNode extends ExprNode {
 	
 	@Override
 	public boolean isConstant(FunctionOutput function) {
-		if (!names.keySet().stream().allMatch(name -> name.isConstant(function)))
-			return false;
-		
-		if (names.values().stream().noneMatch(concatMode -> concatMode != PathElementConcatMode.NORMAL))
-			return true;
-		
-		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
-		// If non-parsable paths were considered constant, they would be inlined and may produce an invalid datapack
-		return Path.parse(calcConstant(function).getValue()).filter(Path::isLiteral).isPresent();
+		return names.keySet().stream().allMatch(name -> name.isConstant(function));
 	}
 	
 	@Override
