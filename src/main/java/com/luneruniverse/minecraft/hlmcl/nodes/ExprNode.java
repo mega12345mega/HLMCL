@@ -35,6 +35,9 @@ public abstract class ExprNode extends Node {
 	@Override
 	public abstract List<? extends SideEffectExprNode> getSideEffects();
 	
+	/**
+	 * Only called if validated
+	 */
 	public abstract Type getType(FunctionOutput function);
 	/**
 	 * Only called if validated

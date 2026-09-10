@@ -8,7 +8,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -196,23 +195,14 @@ public class BinaryExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Type getType(FunctionOutput function) {
+	public PrimitiveType getType(FunctionOutput function) {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				Type leftType = leftExpr.getType(function);
-				Type rightType = rightExpr.getType(function);
-				
-				if (leftType.isAny() || rightType.isAny())
-					yield AnyType.INSTANCE;
-				
-				PrimitiveType leftPrimitiveType = leftType.asPrimitive();
-				PrimitiveType rightPrimitiveType = rightType.asPrimitive();
+				PrimitiveType leftPrimitiveType = leftExpr.getType(function).asPrimitive();
+				PrimitiveType rightPrimitiveType = rightExpr.getType(function).asPrimitive();
 				
 				if (op == Operator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString()))
 					yield PrimitiveType.STRING;
-				
-				if (leftPrimitiveType != rightPrimitiveType)
-					yield AnyType.INSTANCE;
 				
 				yield leftPrimitiveType;
 			}

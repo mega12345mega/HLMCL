@@ -158,8 +158,7 @@ public class ReferenceExprNode extends ExprNode {
 	
 	@Override
 	public Type getType(FunctionOutput function) {
-		Type pathType = path.getType(function);
-		if (pathType.isAny() || !pathType.asPrimitive().isLikeString() || !path.isConstant(function))
+		if (!path.isConstant(function))
 			return AnyType.INSTANCE;
 		
 		Optional<Path> valueOptional = Path.parse(((StringTag) path.calcConstant(function)).getValue());
@@ -167,32 +166,18 @@ public class ReferenceExprNode extends ExprNode {
 			return AnyType.INSTANCE;
 		Path value = valueOptional.get();
 		
-		if (!value.isForCompound())
-			return AnyType.INSTANCE;
-		
 		PathElement nameElement = value.getFirstElement();
 		
 		if (!nameElement.isLiteral())
 			return AnyType.INSTANCE;
 		
-		String name = ((CompoundKeyPathElement) nameElement).getKey();
-		
-		if (!function.hasLocalVar(name))
-			return AnyType.INSTANCE;
-		
-		Type varType = function.getLocalVar(name).getType();
+		Type varType = function.getLocalVar(((CompoundKeyPathElement) nameElement).getKey()).getType();
 		
 		if (value.isOneElement())
 			return varType;
 		
-		if (varType.isAny())
-			return AnyType.INSTANCE;
-		
-		Path afterName = value.next();
-		PrimitiveType varPrimitiveType = varType.asPrimitive();
-		
-		if (afterName.isForList() && varPrimitiveType.isLikeList()) {
-			return switch (varPrimitiveType) {
+		if (value.next().isForList()) {
+			return switch (varType.asPrimitive()) {
 				case LIST -> AnyType.INSTANCE;
 				case BLIST -> PrimitiveType.BYTE;
 				case ILIST -> PrimitiveType.INT;
