@@ -10,6 +10,7 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
+import io.github.ensgijs.nbt.tag.LongTag;
 import io.github.ensgijs.nbt.tag.NumberTag;
 import io.github.ensgijs.nbt.tag.StringTag;
 import io.github.ensgijs.nbt.tag.Tag;
@@ -42,19 +43,8 @@ public class ToTypeExprNode extends ExprNode {
 		if (type == inputType)
 			return true;
 		
-		if (type.isNumber() && inputType.isNumber()) {
-			if (type == PrimitiveType.DOUBLE && inputType == PrimitiveType.FLOAT) {
-				problems.addProblem(getCtx(), "Cannot accurately convert 'float' to 'double'");
-				return false;
-			}
-			
-			if (type == PrimitiveType.LONG && inputType.isLikeFloat()) {
-				problems.addProblem(getCtx(), "Cannot accurately convert '" + inputType.getTypeString() + "' to 'long'");
-				return false;
-			}
-			
+		if (type.isNumber() && inputType.isNumber())
 			return true;
-		}
 		
 		if (type == PrimitiveType.STRING && !inputType.isComplex())
 			return true;
@@ -78,10 +68,17 @@ public class ToTypeExprNode extends ExprNode {
 			return;
 		
 		if (type.isNumber() && inputType.isNumber()) {
-			if (type == PrimitiveType.FLOAT && inputType == PrimitiveType.DOUBLE)
+			if (type == PrimitiveType.FLOAT && inputType == PrimitiveType.DOUBLE) {
 				function.println("data modify storage hlmcl:data stack[-1] set compute default float {type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}");
-			else
+			} else if (type == PrimitiveType.DOUBLE && inputType == PrimitiveType.FLOAT) {
+				function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance set from storage hlmcl:data stack[-1]");
+				function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance");
+			} else if (type == PrimitiveType.LONG && inputType.isLikeFloat()) {
+				function.println("data modify storage hlmcl:data long_array[0] set from storage hlmcl:data stack[-1]");
+				function.println("data modify storage hlmcl:data stack[-1] set from storage hlmcl:data long_array[0]");
+			} else {
 				function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run data get storage hlmcl:data stack[-1]");
+			}
 			return;
 		}
 		
@@ -122,7 +119,9 @@ public class ToTypeExprNode extends ExprNode {
 			return inputTag;
 		
 		if (type.isNumber() && inputType.isNumber()) {
-			if (type.isLikeInt())
+			if (type == PrimitiveType.LONG)
+				return new LongTag(((NumberTag<?>) inputTag).asLong());
+			else if (type.isLikeInt())
 				return type.newIntTag(((NumberTag<?>) inputTag).asInt());
 			else if (type.isLikeFloat())
 				return type.newFloatTag(((NumberTag<?>) inputTag).asFloat());
