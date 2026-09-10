@@ -18,14 +18,14 @@ stmt:
 
 expr:
 	OPEN_PAREN expr CLOSE_PAREN # ParenExpr
-	| op=(INCREMENT | DECREMENT) name=IDENTIFIER # IncrementExpr
+	| op=(INCREMENT | DECREMENT) path # IncrementExpr
 	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
 	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
 	| left=expr (((NOT | LESS_THAN | GREATER_THAN)? EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| name=IDENTIFIER op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS value=expr # AssignmentExpr
+	| path op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
 	| IS_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # IsTypeExpr
 	| TO_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # ToTypeExpr
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr

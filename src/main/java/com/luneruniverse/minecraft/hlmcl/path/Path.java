@@ -154,4 +154,20 @@ public class Path {
 		return output;
 	}
 	
+	public Tag<?> set(Tag<?> tag, Tag<?> value) {
+		tag = tag.clone();
+		Tag<?> output = tag;
+		
+		for (int i = 0; i < elements.size() - 1; i++) {
+			Optional<Tag<?>> optionalTag = elements.get(i).get(tag);
+			if (optionalTag.isEmpty())
+				return output;
+			tag = optionalTag.get();
+		}
+		
+		elements.get(elements.size() - 1).set(tag, value);
+		
+		return output;
+	}
+	
 }

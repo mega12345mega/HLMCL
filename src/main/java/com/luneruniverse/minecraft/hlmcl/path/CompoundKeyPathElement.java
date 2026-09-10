@@ -29,4 +29,10 @@ public class CompoundKeyPathElement extends CompoundPathElement {
 		return Optional.empty();
 	}
 	
+	@Override
+	public void set(Tag<?> tag, Tag<?> value) {
+		if (tag instanceof CompoundTag compoundTag)
+			compoundTag.put(key, value);
+	}
+	
 }

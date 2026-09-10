@@ -9,4 +9,5 @@ public interface PathElement {
 	public boolean isForCompound();
 	public boolean isLiteral();
 	public Optional<Tag<?>> get(Tag<?> tag);
+	public void set(Tag<?> tag, Tag<?> value);
 }

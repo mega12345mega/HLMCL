@@ -41,6 +41,10 @@ public class FunctionOutput {
 		return localVars.get(name);
 	}
 	
+	public void setLocalVarValuesUnknown() {
+		localVars.values().forEach(LocalVarOutput::setValueUnknown);
+	}
+	
 	public void println(String line) {
 		builder.append(line);
 		builder.append('\n');

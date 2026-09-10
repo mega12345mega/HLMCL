@@ -10,6 +10,7 @@ import io.github.ensgijs.nbt.tag.IntTag;
 import io.github.ensgijs.nbt.tag.ListTag;
 import io.github.ensgijs.nbt.tag.LongArrayTag;
 import io.github.ensgijs.nbt.tag.LongTag;
+import io.github.ensgijs.nbt.tag.NumberTag;
 import io.github.ensgijs.nbt.tag.Tag;
 
 public class ListIndexPathElement extends ListPathElement {
@@ -50,6 +51,27 @@ public class ListIndexPathElement extends ListPathElement {
 			return Optional.empty();
 		}
 		return Optional.empty();
+	}
+	
+	@SuppressWarnings("unchecked")
+	@Override
+	public void set(Tag<?> tag, Tag<?> value) {
+		if (tag instanceof ListTag<?> listTag) {
+			int actualIndex = (index < 0 ? listTag.size() + index : index);
+			if (0 <= actualIndex && actualIndex < listTag.size())
+				((ListTag<Tag<?>>) listTag).set(actualIndex, (Tag<?>) listTag.getTypeClass().cast(value));
+		}
+		if (tag instanceof ArrayTag<?> listTag) {
+			int actualIndex = (index < 0 ? listTag.length() + index : index);
+			if (0 <= actualIndex && actualIndex < listTag.length()) {
+				switch (listTag) {
+					case ByteArrayTag byteArrayTag -> byteArrayTag.getValue()[actualIndex] = ((NumberTag<?>) value).asByte();
+					case IntArrayTag intArrayTag -> intArrayTag.getValue()[actualIndex] = ((NumberTag<?>) value).asInt();
+					case LongArrayTag longArrayTag -> longArrayTag.getValue()[actualIndex] = ((NumberTag<?>) value).asLong();
+					default -> throw new AssertionError();
+				}
+			}
+		}
 	}
 	
 }

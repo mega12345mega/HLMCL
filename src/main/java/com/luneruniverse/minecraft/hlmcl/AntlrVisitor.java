@@ -158,14 +158,17 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public AssignmentExprNode visitIncrementExpr(IncrementExprContext ctx) {
+		ExprNode path = visitPath(ctx.path());
+		
 		BinaryExprNode.Operator op = switch (ctx.op.getType()) {
 			case HLMCLParser.INCREMENT -> BinaryExprNode.Operator.ADD;
 			case HLMCLParser.DECREMENT -> BinaryExprNode.Operator.SUBTRACT;
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		};
-		ReferenceExprNode ref = new ReferenceExprNode(ctx, ctx.name.getText());
+		
+		ReferenceExprNode ref = new ReferenceExprNode(ctx, path);
 		LiteralExprNode one = new LiteralExprNode(ctx, PrimitiveType.INT, new IntTag(1));
-		return new AssignmentExprNode(ctx, ctx.name.getText(), new BinaryExprNode(ctx, op, ref, one));
+		return new AssignmentExprNode(ctx, path, new BinaryExprNode(ctx, op, ref, one));
 	}
 	
 	@Override
@@ -235,7 +238,9 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public AssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
-		ExprNode right = visitExpr(ctx.value);
+		ExprNode path = visitPath(ctx.path());
+		
+		ExprNode right = visitExpr(ctx.expr());
 		ExprNode value;
 		
 		if (ctx.op.getType() == HLMCLParser.COLON) {
@@ -251,10 +256,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 			};
 			
-			value = new BinaryExprNode(ctx, op, new ReferenceExprNode(ctx, ctx.name.getText()), right);
+			value = new BinaryExprNode(ctx, op, new ReferenceExprNode(ctx, path), right);
 		}
 		
-		return new AssignmentExprNode(ctx, ctx.name.getText(), value);
+		return new AssignmentExprNode(ctx, path, value);
 	}
 	
 	@Override

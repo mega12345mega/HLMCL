@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
@@ -9,10 +8,8 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.output.LocalVarOutput;
 import com.luneruniverse.minecraft.hlmcl.path.CompoundKeyPathElement;
 import com.luneruniverse.minecraft.hlmcl.path.Path;
-import com.luneruniverse.minecraft.hlmcl.path.PathElement;
+import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.AnyType;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.IntTag;
@@ -59,77 +56,10 @@ public class ReferenceExprNode extends ExprNode {
 		super(ctx);
 		this.path = path;
 	}
-	public ReferenceExprNode(ParserRuleContext ctx, String path) {
-		this(ctx, new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(path)));
-	}
 	
 	@Override
 	public boolean validate(ProblemList problems, FunctionOutput function) {
-		if (!path.validate(problems, function))
-			return false;
-		
-		Type pathType = path.getType(function);
-		
-		if (pathType.isAny()) {
-			problems.addProblem(getCtx(), "Type of path is unknown");
-			return false;
-		}
-		
-		if (!pathType.asPrimitive().isLikeString()) {
-			problems.addProblem(getCtx(), "Not type 'string': " + pathType.getTypeString());
-			return false;
-		}
-		
-		if (!path.isConstant(function))
-			return true;
-		
-		Optional<Path> valueOptional = Path.parse(((StringTag) path.calcConstant(function)).getValue());
-		if (valueOptional.isEmpty())
-			return true;
-		Path value = valueOptional.get();
-		
-		if (!value.isForCompound()) {
-			problems.addProblem(getCtx(), "Path must start with a compound tag name or compound filter");
-			return false;
-		}
-		
-		PathElement nameElement = value.getFirstElement();
-		
-		if (!nameElement.isLiteral())
-			return true;
-		
-		String name = ((CompoundKeyPathElement) nameElement).getKey();
-		
-		if (!function.hasLocalVar(name)) {
-			problems.addProblem(getCtx(), "Variable is not defined: " + name);
-			return false;
-		}
-		
-		if (value.isOneElement())
-			return true;
-		
-		Type varType = function.getLocalVar(name).getType();
-		
-		if (varType.isAny()) {
-			problems.addProblem(getCtx(), "Type of variable '" + name + "' is unknown");
-			return false;
-		}
-		
-		Path afterName = value.next();
-		
-		if (afterName.isForList()) {
-			if (!varType.asPrimitive().isLikeList()) {
-				problems.addProblem(getCtx(), "Type of variable '" + name + "' is not list-like: " + varType.getTypeString());
-				return false;
-			}
-		} else {
-			if (!varType.asPrimitive().isLikeCompound()) {
-				problems.addProblem(getCtx(), "Type of variable '" + name + "' is not compound: " + varType.getTypeString());
-				return false;
-			}
-		}
-		
-		return true;
+		return PathInfo.validate(problems, function, path).valid();
 	}
 	
 	@Override
@@ -158,59 +88,24 @@ public class ReferenceExprNode extends ExprNode {
 	
 	@Override
 	public Type getType(FunctionOutput function) {
-		if (!path.isConstant(function))
-			return AnyType.INSTANCE;
-		
-		Optional<Path> valueOptional = Path.parse(((StringTag) path.calcConstant(function)).getValue());
-		if (valueOptional.isEmpty())
-			return AnyType.INSTANCE;
-		Path value = valueOptional.get();
-		
-		PathElement nameElement = value.getFirstElement();
-		
-		if (!nameElement.isLiteral())
-			return AnyType.INSTANCE;
-		
-		Type varType = function.getLocalVar(((CompoundKeyPathElement) nameElement).getKey()).getType();
-		
-		if (value.isOneElement())
-			return varType;
-		
-		if (value.next().isForList()) {
-			return switch (varType.asPrimitive()) {
-				case LIST -> AnyType.INSTANCE;
-				case BLIST -> PrimitiveType.BYTE;
-				case ILIST -> PrimitiveType.INT;
-				case LLIST -> PrimitiveType.LONG;
-				default -> throw new AssertionError();
-			};
-		}
-		
-		return AnyType.INSTANCE;
+		return PathInfo.forAlreadyValidated(function, path).endTypeOrAny();
 	}
 	
 	@Override
 	public boolean isConstant(FunctionOutput function) {
-		if (!path.isConstant(function))
-			return false;
-		
-		Optional<Path> valueOptional = Path.parse(((StringTag) path.calcConstant(function)).getValue());
-		if (valueOptional.isEmpty())
-			return false;
-		Path value = valueOptional.get();
-		
-		return value.isLiteral() && function.getLocalVar(((CompoundKeyPathElement) value.getFirstElement()).getKey()).hasKnownValue();
+		PathInfo pathInfo = PathInfo.forAlreadyValidated(function, path);
+		return pathInfo.path() != null && pathInfo.path().isLiteral() && function.getLocalVar(pathInfo.varName()).hasKnownValue();
 	}
 	
 	@Override
 	public Tag<?> calcConstant(FunctionOutput function) {
-		Path value = Path.parse(((StringTag) path.calcConstant(function)).getValue()).orElseThrow(AssertionError::new);
-		Tag<?> varValue = function.getLocalVar(((CompoundKeyPathElement) value.getFirstElement()).getKey()).getKnownValue();
+		PathInfo pathInfo = PathInfo.forAlreadyValidated(function, path);
+		Tag<?> varValue = function.getLocalVar(pathInfo.varName()).getKnownValue();
 		
-		if (value.isOneElement())
+		if (pathInfo.path().isOneElement())
 			return varValue;
 		
-		return value.next().get(varValue).orElseGet(IntTag::new);
+		return pathInfo.path().next().get(varValue).orElseGet(IntTag::new);
 	}
 	
 	@Override

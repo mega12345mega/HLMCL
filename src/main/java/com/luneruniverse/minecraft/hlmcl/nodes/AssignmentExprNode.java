@@ -3,71 +3,106 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.LocalVarOutput;
+import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
+import io.github.ensgijs.nbt.tag.StringTag;
 import io.github.ensgijs.nbt.tag.Tag;
 
 public class AssignmentExprNode extends SideEffectExprNode {
 	
-	private final String name;
-	private final ExprNode value;
+	private static class ConstantPath extends AssignmentExprNode {
+		
+		public ConstantPath(ParserRuleContext ctx, ExprNode path, ExprNode value) {
+			super(ctx, path, value);
+		}
+		
+		@Override
+		public void compileTo(FunctionOutput function) {
+			value.compileTo(function);
+			function.println("data modify storage hlmcl:data localvars." + ((StringTag) path.calcConstant(function)).getValue() + " set from storage hlmcl:data stack[-1]");
+		}
+		
+		@Override
+		public String toString() {
+			return "(constant_path_assignment_expr " + path + " " + value + ")";
+		}
+		
+	}
 	
-	public AssignmentExprNode(ParserRuleContext ctx, String name, ExprNode value) {
+	protected final ExprNode path;
+	protected final ExprNode value;
+	
+	public AssignmentExprNode(ParserRuleContext ctx, ExprNode path, ExprNode value) {
 		super(ctx);
-		this.name = name;
+		this.path = path;
 		this.value = value;
 	}
 	
 	@Override
 	public boolean validate(ProblemList problems, FunctionOutput function) {
-		boolean varExists = function.hasLocalVar(name);
-		if (!varExists)
-			problems.addProblem(getCtx(), "Variable is not defined");
+		PathInfo pathInfo = PathInfo.validate(problems, function, path);
 		
 		if (!value.validate(problems, function))
 			return false;
 		
-		if (!varExists)
+		if (!pathInfo.valid())
 			return false;
 		
-		Type varType = function.getLocalVar(name).getType();
+		Type endType = pathInfo.endTypeOrAny();
 		Type valueType = value.getType(function);
-		if (!varType.isSuperSetOf(valueType)) {
-			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + varType.getTypeString() + "': " + valueType.getTypeString());
+		if (!endType.isSuperSetOf(valueType)) {
+			problems.addProblem(value.getCtx(), "Doesn't fit into type '" + endType.getTypeString() + "': " + valueType.getTypeString());
 			return false;
 		}
 		
-		if (value.isConstant(function))
-			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
-		else
-			function.getLocalVar(name).setValueUnknown();
+		updateVarState(function, pathInfo, value);
 		
 		return true;
 	}
 	
+	private static void updateVarState(FunctionOutput function, PathInfo pathInfo, ExprNode value) {
+		if (pathInfo.path() == null) {
+			function.setLocalVarValuesUnknown();
+		} else {
+			LocalVarOutput localVar = function.getLocalVar(pathInfo.varName());
+			Tag<?> knownValue = null;
+			
+			if (value.isConstant(function)) {
+				if (pathInfo.path().isOneElement())
+					knownValue = value.calcConstant(function);
+				else if (pathInfo.path().isLiteral() && localVar.hasKnownValue())
+					knownValue = pathInfo.path().next().set(localVar.getKnownValue(), value.calcConstant(function));
+			}
+			
+			if (knownValue == null)
+				localVar.setValueUnknown();
+			else
+				localVar.setKnownValue(knownValue);
+		}
+	}
+	
 	@Override
 	public AssignmentExprNode simplifyNonConstant(FunctionOutput function) {
+		ExprNode simplifiedPath = path.simplify(function);
 		ExprNode simplifiedValue = value.simplify(function);
-		AssignmentExprNode simplified = new AssignmentExprNode(getCtx(), name, simplifiedValue);
 		
-		if (simplifiedValue.isConstant(function))
-			function.getLocalVar(name).setKnownValue(simplifiedValue.calcConstant(function));
-		else
-			function.getLocalVar(name).setValueUnknown();
+		updateVarState(function, PathInfo.forAlreadyValidated(function, simplifiedPath), simplifiedValue);
 		
-		return simplified;
+		if (simplifiedPath.isConstant(function))
+			return new ConstantPath(getCtx(), simplifiedPath, simplifiedValue);
+		return new AssignmentExprNode(getCtx(), simplifiedPath, simplifiedValue);
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
 		value.compileTo(function);
-		function.println("data modify storage hlmcl:data localvars." + name + " set from storage hlmcl:data stack[-1]");
+		path.compileTo(function);
+		function.printInternalFunction("stack/set_localvar");
 		
-		if (value.isConstant(function))
-			function.getLocalVar(name).setKnownValue(value.calcConstant(function));
-		else
-			function.getLocalVar(name).setValueUnknown();
+		updateVarState(function, PathInfo.forAlreadyValidated(function, path), value);
 	}
 	
 	@Override
@@ -87,7 +122,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	
 	@Override
 	public String toString() {
-		return "(assignment_expr " + name + " " + value + ")";
+		return "(assignment_expr " + path + " " + value + ")";
 	}
 	
 }

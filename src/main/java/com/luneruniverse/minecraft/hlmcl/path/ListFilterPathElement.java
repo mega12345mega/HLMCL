@@ -16,4 +16,9 @@ public class ListFilterPathElement extends ListPathElement {
 		throw new UnsupportedOperationException();
 	}
 	
+	@Override
+	public void set(Tag<?> tag, Tag<?> value) {
+		throw new UnsupportedOperationException();
+	}
+	
 }

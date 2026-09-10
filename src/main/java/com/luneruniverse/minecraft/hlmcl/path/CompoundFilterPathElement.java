@@ -16,4 +16,9 @@ public class CompoundFilterPathElement extends CompoundPathElement {
 		throw new UnsupportedOperationException();
 	}
 	
+	@Override
+	public void set(Tag<?> tag, Tag<?> value) {
+		throw new UnsupportedOperationException();
+	}
+	
 }
