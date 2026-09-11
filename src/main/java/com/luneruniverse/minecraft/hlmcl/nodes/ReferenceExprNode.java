@@ -20,7 +20,7 @@ public class ReferenceExprNode extends ExprNode {
 	
 	private static class ConstantLiteralPath extends ReferenceExprNode {
 		
-		public ConstantLiteralPath(ParserRuleContext ctx, ExprNode path) {
+		public ConstantLiteralPath(ParserRuleContext ctx, PathExprNode path) {
 			super(ctx, path);
 		}
 		
@@ -50,9 +50,9 @@ public class ReferenceExprNode extends ExprNode {
 		
 	}
 	
-	protected final ExprNode path;
+	protected final PathExprNode path;
 	
-	public ReferenceExprNode(ParserRuleContext ctx, ExprNode path) {
+	public ReferenceExprNode(ParserRuleContext ctx, PathExprNode path) {
 		super(ctx);
 		this.path = path;
 	}
@@ -64,7 +64,7 @@ public class ReferenceExprNode extends ExprNode {
 	
 	@Override
 	public ReferenceExprNode simplifyNonConstant(FunctionOutput function) {
-		ExprNode simplifiedPath = path.simplify(function);
+		PathExprNode simplifiedPath = path.simplify(function);
 		
 		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
 		// If non-parsable paths were inlined, the result may be an invalid datapack

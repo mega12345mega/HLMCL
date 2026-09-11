@@ -15,7 +15,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	
 	private static class ConstantLiteralPath extends AssignmentExprNode {
 		
-		public ConstantLiteralPath(ParserRuleContext ctx, ExprNode path, ExprNode value) {
+		public ConstantLiteralPath(ParserRuleContext ctx, PathExprNode path, ExprNode value) {
 			super(ctx, path, value);
 		}
 		
@@ -32,10 +32,10 @@ public class AssignmentExprNode extends SideEffectExprNode {
 		
 	}
 	
-	protected final ExprNode path;
+	protected final PathExprNode path;
 	protected final ExprNode value;
 	
-	public AssignmentExprNode(ParserRuleContext ctx, ExprNode path, ExprNode value) {
+	public AssignmentExprNode(ParserRuleContext ctx, PathExprNode path, ExprNode value) {
 		super(ctx);
 		this.path = path;
 		this.value = value;
@@ -86,7 +86,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	
 	@Override
 	public AssignmentExprNode simplifyNonConstant(FunctionOutput function) {
-		ExprNode simplifiedPath = path.simplify(function);
+		PathExprNode simplifiedPath = path.simplify(function);
 		ExprNode simplifiedValue = value.simplify(function);
 		
 		updateVarState(function, PathInfo.forAlreadyValidated(function, simplifiedPath), simplifiedValue);

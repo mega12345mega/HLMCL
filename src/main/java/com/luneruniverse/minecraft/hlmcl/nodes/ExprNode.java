@@ -20,12 +20,8 @@ public abstract class ExprNode extends Node {
 		if (isConstant(function)) {
 			Type type = getType(function);
 			Tag<?> value = calcConstant(function);
-			
-			if (!hasSideEffects())
-				return new LiteralExprNode(getCtx(), type, value);
-			
 			List<SideEffectExprNode> sideEffects = getSideEffects().stream().map(sideEffect -> sideEffect.simplify(function)).toList();
-			return new LiteralWithSideEffectsExprNode(getCtx(), sideEffects, type, value);
+			return new ConstantExprNode(getCtx(), sideEffects, type, value);
 		}
 		
 		return simplifyNonConstant(function);

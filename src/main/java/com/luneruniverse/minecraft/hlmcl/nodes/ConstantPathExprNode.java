@@ -7,21 +7,18 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
+import io.github.ensgijs.nbt.tag.StringTag;
 
-public class LiteralWithSideEffectsExprNode extends ExprNode {
+public class ConstantPathExprNode extends PathExprNode {
 	
 	private final List<SideEffectExprNode> sideEffects;
-	private final Type type;
-	private final Tag<?> nbt;
+	private final StringTag path;
 	
-	public LiteralWithSideEffectsExprNode(ParserRuleContext ctx, List<SideEffectExprNode> sideEffects, Type type, Tag<?> nbt) {
+	public ConstantPathExprNode(ParserRuleContext ctx, List<SideEffectExprNode> sideEffects, StringTag path) {
 		super(ctx);
 		this.sideEffects = sideEffects;
-		this.type = type;
-		this.nbt = nbt;
+		this.path = path;
 	}
 	
 	@Override
@@ -33,7 +30,7 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 	}
 	
 	@Override
-	public LiteralWithSideEffectsExprNode simplifyNonConstant(FunctionOutput function) {
+	public PathExprNode simplifyNonConstant(FunctionOutput function) {
 		throw new AssertionError();
 	}
 	
@@ -44,22 +41,17 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 			function.printPopStack();
 		}
 		
-		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(nbt));
+		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(path));
 	}
 	
 	@Override
 	public boolean hasSideEffects() {
-		return true;
+		return !sideEffects.isEmpty();
 	}
 	
 	@Override
-	public List<SideEffectExprNode> getSideEffects() {
+	public List<? extends SideEffectExprNode> getSideEffects() {
 		return sideEffects;
-	}
-	
-	@Override
-	public Type getType(FunctionOutput function) {
-		return type;
 	}
 	
 	@Override
@@ -68,13 +60,13 @@ public class LiteralWithSideEffectsExprNode extends ExprNode {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(FunctionOutput function) {
-		return nbt;
+	public StringTag calcConstant(FunctionOutput function) {
+		return path;
 	}
 	
 	@Override
 	public String toString() {
-		return "(literal_with_side_effects_expr" + sideEffects.stream().map(ExprNode::toString).reduce("", (a, b) -> a + " " + b) + " " + type + " " + Util.toSNBT(nbt) + ")";
+		return "(constant_path_expr" + sideEffects.stream().map(ExprNode::toString).reduce("", (a, b) -> a + " " + b) + " " + Util.toSNBT(path) + ")";
 	}
 	
 }

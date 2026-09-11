@@ -45,6 +45,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.BlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.CodeNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.DeclarationStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.DynamicPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.IsTypeExprNode;
@@ -158,7 +159,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public AssignmentExprNode visitIncrementExpr(IncrementExprContext ctx) {
-		ExprNode path = visitPath(ctx.path());
+		PathExprNode path = visitPath(ctx.path());
 		
 		BinaryExprNode.Operator op = switch (ctx.op.getType()) {
 			case HLMCLParser.INCREMENT -> BinaryExprNode.Operator.ADD;
@@ -238,7 +239,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	
 	@Override
 	public AssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
-		ExprNode path = visitPath(ctx.path());
+		PathExprNode path = visitPath(ctx.path());
 		
 		ExprNode right = visitExpr(ctx.expr());
 		ExprNode value;
@@ -328,8 +329,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 	}
 	
 	@Override
-	public PathExprNode visitPath(PathContext ctx) {
-		SequencedMap<ExprNode, PathExprNode.PathElementConcatMode> names = new LinkedHashMap<>();
+	public DynamicPathExprNode visitPath(PathContext ctx) {
+		SequencedMap<ExprNode, DynamicPathExprNode.PathElementConcatMode> names = new LinkedHashMap<>();
 		boolean raw = false;
 		boolean period = false;
 		
@@ -340,19 +341,19 @@ public class AntlrVisitor implements HLMCLParserVisitor<Node> {
 					case HLMCLParser.IDENTIFIER -> {
 						names.put(
 								new LiteralExprNode(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText())),
-								PathExprNode.PathElementConcatMode.NORMAL);
+								DynamicPathExprNode.PathElementConcatMode.NORMAL);
 						period = false;
 					}
 					case HLMCLParser.LESS_THAN -> raw = true;
 					case HLMCLParser.GREATER_THAN -> raw = false;
 				}
 			} else if (child instanceof ExprContext expr) {
-				names.put(visitExpr(expr), PathExprNode.PathElementConcatMode.of(raw, period));
+				names.put(visitExpr(expr), DynamicPathExprNode.PathElementConcatMode.of(raw, period));
 				period = false;
 			}
 		}
 		
-		return new PathExprNode(ctx, names);
+		return new DynamicPathExprNode(ctx, names);
 	}
 	
 	public LiteralExprNode visitLiteral(LiteralContext ctx) {
