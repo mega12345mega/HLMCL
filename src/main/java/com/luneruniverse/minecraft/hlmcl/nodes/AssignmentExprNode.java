@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
+import java.util.Optional;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -58,19 +60,22 @@ public class AssignmentExprNode extends SideEffectExprNode {
 			return false;
 		}
 		
-		updateVarState(function, pathInfo, value);
+		updateVarState(function, path, value);
 		
 		return true;
 	}
 	
-	private static void updateVarState(FunctionOutput function, PathInfo pathInfo, ExprNode value) {
-		if (pathInfo.varName() == null) {
+	private static void updateVarState(FunctionOutput function, PathExprNode path, ExprNode value) {
+		Optional<String> varName = path.calcVarName(function);
+		
+		if (varName.isEmpty()) {
 			function.setLocalVarValuesUnknown();
 		} else {
-			LocalVarOutput localVar = function.getLocalVar(pathInfo.varName());
+			LocalVarOutput localVar = function.getLocalVar(varName.get());
 			Tag<?> knownValue = null;
 			
-			if (value.isConstant(function)) {
+			PathInfo pathInfo = PathInfo.forAlreadyValidated(function, path);
+			if (pathInfo.path() != null && value.isConstant(function)) {
 				if (pathInfo.path().isOneElement())
 					knownValue = value.calcConstant(function);
 				else if (pathInfo.path().isLiteral() && localVar.hasKnownValue())
@@ -89,7 +94,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 		PathExprNode simplifiedPath = path.simplify(function);
 		ExprNode simplifiedValue = value.simplify(function);
 		
-		updateVarState(function, PathInfo.forAlreadyValidated(function, simplifiedPath), simplifiedValue);
+		updateVarState(function, simplifiedPath, simplifiedValue);
 		
 		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
 		// If non-parsable paths were inlined, the result may be an invalid datapack
@@ -106,7 +111,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 		path.compileTo(function);
 		function.printInternalFunction("stack/set_localvar");
 		
-		updateVarState(function, PathInfo.forAlreadyValidated(function, path), value);
+		updateVarState(function, path, value);
 	}
 	
 	@Override

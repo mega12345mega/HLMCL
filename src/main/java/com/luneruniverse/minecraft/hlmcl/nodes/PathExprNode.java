@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
@@ -36,5 +37,10 @@ public abstract class PathExprNode extends ExprNode {
 	
 	@Override
 	public abstract StringTag calcConstant(FunctionOutput function);
+	
+	/**
+	 * Only called if validated
+	 */
+	public abstract Optional<String> calcVarName(FunctionOutput function);
 	
 }

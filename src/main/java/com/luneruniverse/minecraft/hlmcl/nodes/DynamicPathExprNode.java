@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -12,6 +13,7 @@ import com.luneruniverse.minecraft.hlmcl.StringAndExprCompressor;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.Path;
+import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -200,6 +202,42 @@ public class DynamicPathExprNode extends PathExprNode {
 		}
 		
 		return new StringTag(output.toString());
+	}
+	
+	@Override
+	public Optional<String> calcVarName(FunctionOutput function) {
+		SequencedMap<ExprNode, PathElementConcatMode> beginning = new LinkedHashMap<>();
+		boolean missingMore = false;
+		
+		for (Map.Entry<ExprNode, PathElementConcatMode> entry : names.entrySet()) {
+			if (beginning.isEmpty()) {
+				if (!entry.getKey().isConstant(function))
+					return Optional.empty();
+				beginning.put(entry.getKey(), entry.getValue());
+				continue;
+			}
+			
+			if (entry.getValue() == PathElementConcatMode.RAW_WITHOUT_PERIOD) {
+				if (!entry.getKey().isConstant(function)) {
+					missingMore = true;
+					break;
+				}
+				beginning.put(entry.getKey(), entry.getValue());
+				continue;
+			}
+			
+			break;
+		}
+		
+		PathInfo pathInfo = PathInfo.forAlreadyValidated(function, new DynamicPathExprNode(getCtx(), beginning));
+		
+		if (pathInfo.varName() == null)
+			return Optional.empty();
+		
+		if (missingMore && pathInfo.path().isOneElement())
+			return Optional.empty();
+		
+		return Optional.of(pathInfo.varName());
 	}
 	
 	@Override

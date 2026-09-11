@@ -40,7 +40,7 @@ public abstract class ExprNode extends Node {
 	 */
 	public abstract boolean isConstant(FunctionOutput function);
 	/**
-	 * Only called if validated
+	 * Only called if validated and constant
 	 */
 	public abstract Tag<?> calcConstant(FunctionOutput function);
 	

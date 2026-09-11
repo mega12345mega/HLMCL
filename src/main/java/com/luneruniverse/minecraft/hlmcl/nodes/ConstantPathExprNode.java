@@ -1,11 +1,13 @@
 package com.luneruniverse.minecraft.hlmcl.nodes;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
 import io.github.ensgijs.nbt.tag.StringTag;
@@ -62,6 +64,11 @@ public class ConstantPathExprNode extends PathExprNode {
 	@Override
 	public StringTag calcConstant(FunctionOutput function) {
 		return path;
+	}
+	
+	@Override
+	public Optional<String> calcVarName(FunctionOutput function) {
+		return Optional.ofNullable(PathInfo.forAlreadyValidated(function, this).varName());
 	}
 	
 	@Override
