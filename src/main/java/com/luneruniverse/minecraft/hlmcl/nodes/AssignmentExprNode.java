@@ -64,7 +64,7 @@ public class AssignmentExprNode extends SideEffectExprNode {
 	}
 	
 	private static void updateVarState(FunctionOutput function, PathInfo pathInfo, ExprNode value) {
-		if (pathInfo.path() == null) {
+		if (pathInfo.varName() == null) {
 			function.setLocalVarValuesUnknown();
 		} else {
 			LocalVarOutput localVar = function.getLocalVar(pathInfo.varName());

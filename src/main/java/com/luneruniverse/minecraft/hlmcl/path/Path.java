@@ -31,67 +31,86 @@ public class Path {
 		boolean compoundFilterAllowed = true;
 		List<PathElement> elements = new ArrayList<>();
 		
-		try {
-			loop: while (reader.canRead()) {
-				switch (reader.peek()) {
-					case '"', '\'' -> {
+		loop: while (reader.canRead()) {
+			switch (reader.peek()) {
+				case '"', '\'' -> {
+					try {
 						elements.add(new CompoundKeyPathElement(reader.readString()));
-						compoundFilterAllowed = true;
-					}
-					case '[' -> {
-						reader.skip();
-						
-						if (!reader.canRead())
-							return Optional.empty();
-						
-						switch (reader.peek()) {
-							case '{', ']' -> {
-								elements.add(new ListFilterPathElement());
-								break loop;
-							}
-							default -> {
-								elements.add(new ListIndexPathElement(reader.readInt()));
-								if (!(reader.canRead() && reader.read() == ']'))
-									return Optional.empty();
-							}
-						}
-						
-						compoundFilterAllowed = false;
-					}
-					case '{' -> {
-						if (!compoundFilterAllowed)
-							return Optional.empty();
-						
-						elements.add(new CompoundFilterPathElement());
+					} catch (CommandSyntaxException e) {
+						elements.add(new CompoundInvalidPathElement());
 						break loop;
 					}
-					default -> {
-						int start = reader.getCursor();
-						
-						while (reader.canRead() && !requiresQuotesForName(reader.peek()))
-							reader.skip();
-						
-						if (start == reader.getCursor())
-							return Optional.empty();
-						
-						elements.add(new CompoundKeyPathElement(reader.getString().substring(start, reader.getCursor())));
-						compoundFilterAllowed = true;
-					}
+					compoundFilterAllowed = true;
 				}
-				
-				if (reader.canRead()) {
+				case '[' -> {
+					reader.skip();
+					
+					if (!reader.canRead()) {
+						elements.add(new ListInvalidPathElement());
+						break loop;
+					}
+					
 					switch (reader.peek()) {
-						case '.' -> {
-							compoundFilterAllowed = false;
-							reader.skip();
+						case '{', ']' -> {
+							elements.add(new ListFilterPathElement());
+							break loop;
 						}
-						case '[', '{' -> {}
-						default -> { return Optional.empty(); }
+						default -> {
+							int index;
+							try {
+								index = reader.readInt();
+							} catch (CommandSyntaxException e) {
+								elements.add(new ListInvalidPathElement());
+								break loop;
+							}
+							if (!(reader.canRead() && reader.read() == ']')) {
+								elements.add(new ListInvalidPathElement());
+								break loop;
+							}
+							elements.add(new ListIndexPathElement(index));
+						}
+					}
+					
+					compoundFilterAllowed = false;
+				}
+				case '{' -> {
+					if (!compoundFilterAllowed) {
+						elements.add(new CompoundInvalidPathElement());
+						break loop;
+					}
+					
+					elements.add(new CompoundFilterPathElement());
+					break loop;
+				}
+				default -> {
+					int start = reader.getCursor();
+					
+					while (reader.canRead() && !requiresQuotesForName(reader.peek()))
+						reader.skip();
+					
+					if (start == reader.getCursor()) {
+						elements.add(new CompoundInvalidPathElement());
+						break loop;
+					}
+					
+					elements.add(new CompoundKeyPathElement(reader.getString().substring(start, reader.getCursor())));
+					compoundFilterAllowed = true;
+				}
+			}
+			
+			if (reader.canRead()) {
+				switch (reader.peek()) {
+					case '.' -> {
+						compoundFilterAllowed = false;
+						reader.skip();
+					}
+					case '[', '{' -> {}
+					default -> {
+						elements.add(new CompoundInvalidPathElement());
+						break loop;
 					}
 				}
 			}
-		} catch (CommandSyntaxException e) {
-			return Optional.empty();
 		}
 		
 		if (elements.isEmpty())
