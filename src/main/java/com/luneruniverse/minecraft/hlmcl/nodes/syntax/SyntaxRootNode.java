@@ -1,0 +1,40 @@
+package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
+
+import org.antlr.v4.runtime.ParserRuleContext;
+
+import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCodeNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidRootNode;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+
+public class SyntaxRootNode extends SyntaxNode<ValidRootNode> {
+	
+	private final SyntaxCodeNode code;
+	
+	public SyntaxRootNode(ParserRuleContext ctx, SyntaxCodeNode code) {
+		super(ctx);
+		this.code = code;
+	}
+	
+	@Override
+	public String getName() {
+		return "root";
+	}
+	
+	@Override
+	public Tree<SyntaxNode<?>> toTree() {
+		return new Tree<>(this, code.toTree());
+	}
+	
+	@Override
+	public ValidRootNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+		ValidCodeNode code = this.code.validate(problems, state);
+		if (code == null)
+			return null;
+		
+		return new ValidRootNode(this, state, code);
+	}
+	
+}

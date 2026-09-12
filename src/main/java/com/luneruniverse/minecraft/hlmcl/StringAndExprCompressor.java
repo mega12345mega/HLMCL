@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.BiConsumer;
 
-import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 
 public class StringAndExprCompressor {
 	
@@ -21,7 +21,7 @@ public class StringAndExprCompressor {
 			deque.addLast(string);
 	}
 	
-	public void appendExpr(ExprNode expr) {
+	public void appendExpr(ValidExprNode<?> expr) {
 		deque.addLast(expr);
 	}
 	
@@ -29,12 +29,12 @@ public class StringAndExprCompressor {
 		return deque.isEmpty();
 	}
 	
-	public void forEach(BiConsumer<String, ExprNode> consumer) {
+	public void forEach(BiConsumer<String, ValidExprNode<?>> consumer) {
 		for (Object element : deque) {
 			if (element instanceof String)
 				consumer.accept((String) element, null);
 			else
-				consumer.accept(null, (ExprNode) element);
+				consumer.accept(null, (ValidExprNode<?>) element);
 		}
 	}
 	

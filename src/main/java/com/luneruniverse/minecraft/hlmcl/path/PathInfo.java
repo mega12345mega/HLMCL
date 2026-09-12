@@ -4,8 +4,7 @@ import java.util.Optional;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
-import com.luneruniverse.minecraft.hlmcl.nodes.ExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -18,13 +17,10 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 	public static final PathInfo INVALID_AND_NO_INFO = new PathInfo(false, null, null, null, null);
 	public static final PathInfo VALID_AND_NO_INFO = new PathInfo(true, null, null, null, null);
 	
-	public static PathInfo validate(ProblemList problems, FunctionOutput function, ExprNode expr) {
-		ParserRuleContext ctx = expr.getCtx();
+	public static PathInfo validate(ProblemList problems, ValidExprNode<?> expr) {
+		ParserRuleContext ctx = expr.getSyntax().getCtx();
 		
-		if (!expr.validate(problems, function))
-			return INVALID_AND_NO_INFO;
-		
-		Type pathType = expr.getType(function);
+		Type pathType = expr.getType();
 		
 		if (pathType.isAny()) {
 			problems.addProblem(ctx, "Type of path is unknown");
@@ -36,10 +32,10 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 			return INVALID_AND_NO_INFO;
 		}
 		
-		if (!expr.isConstant(function))
+		if (!expr.isConstant())
 			return VALID_AND_NO_INFO;
 		
-		Optional<Path> pathOptional = Path.parse(((StringTag) expr.calcConstant(function)).getValue());
+		Optional<Path> pathOptional = Path.parse(((StringTag) expr.getConstant()).getValue());
 		if (pathOptional.isEmpty())
 			return VALID_AND_NO_INFO;
 		Path path = pathOptional.get();
@@ -56,12 +52,12 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 		
 		String name = ((CompoundKeyPathElement) nameElement).getKey();
 		
-		if (!function.hasLocalVar(name)) {
+		if (!expr.getState().get().has(name)) {
 			problems.addProblem(ctx, "Variable is not defined: " + name);
 			return new PathInfo(false, path, name, null, null);
 		}
 		
-		Type varType = function.getLocalVar(name).getType();
+		Type varType = expr.getState().get().get(name).getType();
 		
 		if (path.isOneElement())
 			return new PathInfo(true, path, name, varType, varType);
@@ -104,11 +100,11 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 		return new PathInfo(true, path, name, varType, endType);
 	}
 	
-	public static PathInfo forAlreadyValidated(FunctionOutput function, ExprNode expr) {
-		if (!expr.isConstant(function))
+	public static PathInfo forAlreadyValidated(ValidExprNode<?> expr) {
+		if (!expr.isConstant())
 			return VALID_AND_NO_INFO;
 		
-		Optional<Path> pathOptional = Path.parse(((StringTag) expr.calcConstant(function)).getValue());
+		Optional<Path> pathOptional = Path.parse(((StringTag) expr.getConstant()).getValue());
 		if (pathOptional.isEmpty())
 			return VALID_AND_NO_INFO;
 		Path path = pathOptional.get();
@@ -119,7 +115,7 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 			return new PathInfo(true, path, null, null, null);
 		
 		String name = ((CompoundKeyPathElement) nameElement).getKey();
-		Type varType = function.getLocalVar(name).getType();
+		Type varType = expr.getState().get().get(name).getType();
 		
 		if (path.isOneElement())
 			return new PathInfo(true, path, name, varType, varType);

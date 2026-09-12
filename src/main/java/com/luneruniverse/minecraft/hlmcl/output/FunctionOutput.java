@@ -3,46 +3,19 @@ package com.luneruniverse.minecraft.hlmcl.output;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-
-import org.antlr.v4.runtime.ParserRuleContext;
-
-import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class FunctionOutput {
 	
 	private final DatapackOutput datapack;
-	private final Map<String, LocalVarOutput> localVars;
 	private final StringBuilder builder;
 	
 	public FunctionOutput(DatapackOutput datapack) {
 		this.datapack = datapack;
-		this.localVars = new HashMap<>();
 		this.builder = new StringBuilder();
 	}
 	
 	public DatapackOutput getDatapack() {
 		return datapack;
-	}
-	
-	public void addLocalVar(String name, ParserRuleContext declarationCtx, Type type) {
-		if (localVars.containsKey(name))
-			throw new IllegalArgumentException("Variable already exists");
-		
-		localVars.put(name, new LocalVarOutput(declarationCtx, type));
-	}
-	
-	public boolean hasLocalVar(String name) {
-		return localVars.containsKey(name);
-	}
-	
-	public LocalVarOutput getLocalVar(String name) {
-		return localVars.get(name);
-	}
-	
-	public void setLocalVarValuesUnknown() {
-		localVars.values().forEach(LocalVarOutput::setValueUnknown);
 	}
 	
 	public void println(String line) {
