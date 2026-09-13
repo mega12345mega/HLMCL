@@ -100,15 +100,15 @@ public enum PrimitiveType implements Type {
 	}
 	
 	public String getNumberTypeString() {
-		if (isNumber())
-			return getTypeString();
 		if (isLikeBool())
 			return "byte";
+		if (isNumber())
+			return getTypeString();
 		throw new IllegalStateException("No number type for " + this);
 	}
 	
 	public String getShortComputeTypeString() {
-		if (isLikeInt())
+		if (isLikeBool() || isLikeInt())
 			return "int";
 		if (isLikeFloat())
 			return "float";
@@ -116,7 +116,7 @@ public enum PrimitiveType implements Type {
 	}
 	
 	public String getLongComputeTypeString() {
-		if (isLikeInt())
+		if (isLikeBool() || isLikeInt())
 			return "integer";
 		if (isLikeFloat())
 			return "float";

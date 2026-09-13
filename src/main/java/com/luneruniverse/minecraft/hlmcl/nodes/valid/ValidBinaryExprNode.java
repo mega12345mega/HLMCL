@@ -77,12 +77,18 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 			}
 		}
 		
+		PrimitiveType outputType = getType().asPrimitive();
+		String setter;
+		if (outputType == PrimitiveType.FLOAT)
+			setter = "data modify storage hlmcl:data stack[-2] set compute default float ";
+		else
+			setter = "execute store result storage hlmcl:data stack[-2] " + outputType.getNumberTypeString() + " 1 run compute default integer ";
+		
 		String leftProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-2]\"}";
 		String rightProvider = "{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}";
 		
-		function.println("execute store result storage hlmcl:data stack[-2] " + inputType.getNumberTypeString() + " 1 run compute default " + switch (op) {
+		function.println(setter + switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				String type = inputType.getLongComputeTypeString();
 				String provider = switch (op) {
 					case ADD -> "add";
 					case SUBTRACT -> "sub";
@@ -95,17 +101,17 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 					inputs = "inputs:[" + leftProvider + "," + rightProvider + "]";
 				else
 					inputs = "left:" + leftProvider + ",right:" + rightProvider;
-				yield type + " {type:" + provider + "," + inputs + "}";
+				yield "{type:" + provider + "," + inputs + "}";
 			}
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				String type = inputType.getShortComputeTypeString();
 				String boundType = (op == BinaryOperator.LESS_THAN || op == BinaryOperator.GREATER_THAN_OR_EQUALS ? "min" : "max");
 				String result = (op == BinaryOperator.LESS_THAN_OR_EQUALS || op == BinaryOperator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
-				yield "integer {type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
+				yield "{type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
 			}
-			case AND -> "integer {type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
-			case OR -> "integer {type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
+			case AND -> "{type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
+			case OR -> "{type:max,inputs:[" + leftProvider + "," + rightProvider + "]}";
 		});
 		function.printPopStack();
 	}

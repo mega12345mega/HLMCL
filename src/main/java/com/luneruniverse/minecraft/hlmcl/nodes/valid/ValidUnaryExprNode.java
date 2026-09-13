@@ -48,10 +48,13 @@ public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
 		switch (op) {
 			case NEGATE -> {
 				PrimitiveType type = expr.getType().asPrimitive();
-				function.println(
-						"execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() +
-						" 1 run compute default " + type.getLongComputeTypeString() +
-						" {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+				if (type.isLikeInt()) {
+					function.println(
+							"execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() +
+							" 1 run compute default integer {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+				} else {
+					function.println("data modify storage hlmcl:data stack[-1] set compute default float {type:sub,left:0,right:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}}");
+				}
 			}
 			case NOT -> function.printNot();
 		}
