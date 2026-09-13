@@ -11,6 +11,7 @@ import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
+import io.github.ensgijs.nbt.tag.DoubleTag;
 import io.github.ensgijs.nbt.tag.LongTag;
 import io.github.ensgijs.nbt.tag.NumberTag;
 import io.github.ensgijs.nbt.tag.StringTag;
@@ -52,16 +53,17 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
 			return;
 		
 		if (type.isNumber() && inputType.isNumber()) {
-			if (type == PrimitiveType.FLOAT && inputType == PrimitiveType.DOUBLE) {
+			if (type == PrimitiveType.FLOAT) {
 				function.println("data modify storage hlmcl:data stack[-1] set compute default float {type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}");
-			} else if (type == PrimitiveType.DOUBLE && inputType == PrimitiveType.FLOAT) {
+			} else if (type == PrimitiveType.DOUBLE && (inputType == PrimitiveType.FLOAT || inputType == PrimitiveType.LONG)) {
 				function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance set from storage hlmcl:data stack[-1]");
 				function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance");
 			} else if (type == PrimitiveType.LONG && inputType.isLikeFloat()) {
 				function.println("data modify storage hlmcl:data long_array[0] set from storage hlmcl:data stack[-1]");
 				function.println("data modify storage hlmcl:data stack[-1] set from storage hlmcl:data long_array[0]");
 			} else {
-				function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run data get storage hlmcl:data stack[-1]");
+				// Uses compute so floats get truncated rather than floored
+				function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default integer {type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}");
 			}
 			return;
 		}
@@ -98,6 +100,8 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
 		if (type.isNumber() && inputType.isNumber()) {
 			if (type == PrimitiveType.LONG)
 				return new LongTag(((NumberTag<?>) inputTag).asLong());
+			else if (type == PrimitiveType.DOUBLE)
+				return new DoubleTag(((NumberTag<?>) inputTag).asDouble());
 			else if (type.isLikeInt())
 				return type.newIntTag(((NumberTag<?>) inputTag).asInt());
 			else if (type.isLikeFloat())
