@@ -1,40 +1,54 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.function.BiConsumer;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidSideEffectExprNode;
 
 public class StringAndExprCompressor {
 	
-	private final Deque<Object> deque;
+	public interface Consumer {
+		public void accept(String string, List<? extends ValidSideEffectExprNode<?>> sideEffects, ValidExprNode<?> expr);
+	}
+	
+	private final List<Object> list;
 	
 	public StringAndExprCompressor() {
-		deque = new ArrayDeque<>();
+		list = new ArrayList<>();
 	}
 	
 	public void appendString(String string) {
-		if (!deque.isEmpty() && deque.getLast() instanceof String)
-			deque.addLast(deque.removeLast() + string);
+		if (!list.isEmpty() && list.getLast() instanceof String)
+			list.addLast(list.removeLast() + string);
 		else
-			deque.addLast(string);
+			list.addLast(string);
+	}
+	
+	public void appendSideEffects(List<? extends ValidSideEffectExprNode<?>> sideEffects) {
+		if (!list.isEmpty() && list.getLast() instanceof String)
+			list.add(list.size() - 1, sideEffects);
+		else
+			list.add(sideEffects);
 	}
 	
 	public void appendExpr(ValidExprNode<?> expr) {
-		deque.addLast(expr);
+		list.addLast(expr);
 	}
 	
 	public boolean isEmpty() {
-		return deque.isEmpty();
+		return list.isEmpty();
 	}
 	
-	public void forEach(BiConsumer<String, ValidExprNode<?>> consumer) {
-		for (Object element : deque) {
+	@SuppressWarnings("unchecked")
+	public void forEach(Consumer consumer) {
+		for (Object element : list) {
 			if (element instanceof String)
-				consumer.accept((String) element, null);
+				consumer.accept((String) element, null, null);
+			else if (element instanceof ValidExprNode<?>)
+				consumer.accept(null, null, (ValidExprNode<?>) element);
 			else
-				consumer.accept(null, (ValidExprNode<?>) element);
+				consumer.accept(null, (List<? extends ValidSideEffectExprNode<?>>) element, null);
 		}
 	}
 	

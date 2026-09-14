@@ -26,6 +26,12 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 		@Override
 		public void compileTo(FunctionOutput function) {
 			value.compileTo(function);
+			
+			for (ValidSideEffectExprNode<?> sideEffect : path.getSideEffects()) {
+				sideEffect.compileTo(function);
+				function.printPopStack();
+			}
+			
 			function.println("data modify storage hlmcl:data localvars." + path.getConstant().getValue() + " set from storage hlmcl:data stack[-1]");
 		}
 		

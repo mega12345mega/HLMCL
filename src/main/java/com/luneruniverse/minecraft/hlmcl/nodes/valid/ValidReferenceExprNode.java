@@ -30,6 +30,11 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 		
 		@Override
 		public void compileTo(FunctionOutput function) {
+			for (ValidSideEffectExprNode<?> sideEffect : path.getSideEffects()) {
+				sideEffect.compileTo(function);
+				function.printPopStack();
+			}
+			
 			String valueStr = path.getConstant().getValue();
 			Path value = Path.parse(valueStr).orElseThrow(AssertionError::new);
 			

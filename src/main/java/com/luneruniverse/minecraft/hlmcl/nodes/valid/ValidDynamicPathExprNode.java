@@ -22,15 +22,20 @@ import io.github.ensgijs.nbt.tag.StringTag;
 public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	
 	private final SequencedMap<ValidExprNode<?>, PathElementConcatMode> names;
+	private final boolean inlineConstants;
 	
-	public ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names) {
+	private ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names, boolean inlineConstants) {
 		super(syntax, state);
 		this.names = names;
+		this.inlineConstants = inlineConstants;
+	}
+	public ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names) {
+		this(syntax, state, names, false);
 	}
 	
 	@Override
 	public String getName() {
-		return "dynamic_path_expr";
+		return (inlineConstants ? "constant_inlining_" : "") + "dynamic_path_expr";
 	}
 	
 	@Override
@@ -42,7 +47,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	protected ValidDynamicPathExprNode simplifyNonConstant() {
 		SequencedMap<ValidExprNode<?>, PathElementConcatMode> simplifiedNames = new LinkedHashMap<>();
 		names.forEach((name, concatMode) -> simplifiedNames.put(name.simplify(), concatMode));
-		return new ValidDynamicPathExprNode(getSyntax(), getState(), simplifiedNames);
+		return new ValidDynamicPathExprNode(getSyntax(), getState(), simplifiedNames, true);
 	}
 	
 	@Override
@@ -60,7 +65,8 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 				if (period && !compressor.isEmpty())
 					compressor.appendString(".");
 				
-				if (name.isConstant()) {
+				if (inlineConstants && name.isConstant()) {
+					compressor.appendSideEffects(name.getSideEffects());
 					StringTag valueTag = (StringTag) name.getConstant();
 					if (!raw && Path.requiresQuotesForName(valueTag.getValue()))
 						compressor.appendString(Util.toSNBT(valueTag));
@@ -78,17 +84,27 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 			} else {
 				compressor.appendString("[");
 				
-				if (name.isConstant())
+				if (inlineConstants && name.isConstant()) {
+					compressor.appendSideEffects(name.getSideEffects());
 					compressor.appendString(Util.toMacroString(name.getConstant()));
-				else
+				} else {
 					compressor.appendExpr(name);
+				}
 				
 				compressor.appendString("]");
 			}
 		}
 		
 		AtomicBoolean concat = new AtomicBoolean();
-		compressor.forEach((string, expr) -> {
+		compressor.forEach((string, sideEffects, expr) -> {
+			if (sideEffects != null) {
+				for (ValidSideEffectExprNode<?> sideEffect : sideEffects) {
+					sideEffect.compileTo(function);
+					function.printPopStack();
+				}
+				return;
+			}
+			
 			if (string != null) {
 				function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(new StringTag(string)));
 			} else {
