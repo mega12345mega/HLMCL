@@ -40,6 +40,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
@@ -63,6 +64,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxUnaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxWhileStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -131,6 +133,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	public SyntaxIfStmtNode visitIfStmt(IfStmtContext ctx) {
 		return new SyntaxIfStmtNode(ctx, visitExpr(ctx.condition),
 				visitStmt(ctx.if_true), ctx.if_false == null ? null : visitStmt(ctx.if_false));
+	}
+	
+	@Override
+	public SyntaxWhileStmtNode visitWhileStmt(WhileStmtContext ctx) {
+		return new SyntaxWhileStmtNode(ctx, visitExpr(ctx.condition), visitStmt(ctx.while_true));
 	}
 	
 	@Override

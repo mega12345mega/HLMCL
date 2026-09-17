@@ -6,6 +6,7 @@ WHITESPACE: [ \t\n\r] -> skip;
 
 IF: 'if';
 ELSE: 'else';
+WHILE: 'while';
 
 // Type Handling
 

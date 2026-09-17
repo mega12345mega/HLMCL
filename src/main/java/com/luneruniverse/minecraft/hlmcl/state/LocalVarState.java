@@ -64,7 +64,7 @@ public class LocalVarState implements State<LocalVarState> {
 		if (parent != null && !localVars.containsKey(name)) {
 			switch (branchType) {
 				case WILL_EXECUTE -> parent.setValue(name, value);
-				case MAY_EXECUTE -> parent.setValue(name, null);
+				case MAY_EXECUTE, MAY_LOOP -> parent.setValue(name, null);
 				case WONT_EXECUTE -> {}
 			}
 		}
@@ -75,7 +75,7 @@ public class LocalVarState implements State<LocalVarState> {
 		
 		if (parent != null) {
 			switch (branchType) {
-				case WILL_EXECUTE, MAY_EXECUTE -> parent.setValuesToNull();
+				case WILL_EXECUTE, MAY_EXECUTE, MAY_LOOP -> parent.setValuesToNull();
 				case WONT_EXECUTE -> {}
 			}
 		}
@@ -86,7 +86,10 @@ public class LocalVarState implements State<LocalVarState> {
 			return values.get(name);
 		if (parent == null)
 			throw new IllegalArgumentException("Variable doesn't exist");
-		return parent.getValue(name);
+		return switch (branchType) {
+			case WILL_EXECUTE, MAY_EXECUTE, WONT_EXECUTE -> parent.getValue(name);
+			case MAY_LOOP -> null;
+		};
 	}
 	
 	public boolean hasValue(String name) {
