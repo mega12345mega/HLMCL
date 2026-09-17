@@ -84,7 +84,7 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	
 	@Override
 	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
-		return value.getConstant();
+		return value.getConstantOrNull();
 	}
 	
 }

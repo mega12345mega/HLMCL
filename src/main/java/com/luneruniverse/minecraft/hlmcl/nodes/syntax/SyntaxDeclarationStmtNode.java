@@ -54,7 +54,7 @@ public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationSt
 		
 		Pointer<FunctionState> initialState = state.copy();
 		state.next();
-		state.get().getLocalVars().add(name, getCtx(), type, value.isConstant() ? value.getConstant() : null);
+		state.get().getLocalVars().add(name, getCtx(), type, value.getConstantOrNull());
 		
 		return new ValidDeclarationStmtNode(this, initialState, type, name, value);
 	}

@@ -72,6 +72,9 @@ public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
 	
 	@Override
 	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
+		if (!expr.isConstant())
+			return null;
+		
 		Tag<?> valueTag = expr.getConstant();
 		
 		return switch (op) {

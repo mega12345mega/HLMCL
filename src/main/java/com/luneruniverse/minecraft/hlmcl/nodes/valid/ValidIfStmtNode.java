@@ -1,5 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -36,10 +39,13 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	@Override
 	public ValidStmtNode simplify() {
 		if (condition.isConstant()) {
+			List<ValidStmtNode> stmts = new ArrayList<>();
+			stmts.add(new ValidExprStmtNode(condition.getSyntax(), condition.getState(), condition));
 			if (((ByteTag) condition.getConstant()).asBoolean())
-				return ifTrue.simplify();
-			else
-				return ifFalse == null ? new ValidNoOpStmtNode(getSyntax(), getState()) : ifFalse.simplify();
+				stmts.add(ifTrue);
+			else if (ifFalse != null)
+				stmts.add(ifFalse);
+			return new ValidGroupStmtNode(getSyntax(), getState(), stmts).simplify();
 		}
 		return new ValidIfStmtNode(getSyntax(), getState(), condition.simplify(), ifTrue.simplify(), ifFalse == null ? null : ifFalse.simplify());
 	}

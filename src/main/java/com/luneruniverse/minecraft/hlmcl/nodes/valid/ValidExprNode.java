@@ -61,6 +61,13 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 		return constant.orElseThrow(AssertionError::new);
 	}
 	
+	public T getConstantOrNull() {
+		if (constant == null)
+			constant = Optional.ofNullable(calcConstant(getState().copy()));
+		
+		return constant.orElse(null);
+	}
+	
 	protected abstract Type calcType(Pointer<FunctionState> state);
 	protected abstract T calcConstant(Pointer<FunctionState> state);
 	
