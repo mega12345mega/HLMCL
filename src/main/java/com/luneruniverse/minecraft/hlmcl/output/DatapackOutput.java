@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.luneruniverse.minecraft.hlmcl.Util;
 
 public class DatapackOutput {
 	
@@ -57,9 +58,16 @@ public class DatapackOutput {
 		packJson.addProperty("max_format", 120);
 		Files.writeString(directory.resolve("pack.mcmeta"), mcmetaJson.toString());
 		
-		for (Map.Entry<String, InternalFunctionOutput> function : internalFunctions.entrySet()) {
-			if (function.getValue().isRequired())
-				function.getValue().write(directory, function.getKey());
+		for (String resource : Util.resourceFolderListDeep("data/hlmcl/function")) {
+			if (Path.of(resource).startsWith("internal"))
+				continue;
+			if (resource.endsWith(".mcfunction"))
+				BuiltInFunctionOutput.load(resource.substring(0, resource.length() - ".mcfunction".length())).write(directory);
+		}
+		
+		for (InternalFunctionOutput function : internalFunctions.values()) {
+			if (function.isRequired())
+				function.write(directory);
 		}
 		
 		for (FunctionBundleOutput bundle : functions.values())

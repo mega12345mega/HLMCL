@@ -51,18 +51,24 @@ public class InternalFunctionOutput {
 		
 		String contents = String.join("\n", lines);
 		
-		return new InternalFunctionOutput(inline, includes, contents);
+		return new InternalFunctionOutput(path, inline, includes, contents);
 	}
 	
+	private final String path;
 	private final boolean inline;
 	private final List<String> includes;
 	private final String contents;
 	private boolean required;
 	
-	public InternalFunctionOutput(boolean inline, List<String> includes, String contents) {
+	public InternalFunctionOutput(String path, boolean inline, List<String> includes, String contents) {
+		this.path = path;
 		this.inline = inline;
 		this.includes = includes;
 		this.contents = contents;
+	}
+	
+	public String getPath() {
+		return path;
 	}
 	
 	public boolean isInline() {
@@ -85,7 +91,7 @@ public class InternalFunctionOutput {
 		return required;
 	}
 	
-	public void write(Path directory, String path) throws IOException {
+	public void write(Path directory) throws IOException {
 		Path fullPath = directory.resolve("data/hlmcl/function/internal/" + path + ".mcfunction");
 		Files.createDirectories(fullPath.getParent());
 		Files.writeString(fullPath, contents);

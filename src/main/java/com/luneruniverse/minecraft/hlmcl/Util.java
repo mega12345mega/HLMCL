@@ -1,7 +1,21 @@
 package com.luneruniverse.minecraft.hlmcl;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 
 import io.github.ensgijs.nbt.io.ParseException;
@@ -17,6 +31,10 @@ import io.github.ensgijs.nbt.tag.StringTag;
 import io.github.ensgijs.nbt.tag.Tag;
 
 public class Util {
+	
+	public interface IOFunction<I, O> {
+		public O apply(I input) throws IOException;
+	}
 	
 	public static Tag<?> fromSNBT(String snbt) throws ParseException {
 		return new TextNbtParser(snbt).parse();
@@ -41,6 +59,34 @@ public class Util {
 			case StringTag stringTag -> stringTag.getValue();
 			default -> toSNBT(tag);
 		};
+	}
+	
+	public static <T> T processResourceFolder(String folder, IOFunction<Path, T> processor) throws IOException {
+		try {
+			URI uri = Util.class.getClassLoader().getResource(folder).toURI();
+			if (uri.getScheme().equals("jar")) {
+				try (FileSystem fileSystem = FileSystems.newFileSystem(uri, new HashMap<>())) {
+					return processor.apply(fileSystem.getPath(folder));
+				}
+			}
+			return processor.apply(Paths.get(uri));
+		} catch (URISyntaxException e) {
+			throw new IOException("Failed to find resource folder: " + folder, e);
+		}
+	}
+	
+	public static List<String> resourceFolderListDeep(String folder) throws IOException {
+		return processResourceFolder(folder, resources -> {
+			List<String> resourceNames = new ArrayList<>();
+			Files.walkFileTree(resources, new SimpleFileVisitor<Path>() {
+				@Override
+				public FileVisitResult visitFile(Path resource, BasicFileAttributes attrs) throws IOException {
+					resourceNames.add(resources.relativize(resource).toString());
+					return FileVisitResult.CONTINUE;
+				}
+			});
+			return resourceNames;
+		});
 	}
 	
 }
