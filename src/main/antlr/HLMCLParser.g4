@@ -16,6 +16,7 @@ stmt:
 	| WHILE OPEN_PAREN condition=expr CLOSE_PAREN while_true=stmt # WhileStmt
 	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
 	| expr SEMICOLON # ExprStmt
+	| SEMICOLON # NoOpStmt
 	;
 
 expr:

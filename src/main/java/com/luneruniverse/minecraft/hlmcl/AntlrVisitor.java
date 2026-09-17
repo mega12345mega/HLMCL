@@ -30,6 +30,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathContext;
@@ -56,6 +57,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIfStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxLiteralExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReferenceExprNode;
@@ -164,6 +166,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	@Override
 	public SyntaxExprStmtNode visitExprStmt(ExprStmtContext ctx) {
 		return new SyntaxExprStmtNode(ctx, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxNoOpStmtNode visitNoOpStmt(NoOpStmtContext ctx) {
+		return new SyntaxNoOpStmtNode(ctx);
 	}
 	
 	public SyntaxExprNode<?> visitExpr(ExprContext ctx) {
