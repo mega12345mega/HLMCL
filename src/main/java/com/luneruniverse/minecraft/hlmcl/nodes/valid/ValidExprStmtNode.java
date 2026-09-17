@@ -1,8 +1,5 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
-import java.util.Collections;
-import java.util.List;
-
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -40,8 +37,8 @@ public class ValidExprStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public List<ValidExprStmtNode> getSideEffects() {
-		return expr.getSideEffects().isEmpty() ? Collections.emptyList() : List.of(this);
+	public boolean hasSideEffects() {
+		return expr.hasSideEffects();
 	}
 	
 }

@@ -45,7 +45,7 @@ public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return expr.getSideEffects();
 	}
 	

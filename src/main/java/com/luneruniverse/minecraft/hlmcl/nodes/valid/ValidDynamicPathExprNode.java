@@ -129,7 +129,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return names.keySet().stream().flatMap(name -> name.getSideEffects().stream()).toList();
 	}
 	

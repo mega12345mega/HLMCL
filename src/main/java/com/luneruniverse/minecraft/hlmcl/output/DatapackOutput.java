@@ -11,12 +11,18 @@ import com.google.gson.JsonObject;
 
 public class DatapackOutput {
 	
+	private final String namespace;
 	private final Map<String, InternalFunctionOutput> internalFunctions;
-	private final Map<String, FunctionOutput> functions;
+	private final Map<String, FunctionBundleOutput> functions;
 	
-	public DatapackOutput() {
-		internalFunctions = new HashMap<>();
-		functions = new HashMap<>();
+	public DatapackOutput(String namespace) {
+		this.namespace = namespace;
+		this.internalFunctions = new HashMap<>();
+		this.functions = new HashMap<>();
+	}
+	
+	public String getNamespace() {
+		return namespace;
 	}
 	
 	public InternalFunctionOutput getInternalFunction(String name) {
@@ -38,11 +44,11 @@ public class DatapackOutput {
 		return function;
 	}
 	
-	public FunctionOutput getFunction(String name) {
-		return functions.computeIfAbsent(name, key -> new FunctionOutput(this));
+	public FunctionBundleOutput getFunctionBundle(String name) {
+		return functions.computeIfAbsent(name, key -> new FunctionBundleOutput(this, name));
 	}
 	
-	public void write(Path directory, JsonElement descriptionJson, String namespace) throws IOException {
+	public void write(Path directory, JsonElement descriptionJson) throws IOException {
 		JsonObject mcmetaJson = new JsonObject();
 		JsonObject packJson = new JsonObject();
 		mcmetaJson.add("pack", packJson);
@@ -56,8 +62,8 @@ public class DatapackOutput {
 				function.getValue().write(directory, function.getKey());
 		}
 		
-		for (Map.Entry<String, FunctionOutput> function : functions.entrySet())
-			function.getValue().write(directory, namespace, function.getKey());
+		for (FunctionBundleOutput bundle : functions.values())
+			bundle.write(directory);
 	}
 	
 }

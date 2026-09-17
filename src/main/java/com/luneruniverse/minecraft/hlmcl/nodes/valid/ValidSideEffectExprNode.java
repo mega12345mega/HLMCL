@@ -22,7 +22,7 @@ public abstract class ValidSideEffectExprNode<T extends Tag<?>> extends ValidExp
 	protected abstract ValidSideEffectExprNode<T> simplifyNonConstant();
 	
 	@Override
-	public List<ValidSideEffectExprNode<T>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return List.of(this);
 	}
 	

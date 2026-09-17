@@ -22,10 +22,10 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	@Override
 	public ValidExprNode<T> simplify() {
 		if (isConstant()) {
-			return new ValidConstantExprNode<>(
+			return new ValidConstantExprNode<T>(
 					getSyntax(),
 					getState(),
-					getSideEffects().stream().map(node -> node.simplify()).toList(),
+					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
 					getType(),
 					getConstant());
 		}
@@ -35,7 +35,10 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	protected abstract ValidExprNode<T> simplifyNonConstant();
 	
 	@Override
-	public abstract List<? extends ValidSideEffectExprNode<?>> getSideEffects();
+	public boolean hasSideEffects() {
+		return !getSideEffects().isEmpty();
+	}
+	public abstract List<ValidSideEffectExprNode<?>> getSideEffects();
 	
 	public Type getType() {
 		if (type == null)

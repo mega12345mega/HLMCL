@@ -1,13 +1,20 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-public record HLMCLOptions(boolean simplify) {
+public record HLMCLOptions(String namespace, boolean simplify) {
 	
 	public static class Builder {
 		
+		private String namespace;
 		private boolean simplify;
 		
 		public Builder() {
+			namespace = "default";
 			simplify = true;
+		}
+		
+		public Builder withNamespace(String namespace) {
+			this.namespace = namespace;
+			return this;
 		}
 		
 		public Builder withSimplify(boolean simplify) {
@@ -16,7 +23,7 @@ public record HLMCLOptions(boolean simplify) {
 		}
 		
 		public HLMCLOptions build() {
-			return new HLMCLOptions(simplify);
+			return new HLMCLOptions(namespace, simplify);
 		}
 		
 	}

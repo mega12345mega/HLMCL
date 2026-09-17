@@ -93,7 +93,7 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return path.getSideEffects();
 	}
 	

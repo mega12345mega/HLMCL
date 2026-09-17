@@ -17,6 +17,7 @@ import com.google.gson.JsonSyntaxException;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidRootNode;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
@@ -62,7 +63,7 @@ public class HLMCL {
 			return;
 		}
 		
-		HLMCLOptions.Builder options = HLMCLOptions.builder();
+		HLMCLOptions.Builder options = HLMCLOptions.builder().withNamespace(namespace);
 		
 		for (int i = 4; i < args.length; i++) {
 			String arg = args[i];
@@ -106,7 +107,7 @@ public class HLMCL {
 			return;
 		}
 		
-		hlmcl.writeDatapack(directory, description, namespace);
+		hlmcl.writeDatapack(directory, description);
 	}
 	
 	private final Code code;
@@ -222,19 +223,20 @@ public class HLMCL {
 		if (!simplify() || !problems.isEmpty())
 			return false;
 		
-		datapack = new DatapackOutput();
-		datapack.getFunction("main").printInternalFunction("entrypoint_setup");
-		simplifiedRootNode.compileTo(datapack.getFunction("main"));
-		datapack.getFunction("main").printInternalFunction("entrypoint_cleanup");
+		datapack = new DatapackOutput(options.namespace());
+		FunctionOutput function = datapack.getFunctionBundle("main").getEntry();
+		function.printInternalFunction("entrypoint_setup");
+		simplifiedRootNode.compileTo(function);
+		function.printInternalFunction("entrypoint_cleanup");
 		
 		return true;
 	}
 	
-	public void writeDatapack(Path directory, JsonElement description, String namespace) throws IOException {
+	public void writeDatapack(Path directory, JsonElement description) throws IOException {
 		if (datapack == null)
 			throw new IllegalStateException("Must compile datapack before writing it");
 		
-		datapack.write(directory, description, namespace);
+		datapack.write(directory, description);
 	}
 	
 }

@@ -14,10 +14,10 @@ import io.github.ensgijs.nbt.tag.StringTag;
 
 public class ValidConstantPathExprNode extends ValidPathExprNode {
 	
-	private final List<? extends ValidSideEffectExprNode<?>> sideEffects;
+	private final List<ValidSideEffectExprNode<?>> sideEffects;
 	private final StringTag path;
 	
-	public ValidConstantPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, List<? extends ValidSideEffectExprNode<?>> sideEffects, StringTag path) {
+	public ValidConstantPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, List<ValidSideEffectExprNode<?>> sideEffects, StringTag path) {
 		super(syntax, state);
 		this.sideEffects = sideEffects;
 		this.path = path;
@@ -49,7 +49,7 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return sideEffects;
 	}
 	

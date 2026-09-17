@@ -12,6 +12,7 @@ code: stmt*;
 
 stmt:
 	block # BlockStmt
+	| IF OPEN_PAREN condition=expr CLOSE_PAREN if_true=stmt (ELSE if_false=stmt)? # IfStmt
 	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
 	| expr SEMICOLON # ExprStmt
 	;

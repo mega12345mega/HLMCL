@@ -1,7 +1,5 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
-import java.util.List;
-
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -38,8 +36,8 @@ public class ValidBlockStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public List<ValidStmtNode> getSideEffects() {
-		return code.getSideEffects();
+	public boolean hasSideEffects() {
+		return code.hasSideEffects();
 	}
 	
 }

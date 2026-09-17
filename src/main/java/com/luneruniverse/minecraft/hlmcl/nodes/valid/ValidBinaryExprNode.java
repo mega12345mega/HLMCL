@@ -117,7 +117,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return Stream.concat(leftExpr.getSideEffects().stream(), rightExpr.getSideEffects().stream()).toList();
 	}
 	

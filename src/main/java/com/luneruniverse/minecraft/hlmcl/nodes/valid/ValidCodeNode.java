@@ -30,7 +30,7 @@ public class ValidCodeNode extends ValidNode {
 	@Override
 	public ValidCodeNode simplify() {
 		return new ValidCodeNode(getSyntax(), getState(), stmts.stream()
-				.filter(stmt -> !stmt.getSideEffects().isEmpty()).map(ValidStmtNode::simplify).toList());
+				.filter(ValidStmtNode::hasSideEffects).map(ValidStmtNode::simplify).toList());
 	}
 	
 	@Override
@@ -40,8 +40,8 @@ public class ValidCodeNode extends ValidNode {
 	}
 	
 	@Override
-	public List<ValidStmtNode> getSideEffects() {
-		return stmts.stream().filter(stmt -> !stmt.getSideEffects().isEmpty()).toList();
+	public boolean hasSideEffects() {
+		return stmts.stream().anyMatch(ValidStmtNode::hasSideEffects);
 	}
 	
 }

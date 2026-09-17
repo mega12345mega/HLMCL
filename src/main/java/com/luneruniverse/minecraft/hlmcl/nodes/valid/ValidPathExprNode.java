@@ -24,7 +24,7 @@ public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 			return new ValidConstantPathExprNode(
 					getSyntax(),
 					getState(),
-					getSideEffects().stream().map(node -> node.simplify()).toList(),
+					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
 					getConstant());
 		}
 		

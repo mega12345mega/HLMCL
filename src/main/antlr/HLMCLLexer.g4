@@ -2,6 +2,11 @@ lexer grammar HLMCLLexer;
 
 WHITESPACE: [ \t\n\r] -> skip;
 
+// Keywords
+
+IF: 'if';
+ELSE: 'else';
+
 // Type Handling
 
 IS_TYPE: 'is:';

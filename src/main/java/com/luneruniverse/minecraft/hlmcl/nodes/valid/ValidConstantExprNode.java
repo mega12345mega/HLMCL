@@ -14,11 +14,11 @@ import io.github.ensgijs.nbt.tag.Tag;
 
 public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	
-	private final List<? extends ValidSideEffectExprNode<?>> sideEffects;
+	private final List<ValidSideEffectExprNode<?>> sideEffects;
 	private final Type type;
 	private final T value;
 	
-	public ValidConstantExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, List<? extends ValidSideEffectExprNode<?>> sideEffects, Type type, T value) {
+	public ValidConstantExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, List<ValidSideEffectExprNode<?>> sideEffects, Type type, T value) {
 		super(syntax, state);
 		this.sideEffects = sideEffects;
 		this.type = type;
@@ -51,7 +51,7 @@ public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public List<? extends ValidSideEffectExprNode<?>> getSideEffects() {
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return sideEffects;
 	}
 	

@@ -1,7 +1,5 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
-import java.util.List;
-
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -32,7 +30,7 @@ public abstract class ValidNode {
 	public abstract ValidNode simplify();
 	public abstract void compileTo(FunctionOutput function);
 	
-	public abstract List<? extends ValidNode> getSideEffects();
+	public abstract boolean hasSideEffects();
 	
 	@Override
 	public String toString() {
