@@ -54,7 +54,8 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	
 	@Override
 	public boolean hasSideEffects() {
-		return condition.hasSideEffects() || whileTrue.hasSideEffects();
+		// Looping forever is a side effect
+		return true;
 	}
 	
 }

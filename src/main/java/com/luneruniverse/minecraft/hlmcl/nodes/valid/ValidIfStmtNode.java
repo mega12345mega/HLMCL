@@ -71,7 +71,7 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	
 	@Override
 	public boolean hasSideEffects() {
-		return ifTrue.hasSideEffects() || ifFalse != null && ifFalse.hasSideEffects();
+		return condition.hasSideEffects() || ifTrue.hasSideEffects() || ifFalse != null && ifFalse.hasSideEffects();
 	}
 	
 }
