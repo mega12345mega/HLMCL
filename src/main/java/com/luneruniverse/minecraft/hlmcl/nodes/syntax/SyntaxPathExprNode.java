@@ -11,7 +11,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidDynamicPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -39,7 +39,7 @@ public class SyntaxPathExprNode extends SyntaxExprNode<ValidDynamicPathExprNode>
 	}
 	
 	@Override
-	public ValidDynamicPathExprNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidDynamicPathExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		boolean valid = true;
 		SequencedMap<ValidExprNode<?>, PathElementConcatMode> names = new LinkedHashMap<>();
 		

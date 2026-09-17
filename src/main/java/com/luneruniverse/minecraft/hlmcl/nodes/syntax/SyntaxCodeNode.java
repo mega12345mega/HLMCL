@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCodeNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxCodeNode extends SyntaxNode<ValidCodeNode> {
@@ -32,7 +32,7 @@ public class SyntaxCodeNode extends SyntaxNode<ValidCodeNode> {
 	}
 	
 	@Override
-	public ValidCodeNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidCodeNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		boolean valid = true;
 		List<ValidStmtNode> stmts = new ArrayList<>();
 		

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -15,7 +15,7 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	private Type type;
 	private Optional<T> constant;
 	
-	public ValidExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state) {
+	public ValidExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
 		super(syntax, state);
 	}
 	
@@ -42,26 +42,26 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	
 	public Type getType() {
 		if (type == null)
-			type = calcType(getState().branch());
+			type = calcType(getState().copy());
 		
 		return type;
 	}
 	
 	public boolean isConstant() {
 		if (constant == null)
-			constant = Optional.ofNullable(calcConstant(getState().branch()));
+			constant = Optional.ofNullable(calcConstant(getState().copy()));
 		
 		return constant.isPresent();
 	}
 	
 	public T getConstant() {
 		if (constant == null)
-			constant = Optional.ofNullable(calcConstant(getState().branch()));
+			constant = Optional.ofNullable(calcConstant(getState().copy()));
 		
 		return constant.orElseThrow(AssertionError::new);
 	}
 	
-	protected abstract Type calcType(Pointer<LocalVarState> state);
-	protected abstract T calcConstant(Pointer<LocalVarState> state);
+	protected abstract Type calcType(Pointer<FunctionState> state);
+	protected abstract T calcConstant(Pointer<FunctionState> state);
 	
 }

@@ -7,10 +7,13 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidIfStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.BranchType;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
+
+import io.github.ensgijs.nbt.tag.ByteTag;
 
 public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 	
@@ -38,20 +41,27 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 	}
 	
 	@Override
-	public ValidIfStmtNode validate(ProblemList problems, Pointer<LocalVarState> state) {
-		ValidExprNode<?> condition = this.condition.validate(problems, state); // TODO handle state
-		ValidStmtNode ifTrue = this.ifTrue.validate(problems, state);
-		ValidStmtNode ifFalse = (this.ifFalse == null ? null : this.ifFalse.validate(problems, state));
+	public ValidIfStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		ValidExprNode<?> condition = this.condition.validate(problems, state);
+		if (condition == null)
+			return null;
 		
-		if (condition != null) {
-			Type conditionType = condition.getType();
-			if (conditionType.isAny() || conditionType.asPrimitive() != PrimitiveType.BOOL) {
-				problems.addProblem(this.condition.getCtx(), "Not a bool: " + conditionType.getTypeString());
-				return null;
-			}
+		Type conditionType = condition.getType();
+		if (conditionType.isAny() || conditionType.asPrimitive() != PrimitiveType.BOOL) {
+			problems.addProblem(this.condition.getCtx(), "Not a bool: " + conditionType.getTypeString());
+			return null;
 		}
 		
-		if (condition == null || ifTrue == null || this.ifFalse != null && ifFalse == null)
+		BranchType ifTrueBranchType;
+		if (condition.isConstant())
+			ifTrueBranchType = (((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WILL_EXECUTE : BranchType.WONT_EXECUTE);
+		else
+			ifTrueBranchType = BranchType.MAY_EXECUTE;
+		
+		ValidStmtNode ifTrue = this.ifTrue.validate(problems, state.copyAndBranch(ifTrueBranchType));
+		ValidStmtNode ifFalse = (this.ifFalse == null ? null : this.ifFalse.validate(problems, state.copyAndBranch(ifTrueBranchType.invert())));
+		
+		if (ifTrue == null || this.ifFalse != null && ifFalse == null)
 			return null;
 		
 		return new ValidIfStmtNode(this, state, condition, ifTrue, ifFalse);

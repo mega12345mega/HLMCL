@@ -8,7 +8,7 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.CompoundKeyPathElement;
 import com.luneruniverse.minecraft.hlmcl.path.Path;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -19,7 +19,7 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 	
 	private static class ConstantLiteralPath extends ValidReferenceExprNode {
 		
-		public ConstantLiteralPath(SyntaxNode<?> syntax, Pointer<LocalVarState> state, ValidPathExprNode path) {
+		public ConstantLiteralPath(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidPathExprNode path) {
 			super(syntax, state, path);
 		}
 		
@@ -43,10 +43,10 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 				safe = true;
 			} else {
 				String localVar = ((CompoundKeyPathElement) value.getFirstElement()).getKey();
-				if (!getState().get().hasValue(localVar))
+				if (!getState().get().getLocalVars().hasValue(localVar))
 					safe = false;
 				else
-					safe = value.next().get(getState().get().getValue(localVar)).isPresent();
+					safe = value.next().get(getState().get().getLocalVars().getValue(localVar)).isPresent();
 			}
 			
 			if (!safe)
@@ -58,7 +58,7 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 	
 	protected final ValidPathExprNode path;
 	
-	public ValidReferenceExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, ValidPathExprNode path) {
+	public ValidReferenceExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidPathExprNode path) {
 		super(syntax, state);
 		this.path = path;
 	}
@@ -98,18 +98,18 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<LocalVarState> state) {
+	protected Type calcType(Pointer<FunctionState> state) {
 		return PathInfo.forAlreadyValidated(path).endTypeOrAny();
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(Pointer<LocalVarState> state) {
+	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
 		PathInfo pathInfo = PathInfo.forAlreadyValidated(path);
 		
-		if (!(pathInfo.path() != null && pathInfo.path().isLiteral() && state.get().hasValue(pathInfo.varName())))
+		if (!(pathInfo.path() != null && pathInfo.path().isLiteral() && state.get().getLocalVars().hasValue(pathInfo.varName())))
 			return null;
 		
-		Tag<?> varValue = state.get().getValue(pathInfo.varName());
+		Tag<?> varValue = state.get().getLocalVars().getValue(pathInfo.varName());
 		
 		if (pathInfo.path().isOneElement())
 			return varValue;

@@ -14,7 +14,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.Path;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.StringTag;
@@ -24,12 +24,12 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	private final SequencedMap<ValidExprNode<?>, PathElementConcatMode> names;
 	private final boolean inlineConstants;
 	
-	private ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names, boolean inlineConstants) {
+	private ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names, boolean inlineConstants) {
 		super(syntax, state);
 		this.names = names;
 		this.inlineConstants = inlineConstants;
 	}
-	public ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names) {
+	public ValidDynamicPathExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, SequencedMap<ValidExprNode<?>, PathElementConcatMode> names) {
 		this(syntax, state, names, false);
 	}
 	
@@ -134,7 +134,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected StringTag calcConstant(Pointer<LocalVarState> state) {
+	protected StringTag calcConstant(Pointer<FunctionState> state) {
 		if (!names.keySet().stream().allMatch(name -> name.isConstant()))
 			return null;
 		
@@ -167,7 +167,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected String calcConstantVarName(Pointer<LocalVarState> state) {
+	protected String calcConstantVarName(Pointer<FunctionState> state) {
 		SequencedMap<ValidExprNode<?>, PathElementConcatMode> beginning = new LinkedHashMap<>();
 		boolean missingMore = false;
 		

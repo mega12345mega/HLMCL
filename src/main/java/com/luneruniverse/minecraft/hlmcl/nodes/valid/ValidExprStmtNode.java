@@ -3,14 +3,14 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class ValidExprStmtNode extends ValidStmtNode {
 	
 	private final ValidExprNode<?> expr;
 	
-	public ValidExprStmtNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, ValidExprNode<?> expr) {
+	public ValidExprStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidExprNode<?> expr) {
 		super(syntax, state);
 		this.expr = expr;
 	}

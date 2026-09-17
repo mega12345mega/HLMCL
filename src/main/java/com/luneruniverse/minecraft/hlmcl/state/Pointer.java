@@ -1,34 +1,28 @@
 package com.luneruniverse.minecraft.hlmcl.state;
 
-import java.util.function.Function;
-
-public class Pointer<T> {
+public class Pointer<T extends State<T>> {
 	
-	private final Function<Integer, T> state;
-	private int stateId;
+	private T state;
 	
-	private Pointer(Function<Integer, T> state, int stateId) {
+	public Pointer(T state) {
 		this.state = state;
-		this.stateId = stateId;
-	}
-	public Pointer(Function<Integer, T> state) {
-		this(state, 0);
 	}
 	
 	public T get() {
-		return state.apply(stateId);
-	}
-	
-	public void reset() {
-		stateId = 0;
+		return state;
 	}
 	
 	public void next() {
-		stateId++;
+		state = state.copy();
 	}
 	
-	public Pointer<T> branch() {
-		return new Pointer<>(state, stateId);
+	public Pointer<T> copy() {
+		return new Pointer<>(state);
+	}
+	
+	public Pointer<T> copyAndBranch(BranchType type) {
+		next();
+		return new Pointer<>(state.branch(type));
 	}
 	
 }

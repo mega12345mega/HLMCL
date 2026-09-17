@@ -2,8 +2,7 @@ package com.luneruniverse.minecraft.hlmcl.state;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.NavigableMap;
-import java.util.TreeMap;
+import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
@@ -11,59 +10,100 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
 
-public class LocalVarState {
+public class LocalVarState implements State<LocalVarState> {
 	
-	public static Pointer<LocalVarState> newPointer() {
-		Map<String, LocalVar> localVars = new HashMap<>();
-		NavigableMap<Integer, Map<String, Tag<?>>> values = new TreeMap<>();
-		return new Pointer<>(stateId -> new LocalVarState(localVars, values, stateId));
-	}
-	
+	private final LocalVarState parent;
+	private final BranchType branchType;
 	private final Map<String, LocalVar> localVars;
-	private final NavigableMap<Integer, Map<String, Tag<?>>> values;
-	private final int stateId;
+	private final Map<String, Tag<?>> values;
 	
-	private LocalVarState(Map<String, LocalVar> localVars, NavigableMap<Integer, Map<String, Tag<?>>> values, int stateId) {
-		this.localVars = localVars;
-		this.values = values;
-		this.stateId = stateId;
+	private LocalVarState(LocalVarState parent, BranchType branchType) {
+		this.parent = parent;
+		this.branchType = branchType;
+		this.localVars = new HashMap<>();
+		this.values = new HashMap<>();
+	}
+	public LocalVarState() {
+		this(null, null);
 	}
 	
-	public void add(String name, ParserRuleContext declarationCtx, Type type) {
-		if (localVars.containsKey(name))
+	public void add(String name, ParserRuleContext declarationCtx, Type type, Tag<?> value) {
+		if (has(name))
 			throw new IllegalArgumentException("Variable already exists");
 		
 		localVars.put(name, new LocalVar(declarationCtx, type));
+		values.put(name, value);
 	}
 	
 	public LocalVar get(String name) {
-		return localVars.get(name);
+		LocalVar localVar = localVars.get(name);
+		if (localVar != null)
+			return localVar;
+		if (parent == null)
+			throw new IllegalArgumentException("Variable doesn't exist");
+		return parent.get(name);
+	}
+	
+	public Stream<String> getAll() {
+		Stream<String> names = localVars.keySet().stream();
+		if (parent != null)
+			return Stream.concat(parent.getAll(), names);
+		return names;
 	}
 	
 	public boolean has(String name) {
-		return localVars.containsKey(name);
+		return localVars.containsKey(name) || parent != null && parent.has(name);
 	}
 	
 	public void setValue(String name, Tag<?> value) {
-		values.computeIfAbsent(stateId, key -> new HashMap<>()).put(name, value);
+		if (!has(name))
+			throw new IllegalArgumentException("Variable doesn't exist");
+		
+		values.put(name, value);
+		
+		if (parent != null && !localVars.containsKey(name)) {
+			switch (branchType) {
+				case WILL_EXECUTE -> parent.setValue(name, value);
+				case MAY_EXECUTE -> parent.setValue(name, null);
+				case WONT_EXECUTE -> {}
+			}
+		}
 	}
 	
 	public void setValuesToNull() {
-		Map<String, Tag<?>> state = values.computeIfAbsent(stateId, key -> new HashMap<>());
-		for (String localVar : localVars.keySet())
-			state.put(localVar, null);
+		getAll().forEach(name -> values.put(name, null));
+		
+		if (parent != null) {
+			switch (branchType) {
+				case WILL_EXECUTE, MAY_EXECUTE -> parent.setValuesToNull();
+				case WONT_EXECUTE -> {}
+			}
+		}
 	}
 	
 	public Tag<?> getValue(String name) {
-		for (Map<String, Tag<?>> state : values.subMap(0, true, stateId, true).reversed().values()) {
-			if (state.containsKey(name))
-				return state.get(name);
-		}
-		return null;
+		if (values.containsKey(name))
+			return values.get(name);
+		if (parent == null)
+			throw new IllegalArgumentException("Variable doesn't exist");
+		return parent.getValue(name);
 	}
 	
 	public boolean hasValue(String name) {
 		return getValue(name) != null;
+	}
+	
+	@Override
+	public LocalVarState copy() {
+		LocalVarState copy = new LocalVarState(parent, branchType);
+		copy.localVars.putAll(localVars);
+		copy.values.putAll(values);
+		return copy;
+	}
+	
+	@Override
+	public LocalVarState branch(BranchType type) {
+		return new LocalVarState(this, type);
 	}
 	
 }

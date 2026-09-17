@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCodeNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidRootNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxRootNode extends SyntaxNode<ValidRootNode> {
@@ -29,7 +29,7 @@ public class SyntaxRootNode extends SyntaxNode<ValidRootNode> {
 	}
 	
 	@Override
-	public ValidRootNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidRootNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidCodeNode code = this.code.validate(problems, state);
 		if (code == null)
 			return null;

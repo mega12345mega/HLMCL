@@ -3,24 +3,24 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public abstract class ValidNode {
 	
 	private final SyntaxNode<?> syntax;
-	private final Pointer<LocalVarState> state;
+	private final Pointer<FunctionState> state;
 	
-	public ValidNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state) {
+	public ValidNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
 		this.syntax = syntax;
-		this.state = state.branch();
+		this.state = state.copy();
 	}
 	
 	public SyntaxNode<?> getSyntax() {
 		return syntax;
 	}
 	
-	public Pointer<LocalVarState> getState() {
+	public Pointer<FunctionState> getState() {
 		return state;
 	}
 	

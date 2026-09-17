@@ -5,7 +5,7 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -18,7 +18,7 @@ public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	private final CommandOutput output;
 	private final String command;
 	
-	public ValidCommandExprNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, CommandOutput output, String command) {
+	public ValidCommandExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, CommandOutput output, String command) {
 		super(syntax, state);
 		this.output = output;
 		this.command = command;
@@ -46,12 +46,12 @@ public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<LocalVarState> state) {
+	protected Type calcType(Pointer<FunctionState> state) {
 		return PrimitiveType.INT;
 	}
 	
 	@Override
-	protected IntTag calcConstant(Pointer<LocalVarState> state) {
+	protected IntTag calcConstant(Pointer<FunctionState> state) {
 		return null;
 	}
 	

@@ -7,7 +7,7 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.StringTag;
@@ -34,7 +34,7 @@ public class SyntaxCommandExprNode extends SyntaxExprNode<ValidCommandExprNode> 
 	}
 	
 	@Override
-	public ValidCommandExprNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidCommandExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		return new ValidCommandExprNode(this, state, output, command);
 	}
 	

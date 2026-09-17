@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxExprStmtNode extends SyntaxStmtNode<ValidExprStmtNode> {
@@ -29,7 +29,7 @@ public class SyntaxExprStmtNode extends SyntaxStmtNode<ValidExprStmtNode> {
 	}
 	
 	@Override
-	public ValidExprStmtNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidExprStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> expr = this.expr.validate(problems, state);
 		if (expr == null)
 			return null;

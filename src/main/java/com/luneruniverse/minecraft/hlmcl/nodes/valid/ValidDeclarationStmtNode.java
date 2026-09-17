@@ -3,7 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -13,7 +13,7 @@ public class ValidDeclarationStmtNode extends ValidStmtNode {
 	private final String name;
 	private final ValidExprNode<?> value;
 	
-	public ValidDeclarationStmtNode(SyntaxNode<?> syntax, Pointer<LocalVarState> state, Type type, String name, ValidExprNode<?> value) {
+	public ValidDeclarationStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, Type type, String name, ValidExprNode<?> value) {
 		super(syntax, state);
 		this.type = type;
 		this.name = name;

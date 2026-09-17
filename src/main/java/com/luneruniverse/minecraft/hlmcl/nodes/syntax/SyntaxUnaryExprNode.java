@@ -7,7 +7,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidUnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.LocalVarState;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -34,7 +34,7 @@ public class SyntaxUnaryExprNode extends SyntaxExprNode<ValidUnaryExprNode> {
 	}
 	
 	@Override
-	public ValidUnaryExprNode validate(ProblemList problems, Pointer<LocalVarState> state) {
+	public ValidUnaryExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> expr = this.expr.validate(problems, state);
 		if (expr == null)
 			return null;
