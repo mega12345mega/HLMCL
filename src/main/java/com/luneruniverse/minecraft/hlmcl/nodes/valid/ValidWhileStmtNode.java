@@ -1,5 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -41,12 +42,18 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		FunctionOutput whileFunction = function.getBundle().newHelper();
+		FunctionOutput whileTrueFunction = function.getBundle().newHelper();
+		whileTrue.compileTo(whileTrueFunction);
 		
+		FunctionOutput whileFunction = function.getBundle().newHelper();
 		condition.compileTo(whileFunction);
 		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run data remove storage hlmcl:data stack[-1]");
 		whileFunction.printPopStack();
-		whileTrue.compileTo(whileFunction);
+		whileFunction.printHelperFunction(whileTrueFunction);
+		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NONE.ordinal() + "} run return run function " + function.getBundle().getDatapack().getNamespace() + ":" + whileFunction.getPath());
+		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.DONE.ordinal() + "} run return run data modify storage hlmcl:data return_type set value 0");
+		whileFunction.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NEXT.ordinal() + "} run return 0");
+		whileFunction.println("data modify storage hlmcl:data return_type set value 0");
 		whileFunction.printHelperFunction(whileFunction);
 		
 		function.printHelperFunction(whileFunction);

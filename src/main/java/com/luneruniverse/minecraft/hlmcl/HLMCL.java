@@ -17,7 +17,6 @@ import com.google.gson.JsonSyntaxException;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidRootNode;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -225,10 +224,7 @@ public class HLMCL {
 			return false;
 		
 		datapack = new DatapackOutput(options.namespace());
-		FunctionOutput function = datapack.getFunctionBundle("main").getEntry();
-		function.printInternalFunction("entrypoint_setup");
-		simplifiedRootNode.compileTo(function);
-		function.printInternalFunction("entrypoint_cleanup");
+		simplifiedRootNode.compileTo(datapack.getFunctionBundle("main").getEntry());
 		
 		return true;
 	}

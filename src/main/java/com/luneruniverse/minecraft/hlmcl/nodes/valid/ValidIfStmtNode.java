@@ -67,6 +67,8 @@ public class ValidIfStmtNode extends ValidStmtNode {
 		}
 		
 		function.printPopStack();
+		
+		function.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:0} run return 0");
 	}
 	
 	@Override

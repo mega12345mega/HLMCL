@@ -19,6 +19,8 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CodeContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
@@ -30,6 +32,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NextStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
@@ -61,6 +64,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReferenceExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReturnStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
@@ -140,6 +144,21 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	@Override
 	public SyntaxWhileStmtNode visitWhileStmt(WhileStmtContext ctx) {
 		return new SyntaxWhileStmtNode(ctx, visitExpr(ctx.condition), visitStmt(ctx.while_true));
+	}
+	
+	@Override
+	public SyntaxReturnStmtNode visitExitStmt(ExitStmtContext ctx) {
+		return new SyntaxReturnStmtNode(ctx, ReturnType.EXIT, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxReturnStmtNode visitDoneStmt(DoneStmtContext ctx) {
+		return new SyntaxReturnStmtNode(ctx, ReturnType.DONE, null);
+	}
+	
+	@Override
+	public SyntaxReturnStmtNode visitNextStmt(NextStmtContext ctx) {
+		return new SyntaxReturnStmtNode(ctx, ReturnType.NEXT, null);
 	}
 	
 	@Override

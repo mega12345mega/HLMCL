@@ -32,7 +32,12 @@ public class ValidRootNode extends ValidNode {
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		code.compileTo(function);
+		FunctionOutput codeFunction = function.getBundle().newHelper();
+		code.compileTo(codeFunction);
+		
+		function.printInternalFunction("entrypoint_setup");
+		function.printHelperFunction(codeFunction);
+		function.printInternalFunction("entrypoint_cleanup");
 	}
 	
 	@Override

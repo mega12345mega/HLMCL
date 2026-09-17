@@ -8,6 +8,12 @@ IF: 'if';
 ELSE: 'else';
 WHILE: 'while';
 
+EXIT: 'exit';
+RETURN: 'return';
+DONE: 'done';
+NEXT: 'next';
+REDO: 'redo';
+
 // Type Handling
 
 IS_TYPE: 'is:';
