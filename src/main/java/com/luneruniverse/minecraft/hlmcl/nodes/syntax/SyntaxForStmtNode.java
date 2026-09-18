@@ -1,0 +1,66 @@
+package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
+
+import org.antlr.v4.runtime.ParserRuleContext;
+
+import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidForStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.state.BranchType;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
+
+import io.github.ensgijs.nbt.tag.ByteTag;
+
+public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
+	
+	private final SyntaxStmtNode<?> init;
+	private final SyntaxExprNode<?> condition;
+	private final SyntaxStmtNode<?> update;
+	private final SyntaxStmtNode<?> forTrue;
+	
+	public SyntaxForStmtNode(ParserRuleContext ctx, SyntaxStmtNode<?> init, SyntaxExprNode<?> condition, SyntaxStmtNode<?> update, SyntaxStmtNode<?> forTrue) {
+		super(ctx);
+		this.init = init;
+		this.condition = condition;
+		this.update = update;
+		this.forTrue = forTrue;
+	}
+	
+	@Override
+	public String getName() {
+		return "for_stmt";
+	}
+	
+	@Override
+	public Tree<SyntaxNode<?>> toTree() {
+		return new Tree<>(this, init.toTree(), condition.toTree(), update.toTree(), forTrue.toTree());
+	}
+	
+	@Override
+	public ValidForStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		Pointer<FunctionState> initState = state.copyAndBranch(BranchType.WILL_EXECUTE);
+		ValidStmtNode init = this.init.validate(problems, initState);
+		
+		Pointer<FunctionState> conditionState = initState.copyAndBranch(BranchType.MAY_LOOP);
+		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
+		
+		Type conditionType = condition.getType();
+		if (conditionType.isAny() || conditionType.asPrimitive() != PrimitiveType.BOOL) {
+			problems.addProblem(this.condition.getCtx(), "Not a bool: " + conditionType.getTypeString());
+			return null;
+		}
+		
+		Pointer<FunctionState> forTrueState = conditionState.copyAndBranch(
+				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState);
+		
+		ValidStmtNode update = this.update.validate(problems, forTrueState);
+		
+		return new ValidForStmtNode(this, state, init, condition, update, forTrue);
+	}
+	
+}

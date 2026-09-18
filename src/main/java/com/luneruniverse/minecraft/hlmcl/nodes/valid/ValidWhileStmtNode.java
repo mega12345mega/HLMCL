@@ -34,7 +34,7 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	public ValidStmtNode simplify() {
 		if (condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean()) {
 			if (condition.hasSideEffects())
-				return new ValidExprStmtNode(getSyntax(), getState(), condition.simplify());
+				return new ValidExprStmtNode(condition.getSyntax(), condition.getState(), condition.simplify());
 			return new ValidNoOpStmtNode(getSyntax(), getState());
 		}
 		return new ValidWhileStmtNode(getSyntax(), getState(), condition.simplify(), whileTrue.simplify());

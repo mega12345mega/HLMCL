@@ -10,6 +10,7 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 	
@@ -56,7 +57,8 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 		switch (type) {
 			case NONE -> throw new AssertionError();
 			case EXIT -> {
-				if (value.getType() != PrimitiveType.INT) {
+				Type valueType = value.getType();
+				if (valueType.isAny() || valueType.asPrimitive() != PrimitiveType.INT) {
 					problems.addProblem(this.value.getCtx(), "Not an int: " + value.getType().getTypeString());
 					return null;
 				}

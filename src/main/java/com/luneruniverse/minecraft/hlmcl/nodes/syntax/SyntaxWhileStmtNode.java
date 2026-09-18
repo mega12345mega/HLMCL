@@ -38,9 +38,8 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 	
 	@Override
 	public ValidWhileStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		Pointer<FunctionState> loopState = state.copyAndBranch(BranchType.MAY_LOOP);
-		
-		ValidExprNode<?> condition = this.condition.validate(problems, loopState);
+		Pointer<FunctionState> conditionState = state.copyAndBranch(BranchType.MAY_LOOP);
+		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
 		if (condition == null)
 			return null;
 		
@@ -50,8 +49,9 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 			return null;
 		}
 		
-		ValidStmtNode whileTrue = this.whileTrue.validate(problems, loopState.copyAndBranch(
-				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE));
+		Pointer<FunctionState> whileTrueState = conditionState.copyAndBranch(
+				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState);
 		if (whileTrue == null)
 			return null;
 		

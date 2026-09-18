@@ -14,9 +14,11 @@ stmt:
 	block # BlockStmt
 	| IF OPEN_PAREN condition=expr CLOSE_PAREN if_true=stmt (ELSE if_false=stmt)? # IfStmt
 	| WHILE OPEN_PAREN condition=expr CLOSE_PAREN while_true=stmt # WhileStmt
+	| FOR OPEN_PAREN init=stmt (condition=expr)? SEMICOLON (update_expr=expr | update_stmt=stmt)? CLOSE_PAREN for_true=stmt # ForStmt
 	| EXIT expr SEMICOLON # ExitStmt
 	| DONE SEMICOLON # DoneStmt
 	| NEXT SEMICOLON # NextStmt
+	| REDO SEMICOLON # RedoStmt
 	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
 	| expr SEMICOLON # ExprStmt
 	| SEMICOLON # NoOpStmt

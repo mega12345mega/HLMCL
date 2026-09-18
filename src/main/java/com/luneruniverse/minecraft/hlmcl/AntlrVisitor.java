@@ -24,6 +24,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ForStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IfStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
@@ -37,6 +38,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
@@ -57,6 +59,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxForStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIfStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxLiteralExprNode;
@@ -147,6 +150,18 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	}
 	
 	@Override
+	public SyntaxForStmtNode visitForStmt(ForStmtContext ctx) {
+		SyntaxStmtNode<?> init = visitStmt(ctx.init);
+		SyntaxExprNode<?> condition = (ctx.condition == null ?
+				new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(true)) : visitExpr(ctx.condition));
+		SyntaxStmtNode<?> update = (ctx.update_expr == null ?
+				(ctx.update_stmt == null ? new SyntaxNoOpStmtNode(ctx) : visitStmt(ctx.update_stmt)) :
+				new SyntaxExprStmtNode(ctx.update_expr, visitExpr(ctx.update_expr)));
+		SyntaxStmtNode<?> forTrue = visitStmt(ctx.for_true);
+		return new SyntaxForStmtNode(ctx, init, condition, update, forTrue);
+	}
+	
+	@Override
 	public SyntaxReturnStmtNode visitExitStmt(ExitStmtContext ctx) {
 		return new SyntaxReturnStmtNode(ctx, ReturnType.EXIT, visitExpr(ctx.expr()));
 	}
@@ -159,6 +174,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	@Override
 	public SyntaxReturnStmtNode visitNextStmt(NextStmtContext ctx) {
 		return new SyntaxReturnStmtNode(ctx, ReturnType.NEXT, null);
+	}
+	
+	@Override
+	public SyntaxNode<?> visitRedoStmt(RedoStmtContext ctx) {
+		return new SyntaxReturnStmtNode(ctx, ReturnType.REDO, null);
 	}
 	
 	@Override
