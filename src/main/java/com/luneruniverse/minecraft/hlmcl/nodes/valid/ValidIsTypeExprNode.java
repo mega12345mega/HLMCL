@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -18,7 +17,7 @@ public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	private final PrimitiveType type;
 	private final ValidExprNode<?> expr;
 	
-	public ValidIsTypeExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, PrimitiveType type, ValidExprNode<?> expr) {
+	public ValidIsTypeExprNode(SyntaxNode<?> syntax, FunctionState state, PrimitiveType type, ValidExprNode<?> expr) {
 		super(syntax, state);
 		this.type = type;
 		this.expr = expr;
@@ -105,12 +104,12 @@ public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<FunctionState> state) {
+	protected Type calcType(FunctionState state) {
 		return PrimitiveType.BOOL;
 	}
 	
 	@Override
-	protected ByteTag calcConstant(Pointer<FunctionState> state) {
+	protected ByteTag calcConstant(FunctionState state) {
 		if (expr.isConstant()) {
 			Tag<?> actualTag = expr.getConstant();
 			PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);

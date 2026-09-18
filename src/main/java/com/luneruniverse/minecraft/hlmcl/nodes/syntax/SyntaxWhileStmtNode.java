@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidWhileStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.LoopType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -37,8 +37,8 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 	}
 	
 	@Override
-	public ValidWhileStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		Pointer<FunctionState> conditionState = state.copyAndBranch(BranchType.MAY_LOOP);
+	public ValidWhileStmtNode validate(ProblemList problems, FunctionState state) {
+		FunctionState conditionState = state.copyAndBranch(BranchType.MAY_LOOP);
 		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
 		if (condition == null)
 			return null;
@@ -49,9 +49,9 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 			return null;
 		}
 		
-		Pointer<FunctionState> whileTrueState = conditionState.copyAndBranch(
+		FunctionState whileTrueState = conditionState.copyAndBranch(
 				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
-		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState);
+		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState.withInnermostLoopType(LoopType.WHILE));
 		if (whileTrue == null)
 			return null;
 		

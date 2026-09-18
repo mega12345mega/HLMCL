@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.StringTag;
 
@@ -17,7 +16,7 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 	private final List<ValidSideEffectExprNode<?>> sideEffects;
 	private final StringTag path;
 	
-	public ValidConstantPathExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, List<ValidSideEffectExprNode<?>> sideEffects, StringTag path) {
+	public ValidConstantPathExprNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, StringTag path) {
 		super(syntax, state);
 		this.sideEffects = sideEffects;
 		this.path = path;
@@ -54,12 +53,12 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected StringTag calcConstant(Pointer<FunctionState> state) {
+	protected StringTag calcConstant(FunctionState state) {
 		return path;
 	}
 	
 	@Override
-	protected String calcConstantVarName(Pointer<FunctionState> state) {
+	protected String calcConstantVarName(FunctionState state) {
 		return PathInfo.forAlreadyValidated(this).varName();
 	}
 	

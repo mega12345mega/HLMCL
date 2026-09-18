@@ -4,13 +4,12 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class ValidBlockStmtNode extends ValidStmtNode {
 	
 	private final ValidCodeNode code;
 	
-	public ValidBlockStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidCodeNode code) {
+	public ValidBlockStmtNode(SyntaxNode<?> syntax, FunctionState state, ValidCodeNode code) {
 		super(syntax, state);
 		this.code = code;
 	}

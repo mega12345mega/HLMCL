@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
@@ -18,7 +17,7 @@ public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	private final Type type;
 	private final T value;
 	
-	public ValidConstantExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, List<ValidSideEffectExprNode<?>> sideEffects, Type type, T value) {
+	public ValidConstantExprNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, Type type, T value) {
 		super(syntax, state);
 		this.sideEffects = sideEffects;
 		this.type = type;
@@ -56,12 +55,12 @@ public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public Type calcType(Pointer<FunctionState> state) {
+	public Type calcType(FunctionState state) {
 		return type;
 	}
 	
 	@Override
-	public T calcConstant(Pointer<FunctionState> state) {
+	public T calcConstant(FunctionState state) {
 		return value;
 	}
 	

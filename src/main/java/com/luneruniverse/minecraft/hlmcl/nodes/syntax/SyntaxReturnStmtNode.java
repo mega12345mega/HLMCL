@@ -8,7 +8,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidReturnStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.LoopType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -49,9 +49,7 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 	}
 	
 	@Override
-	public ValidReturnStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		// TODO check if type makes sense in context
-		
+	public ValidReturnStmtNode validate(ProblemList problems, FunctionState state) {
 		ValidExprNode<?> value = (this.value == null ? null : this.value.validate(problems, state));
 		
 		switch (type) {
@@ -64,7 +62,25 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 				}
 			}
 			case RETURN -> {} // TODO check function return type
-			case DONE, NEXT, REDO -> {}
+			case DONE, NEXT -> {
+				if (state.getInnermostLoopType() == LoopType.NONE) {
+					problems.addProblem(getCtx(), "Not allowed outside loop");
+					return null;
+				}
+			}
+			case REDO -> {
+				switch (state.getInnermostLoopType()) {
+					case NONE -> {
+						problems.addProblem(getCtx(), "Not allowed outside for loop");
+						return null;
+					}
+					case WHILE -> {
+						problems.addProblem(getCtx(), "Not allowed inside while loop");
+						return null;
+					}
+					case FOR -> {}
+				}
+			}
 		}
 		
 		return new ValidReturnStmtNode(this, state, type, value);

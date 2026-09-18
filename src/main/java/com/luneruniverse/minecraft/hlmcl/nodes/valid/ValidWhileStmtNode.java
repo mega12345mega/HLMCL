@@ -5,7 +5,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.ByteTag;
 
@@ -14,7 +13,7 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	private final ValidExprNode<?> condition;
 	private final ValidStmtNode whileTrue;
 	
-	public ValidWhileStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidExprNode<?> condition, ValidStmtNode whileTrue) {
+	public ValidWhileStmtNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> condition, ValidStmtNode whileTrue) {
 		super(syntax, state);
 		this.condition = condition;
 		this.whileTrue = whileTrue;

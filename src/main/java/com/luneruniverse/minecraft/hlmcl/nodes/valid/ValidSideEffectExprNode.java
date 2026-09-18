@@ -4,13 +4,12 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.Tag;
 
 public abstract class ValidSideEffectExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	
-	public ValidSideEffectExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
+	public ValidSideEffectExprNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
 	}
 	

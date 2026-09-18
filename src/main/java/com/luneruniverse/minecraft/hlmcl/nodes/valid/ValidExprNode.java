@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
@@ -15,7 +14,7 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	private Type type;
 	private Optional<T> constant;
 	
-	public ValidExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
+	public ValidExprNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
 	}
 	
@@ -68,7 +67,7 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 		return constant.orElse(null);
 	}
 	
-	protected abstract Type calcType(Pointer<FunctionState> state);
-	protected abstract T calcConstant(Pointer<FunctionState> state);
+	protected abstract Type calcType(FunctionState state);
+	protected abstract T calcConstant(FunctionState state);
 	
 }

@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -20,7 +19,7 @@ public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
 	private final UnaryOperator op;
 	private final ValidExprNode<?> expr;
 	
-	public ValidUnaryExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, UnaryOperator op, ValidExprNode<?> expr) {
+	public ValidUnaryExprNode(SyntaxNode<?> syntax, FunctionState state, UnaryOperator op, ValidExprNode<?> expr) {
 		super(syntax, state);
 		this.op = op;
 		this.expr = expr;
@@ -66,12 +65,12 @@ public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<FunctionState> state) {
+	protected Type calcType(FunctionState state) {
 		return expr.getType();
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
+	protected Tag<?> calcConstant(FunctionState state) {
 		if (!expr.isConstant())
 			return null;
 		

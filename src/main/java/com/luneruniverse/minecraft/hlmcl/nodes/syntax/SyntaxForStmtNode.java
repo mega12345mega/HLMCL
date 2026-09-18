@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.LoopType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -41,13 +41,13 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 	}
 	
 	@Override
-	public ValidForStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		Pointer<FunctionState> initState = state.copyAndBranch(BranchType.WILL_EXECUTE);
+	public ValidForStmtNode validate(ProblemList problems, FunctionState state) {
+		FunctionState initState = state.copyAndBranch(BranchType.WILL_EXECUTE);
 		ValidStmtNode init = this.init.validate(problems, initState);
 		if (init == null)
 			return null;
 		
-		Pointer<FunctionState> conditionState = initState.copyAndBranch(BranchType.MAY_LOOP);
+		FunctionState conditionState = initState.copyAndBranch(BranchType.MAY_LOOP);
 		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
 		if (condition == null)
 			return null;
@@ -58,9 +58,9 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 			return null;
 		}
 		
-		Pointer<FunctionState> forTrueState = conditionState.copyAndBranch(
+		FunctionState forTrueState = conditionState.copyAndBranch(
 				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
-		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState);
+		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState.withInnermostLoopType(LoopType.FOR));
 		
 		ValidStmtNode update = this.update.validate(problems, forTrueState);
 		

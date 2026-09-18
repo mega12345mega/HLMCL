@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCodeNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 	
@@ -30,7 +29,7 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 	}
 	
 	@Override
-	public ValidBlockStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidBlockStmtNode validate(ProblemList problems, FunctionState state) {
 		ValidCodeNode code = this.code.validate(problems, state.copyAndBranch(BranchType.WILL_EXECUTE));
 		if (code == null)
 			return null;

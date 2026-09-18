@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -24,7 +23,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 	private final ValidExprNode<?> leftExpr;
 	private final ValidExprNode<?> rightExpr;
 	
-	public ValidBinaryExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, BinaryOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
+	public ValidBinaryExprNode(SyntaxNode<?> syntax, FunctionState state, BinaryOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
 		super(syntax, state);
 		this.op = op;
 		this.leftExpr = leftExpr;
@@ -122,7 +121,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public Type calcType(Pointer<FunctionState> state) {
+	public Type calcType(FunctionState state) {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				PrimitiveType leftPrimitiveType = leftExpr.getType().asPrimitive();
@@ -138,7 +137,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(Pointer<FunctionState> state) {
+	public Tag<?> calcConstant(FunctionState state) {
 		if (!(leftExpr.isConstant() && rightExpr.isConstant()))
 			return null;
 		

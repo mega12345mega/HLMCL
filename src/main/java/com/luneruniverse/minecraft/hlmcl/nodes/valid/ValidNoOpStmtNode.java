@@ -4,11 +4,10 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class ValidNoOpStmtNode extends ValidStmtNode {
 	
-	public ValidNoOpStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
+	public ValidNoOpStmtNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
 	}
 	

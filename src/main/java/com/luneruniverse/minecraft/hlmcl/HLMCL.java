@@ -20,7 +20,6 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class HLMCL {
 	
@@ -191,7 +190,7 @@ public class HLMCL {
 		if (!hlmclParse() || !problems.isEmpty())
 			return false;
 		
-		ValidRootNode rootNode = syntaxRootNode.validate(problems, new Pointer<>(new FunctionState()));
+		ValidRootNode rootNode = syntaxRootNode.validate(problems, new FunctionState());
 		if (rootNode == null && problems.isEmpty())
 			problems.addProblem(rootCtx, "Failed to validate for an unknown reason");
 		

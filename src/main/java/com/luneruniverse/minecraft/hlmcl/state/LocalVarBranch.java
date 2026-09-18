@@ -10,20 +10,20 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
 
-public class LocalVarState implements State<LocalVarState> {
+public class LocalVarBranch implements Branch<LocalVarBranch> {
 	
-	private final LocalVarState parent;
+	private final LocalVarBranch parent;
 	private final BranchType branchType;
 	private final Map<String, LocalVar> localVars;
 	private final Map<String, Tag<?>> values;
 	
-	private LocalVarState(LocalVarState parent, BranchType branchType) {
+	private LocalVarBranch(LocalVarBranch parent, BranchType branchType) {
 		this.parent = parent;
 		this.branchType = branchType;
 		this.localVars = new HashMap<>();
 		this.values = new HashMap<>();
 	}
-	public LocalVarState() {
+	public LocalVarBranch() {
 		this(null, null);
 	}
 	
@@ -97,16 +97,16 @@ public class LocalVarState implements State<LocalVarState> {
 	}
 	
 	@Override
-	public LocalVarState copy() {
-		LocalVarState copy = new LocalVarState(parent, branchType);
+	public LocalVarBranch copy() {
+		LocalVarBranch copy = new LocalVarBranch(parent, branchType);
 		copy.localVars.putAll(localVars);
 		copy.values.putAll(values);
 		return copy;
 	}
 	
 	@Override
-	public LocalVarState branch(BranchType type) {
-		return new LocalVarState(this, type);
+	public LocalVarBranch branch(BranchType type) {
+		return new LocalVarBranch(this, type);
 	}
 	
 }

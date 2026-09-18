@@ -5,14 +5,13 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class ValidReturnStmtNode extends ValidStmtNode {
 	
 	private final ReturnType type;
 	private final ValidExprNode<?> value;
 	
-	public ValidReturnStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ReturnType type, ValidExprNode<?> value) {
+	public ValidReturnStmtNode(SyntaxNode<?> syntax, FunctionState state, ReturnType type, ValidExprNode<?> value) {
 		switch (type) {
 			case NONE -> throw new IllegalArgumentException("type cannot be NONE");
 			case EXIT -> {

@@ -2,11 +2,10 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public abstract class ValidStmtNode extends ValidNode {
 	
-	public ValidStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
+	public ValidStmtNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
 	}
 	

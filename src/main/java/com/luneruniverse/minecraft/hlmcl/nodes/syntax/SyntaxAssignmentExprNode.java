@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
@@ -36,7 +35,7 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 	}
 	
 	@Override
-	public ValidAssignmentExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidAssignmentExprNode validate(ProblemList problems, FunctionState state) {
 		ValidExprNode<?> value = this.value.validate(problems, state);
 		ValidPathExprNode path = this.path.validate(problems, state);
 		
@@ -58,7 +57,7 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 			return null;
 		}
 		
-		Pointer<FunctionState> initialState = state.copy();
+		FunctionState initialState = state.copy();
 		
 		if (path.isVarNameConstant()) {
 			String localVar = path.getConstantVarName();
@@ -67,15 +66,15 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 			if (pathInfo.path() != null && value.isConstant()) {
 				if (pathInfo.path().isOneElement())
 					knownValue = value.getConstant();
-				else if (pathInfo.path().isLiteral() && state.get().getLocalVars().hasValue(localVar))
-					knownValue = pathInfo.path().next().set(state.get().getLocalVars().getValue(localVar), value.getConstant());
+				else if (pathInfo.path().isLiteral() && state.getLocalVars().hasValue(localVar))
+					knownValue = pathInfo.path().next().set(state.getLocalVars().getValue(localVar), value.getConstant());
 			}
 			
 			state.next();
-			state.get().getLocalVars().setValue(localVar, knownValue);
+			state.getLocalVars().setValue(localVar, knownValue);
 		} else {
 			state.next();
-			state.get().getLocalVars().setValuesToNull();
+			state.getLocalVars().setValuesToNull();
 		}
 		
 		return new ValidAssignmentExprNode(this, initialState, path, value);

@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -41,7 +40,7 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 	}
 	
 	@Override
-	public ValidIfStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidIfStmtNode validate(ProblemList problems, FunctionState state) {
 		ValidExprNode<?> condition = this.condition.validate(problems, state);
 		if (condition == null)
 			return null;

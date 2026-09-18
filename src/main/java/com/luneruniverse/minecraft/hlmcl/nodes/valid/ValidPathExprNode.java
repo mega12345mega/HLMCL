@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -14,7 +13,7 @@ public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 	
 	private Optional<String> constantVarName;
 	
-	public ValidPathExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state) {
+	public ValidPathExprNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
 	}
 	
@@ -34,7 +33,7 @@ public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 	protected abstract ValidPathExprNode simplifyNonConstant();
 	
 	@Override
-	public Type calcType(Pointer<FunctionState> state) {
+	public Type calcType(FunctionState state) {
 		return PrimitiveType.STRING;
 	}
 	
@@ -52,6 +51,6 @@ public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 		return constantVarName.orElseThrow(AssertionError::new);
 	}
 	
-	protected abstract String calcConstantVarName(Pointer<FunctionState> state);
+	protected abstract String calcConstantVarName(FunctionState state);
 	
 }

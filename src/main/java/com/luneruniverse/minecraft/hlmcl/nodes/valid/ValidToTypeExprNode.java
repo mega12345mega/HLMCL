@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -22,7 +21,7 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
 	private final PrimitiveType type;
 	private final ValidExprNode<?> expr;
 	
-	public ValidToTypeExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, PrimitiveType type, ValidExprNode<?> expr) {
+	public ValidToTypeExprNode(SyntaxNode<?> syntax, FunctionState state, PrimitiveType type, ValidExprNode<?> expr) {
 		super(syntax, state);
 		this.type = type;
 		this.expr = expr;
@@ -82,12 +81,12 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<FunctionState> state) {
+	protected Type calcType(FunctionState state) {
 		return type;
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
+	protected Tag<?> calcConstant(FunctionState state) {
 		if (!expr.isConstant())
 			return null;
 		

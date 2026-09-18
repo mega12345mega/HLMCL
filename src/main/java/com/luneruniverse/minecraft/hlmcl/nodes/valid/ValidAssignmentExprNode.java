@@ -5,7 +5,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.Tag;
@@ -14,7 +13,7 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	
 	private static class ConstantLiteralPath extends ValidAssignmentExprNode {
 		
-		public ConstantLiteralPath(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidPathExprNode path, ValidExprNode<?> value) {
+		public ConstantLiteralPath(SyntaxNode<?> syntax, FunctionState state, ValidPathExprNode path, ValidExprNode<?> value) {
 			super(syntax, state, path, value);
 		}
 		
@@ -40,7 +39,7 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	protected final ValidPathExprNode path;
 	protected final ValidExprNode<?> value;
 	
-	public ValidAssignmentExprNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidPathExprNode path, ValidExprNode<?> value) {
+	public ValidAssignmentExprNode(SyntaxNode<?> syntax, FunctionState state, ValidPathExprNode path, ValidExprNode<?> value) {
 		super(syntax, state);
 		this.path = path;
 		this.value = value;
@@ -78,12 +77,12 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Type calcType(Pointer<FunctionState> state) {
+	protected Type calcType(FunctionState state) {
 		return value.getType();
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(Pointer<FunctionState> state) {
+	protected Tag<?> calcConstant(FunctionState state) {
 		return value.getConstantOrNull();
 	}
 	

@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 import io.github.ensgijs.nbt.tag.ByteTag;
 
@@ -18,7 +17,7 @@ public class ValidForStmtNode extends ValidStmtNode {
 	private final ValidStmtNode update;
 	private final ValidStmtNode forTrue;
 	
-	public ValidForStmtNode(SyntaxNode<?> syntax, Pointer<FunctionState> state, ValidStmtNode init, ValidExprNode<?> condition, ValidStmtNode update, ValidStmtNode forTrue) {
+	public ValidForStmtNode(SyntaxNode<?> syntax, FunctionState state, ValidStmtNode init, ValidExprNode<?> condition, ValidStmtNode update, ValidStmtNode forTrue) {
 		super(syntax, state);
 		this.init = init;
 		this.condition = condition;

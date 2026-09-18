@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -36,7 +35,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 	}
 	
 	@Override
-	public ValidBinaryExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidBinaryExprNode validate(ProblemList problems, FunctionState state) {
 		ValidExprNode<?> leftExpr = this.leftExpr.validate(problems, state);
 		ValidExprNode<?> rightExpr = this.rightExpr.validate(problems, state);
 		
