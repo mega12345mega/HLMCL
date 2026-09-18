@@ -44,9 +44,13 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 	public ValidForStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		Pointer<FunctionState> initState = state.copyAndBranch(BranchType.WILL_EXECUTE);
 		ValidStmtNode init = this.init.validate(problems, initState);
+		if (init == null)
+			return null;
 		
 		Pointer<FunctionState> conditionState = initState.copyAndBranch(BranchType.MAY_LOOP);
 		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
+		if (condition == null)
+			return null;
 		
 		Type conditionType = condition.getType();
 		if (conditionType.isAny() || conditionType.asPrimitive() != PrimitiveType.BOOL) {
@@ -59,6 +63,9 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState);
 		
 		ValidStmtNode update = this.update.validate(problems, forTrueState);
+		
+		if (update == null || forTrue == null)
+			return null;
 		
 		return new ValidForStmtNode(this, state, init, condition, update, forTrue);
 	}
