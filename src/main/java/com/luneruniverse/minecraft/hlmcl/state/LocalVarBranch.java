@@ -13,18 +13,35 @@ import io.github.ensgijs.nbt.tag.Tag;
 public class LocalVarBranch implements Branch<LocalVarBranch> {
 	
 	private final LocalVarBranch parent;
+	private final LocalVarBranch branchMerge;
 	private final BranchType branchType;
 	private final Map<String, LocalVar> localVars;
 	private final Map<String, Tag<?>> values;
 	
-	private LocalVarBranch(LocalVarBranch parent, BranchType branchType) {
+	private LocalVarBranch(LocalVarBranch parent, LocalVarBranch branchMerge, BranchType branchType) {
 		this.parent = parent;
+		this.branchMerge = branchMerge;
 		this.branchType = branchType;
 		this.localVars = new HashMap<>();
 		this.values = new HashMap<>();
 	}
 	public LocalVarBranch() {
-		this(null, null);
+		this(null, null, null);
+	}
+	
+	@Override
+	public LocalVarBranch getParent() {
+		return parent;
+	}
+	
+	@Override
+	public LocalVarBranch getBranchMerge() {
+		return branchMerge;
+	}
+	
+	@Override
+	public BranchType getBranchType() {
+		return branchType;
 	}
 	
 	public void add(String name, ParserRuleContext declarationCtx, Type type, Tag<?> value) {
@@ -61,10 +78,10 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 		
 		values.put(name, value);
 		
-		if (parent != null && !localVars.containsKey(name)) {
+		if (branchMerge != null && !localVars.containsKey(name)) {
 			switch (branchType) {
-				case WILL_EXECUTE -> parent.setValue(name, value);
-				case MAY_EXECUTE, MAY_LOOP -> parent.setValue(name, null);
+				case WILL_EXECUTE -> branchMerge.setValue(name, value);
+				case MAY_EXECUTE, MAY_LOOP -> branchMerge.setValue(name, null);
 				case WONT_EXECUTE -> {}
 			}
 		}
@@ -73,9 +90,9 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 	public void setValuesToNull() {
 		getAll().forEach(name -> values.put(name, null));
 		
-		if (parent != null) {
+		if (branchMerge != null) {
 			switch (branchType) {
-				case WILL_EXECUTE, MAY_EXECUTE, MAY_LOOP -> parent.setValuesToNull();
+				case WILL_EXECUTE, MAY_EXECUTE, MAY_LOOP -> branchMerge.setValuesToNull();
 				case WONT_EXECUTE -> {}
 			}
 		}
@@ -86,6 +103,8 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 			return values.get(name);
 		if (parent == null)
 			throw new IllegalArgumentException("Variable doesn't exist");
+		if (branchMerge == null || branchMerge.getParent() != parent)
+			return parent.getValue(name);
 		return switch (branchType) {
 			case WILL_EXECUTE, MAY_EXECUTE, WONT_EXECUTE -> parent.getValue(name);
 			case MAY_LOOP -> null;
@@ -97,16 +116,15 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 	}
 	
 	@Override
-	public LocalVarBranch copy() {
-		LocalVarBranch copy = new LocalVarBranch(parent, branchType);
-		copy.localVars.putAll(localVars);
-		copy.values.putAll(values);
-		return copy;
+	public LocalVarBranch next() {
+		return new LocalVarBranch(this, branchMerge, branchType);
 	}
 	
 	@Override
-	public LocalVarBranch branch(BranchType type) {
-		return new LocalVarBranch(this, type);
+	public Branches<LocalVarBranch> branch(BranchType type) {
+		LocalVarBranch merge = next();
+		LocalVarBranch branch = new LocalVarBranch(this, merge, type);
+		return new Branches<>(branch, merge);
 	}
 	
 }

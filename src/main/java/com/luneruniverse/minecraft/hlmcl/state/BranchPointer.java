@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.state;
 
+import com.luneruniverse.minecraft.hlmcl.state.Branch.Branches;
+
 public class BranchPointer<T extends Branch<T>> implements BranchableState<BranchPointer<T>> {
 	
 	private T state;
@@ -19,13 +21,14 @@ public class BranchPointer<T extends Branch<T>> implements BranchableState<Branc
 	
 	@Override
 	public void next() {
-		state = state.copy();
+		state = state.next();
 	}
 	
 	@Override
 	public BranchPointer<T> copyAndBranch(BranchType type) {
-		next();
-		return new BranchPointer<>(state.branch(type));
+		Branches<T> branches = state.branch(type);
+		state = branches.merge();
+		return new BranchPointer<>(branches.branch());
 	}
 	
 }
