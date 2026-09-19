@@ -410,7 +410,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 		}
 		
 		if (type.isAny())
-			return visitExpr(ctx.value);
+			return new SyntaxSpecifyTypeExprNode(ctx, type, visitExpr(ctx.value));
 		
 		return new SyntaxToTypeExprNode(ctx, type.asPrimitive(), visitExpr(ctx.value));
 	}
@@ -418,16 +418,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	@Override
 	public SyntaxExprNode<?> visitSpecifyTypeExpr(SpecifyTypeExprContext ctx) {
 		Type type = Type.forTypeString(ctx.type.getText());
-		
 		if (type == null) {
 			problems.addProblem(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
 		}
 		
-		if (type.isAny())
-			return visitExpr(ctx.value);
-		
-		return new SyntaxSpecifyTypeExprNode(ctx, type.asPrimitive(), visitExpr(ctx.value));
+		return new SyntaxSpecifyTypeExprNode(ctx, type, visitExpr(ctx.value));
 	}
 	
 	@Override

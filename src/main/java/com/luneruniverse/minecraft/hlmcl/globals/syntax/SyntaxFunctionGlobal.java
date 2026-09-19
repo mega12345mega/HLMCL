@@ -44,7 +44,11 @@ public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal> {
 	
 	@Override
 	public ValidFunctionGlobal validate(ProblemList problems, DatapackState state) {
-		ValidStmtNode body = this.body.validate(problems, new FunctionState());
+		FunctionState functionState = new FunctionState();
+		for (FunctionParam param : params)
+			functionState.getLocalVars().add(param.name(), getCtx(), param.type(), null);
+		
+		ValidStmtNode body = this.body.validate(problems, functionState);
 		if (body == null)
 			return null;
 		

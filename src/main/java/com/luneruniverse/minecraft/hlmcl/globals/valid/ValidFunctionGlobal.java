@@ -54,6 +54,8 @@ public class ValidFunctionGlobal extends ValidGlobal {
 		if (entrypoint) {
 			bodyFunction = bundle.newHelper();
 			entryFunction.printInternalFunction("entrypoint_setup");
+			for (FunctionParam param : params)
+				entryFunction.println("$data modify storage hlmcl:data localvars." + param.name() + " set value $(" + param.name() + ")");
 			entryFunction.printHelperFunction(bodyFunction);
 			entryFunction.printInternalFunction("entrypoint_cleanup");
 		} else {

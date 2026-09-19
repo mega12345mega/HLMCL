@@ -37,12 +37,14 @@ public class ValidReturnStmtNode extends ValidStmtNode {
 	
 	@Override
 	public Tree<ValidNode> toTree() {
-		return new Tree<>(this);
+		if (value == null)
+			return new Tree<>(this);
+		return new Tree<>(this, value.toTree());
 	}
 	
 	@Override
 	public ValidReturnStmtNode simplify() {
-		return this;
+		return new ValidReturnStmtNode(getSyntax(), getState(), type, value.simplify());
 	}
 	
 	@Override

@@ -78,7 +78,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 		
 		values.put(name, value);
 		
-		if (branchMerge != null && !localVars.containsKey(name)) {
+		if (branchMerge != null && branchMerge.has(name)) {
 			switch (branchType) {
 				case WILL_EXECUTE -> branchMerge.setValue(name, value);
 				case MAY_EXECUTE, MAY_LOOP -> branchMerge.setValue(name, null);

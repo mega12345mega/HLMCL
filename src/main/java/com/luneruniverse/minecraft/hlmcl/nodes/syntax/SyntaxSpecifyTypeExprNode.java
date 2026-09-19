@@ -7,15 +7,14 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxSpecifyTypeExprNode extends SyntaxExprNode<ValidSpecifyTypeExprNode> {
 	
-	private final PrimitiveType type;
+	private final Type type;
 	private final SyntaxExprNode<?> expr;
 	
-	public SyntaxSpecifyTypeExprNode(ParserRuleContext ctx, PrimitiveType type, SyntaxExprNode<?> expr) {
+	public SyntaxSpecifyTypeExprNode(ParserRuleContext ctx, Type type, SyntaxExprNode<?> expr) {
 		super(ctx);
 		this.type = type;
 		this.expr = expr;

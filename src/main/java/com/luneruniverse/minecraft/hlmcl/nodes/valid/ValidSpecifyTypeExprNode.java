@@ -14,10 +14,10 @@ import io.github.ensgijs.nbt.tag.Tag;
 
 public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
 	
-	private final PrimitiveType type;
+	private final Type type;
 	private final ValidExprNode<?> expr;
 	
-	public ValidSpecifyTypeExprNode(SyntaxNode<?> syntax, FunctionState state, PrimitiveType type, ValidExprNode<?> expr) {
+	public ValidSpecifyTypeExprNode(SyntaxNode<?> syntax, FunctionState state, Type type, ValidExprNode<?> expr) {
 		super(syntax, state);
 		this.type = type;
 		this.expr = expr;
@@ -61,12 +61,17 @@ public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
 		// Prevent ClassCastException by pushing invalid casts to Minecraft
 		
 		Tag<?> actualTag = expr.getConstant();
-		PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
 		
-		if (type == actualInputType)
+		if (type.isAny())
 			return actualTag;
 		
-		if (type == PrimitiveType.BOOL && actualInputType == PrimitiveType.BYTE) {
+		PrimitiveType primitiveType = type.asPrimitive();
+		PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
+		
+		if (primitiveType == actualInputType)
+			return actualTag;
+		
+		if (primitiveType == PrimitiveType.BOOL && actualInputType == PrimitiveType.BYTE) {
 			byte actualValue = ((ByteTag) actualTag).asByte();
 			if (actualValue == 0 || actualValue == 1)
 				return actualTag;
