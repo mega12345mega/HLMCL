@@ -4,7 +4,13 @@ options {
 	tokenVocab = HLMCLLexer;
 }
 
-root: code EOF;
+root: global* EOF;
+
+global:
+	function # FunctionGlobal
+	;
+
+function: (ENTRYPOINT | return_type=IDENTIFIER) name=IDENTIFIER OPEN_PAREN (IDENTIFIER IDENTIFIER (COMMA IDENTIFIER IDENTIFIER)*)? CLOSE_PAREN body=stmt;
 
 block: OPEN_CURLY code CLOSE_CURLY;
 

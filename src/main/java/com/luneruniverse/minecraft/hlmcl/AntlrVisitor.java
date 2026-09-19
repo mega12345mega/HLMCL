@@ -1,6 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.SequencedMap;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -25,6 +27,9 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ForStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionGlobalContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.GlobalContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IfStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
@@ -47,6 +52,11 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
+import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxElement;
+import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
+import com.luneruniverse.minecraft.hlmcl.globals.FunctionParam;
+import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxFunctionGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
@@ -68,7 +78,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReturnStmtNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxToTypeExprNode;
@@ -86,7 +95,7 @@ import io.github.ensgijs.nbt.tag.IntTag;
 import io.github.ensgijs.nbt.tag.StringTag;
 import io.github.ensgijs.nbt.tag.Tag;
 
-public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
+public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	
 	private final ProblemList problems;
 	
@@ -95,28 +104,77 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxNode<?>> {
 	}
 	
 	@Override
-	public SyntaxNode<?> visit(ParseTree tree) {
+	public SyntaxElement<?, ?> visit(ParseTree tree) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxNode<?> visitChildren(RuleNode node) {
+	public SyntaxElement<?, ?> visitChildren(RuleNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxNode<?> visitTerminal(TerminalNode node) {
+	public SyntaxElement<?, ?> visitTerminal(TerminalNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxNode<?> visitErrorNode(ErrorNode node) {
+	public SyntaxElement<?, ?> visitErrorNode(ErrorNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxRootNode visitRoot(RootContext ctx) {
-		return new SyntaxRootNode(ctx, visitCode(ctx.code()));
+	public SyntaxRootElement visitRoot(RootContext ctx) {
+		return new SyntaxRootElement(ctx, ctx.global().stream().<SyntaxGlobal<?>>map(this::visitGlobal).toList());
+	}
+	
+	public SyntaxGlobal<?> visitGlobal(GlobalContext ctx) {
+		return (SyntaxGlobal<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxFunctionGlobal visitFunctionGlobal(FunctionGlobalContext ctx) {
+		return visitFunction(ctx.function());
+	}
+	
+	@Override
+	public SyntaxFunctionGlobal visitFunction(FunctionContext ctx) {
+		boolean entrypoint = (ctx.ENTRYPOINT() != null);
+		
+		Type returnType;
+		if (entrypoint) {
+			returnType = null;
+		} else {
+			String returnTypeStr = ctx.return_type.getText();
+			if (returnTypeStr.equals("void")) {
+				returnType = null;
+			} else {
+				returnType = Type.forTypeString(returnTypeStr);
+				if (returnType == null) {
+					problems.addProblem(ctx.return_type, "Unknown type");
+					returnType = AnyType.INSTANCE;
+				}
+			}
+		}
+		
+		String name = ctx.name.getText();
+		
+		List<FunctionParam> params = new ArrayList<>();
+		for (int i = (entrypoint ? 1 : 2); i < ctx.IDENTIFIER().size(); i += 2) {
+			Type paramType = Type.forTypeString(ctx.IDENTIFIER().get(i).getText());
+			if (paramType == null) {
+				problems.addProblem(ctx.IDENTIFIER().get(i).getSymbol(), "Unknown type");
+				paramType = AnyType.INSTANCE;
+			}
+			
+			String paramName = ctx.IDENTIFIER().get(i + 1).getText();
+			
+			params.add(new FunctionParam(paramType, paramName));
+		}
+		
+		SyntaxStmtNode<?> body = visitStmt(ctx.body);
+		
+		return new SyntaxFunctionGlobal(ctx, entrypoint, returnType, name, params, body);
 	}
 	
 	@Override

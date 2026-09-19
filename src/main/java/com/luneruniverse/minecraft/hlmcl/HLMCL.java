@@ -14,12 +14,12 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidRootNode;
+import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
+import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidRootElement;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.DatapackState;
 
 public class HLMCL {
 	
@@ -114,9 +114,9 @@ public class HLMCL {
 	private final ProblemList problems;
 	
 	private HLMCLParser.RootContext rootCtx;
-	private SyntaxRootNode syntaxRootNode;
-	private ValidRootNode validRootNode;
-	private ValidRootNode simplifiedRootNode;
+	private SyntaxRootElement syntaxRoot;
+	private ValidRootElement validRoot;
+	private ValidRootElement simplifiedRoot;
 	private DatapackOutput datapack;
 	
 	public HLMCL(String code, HLMCLOptions options) {
@@ -170,49 +170,49 @@ public class HLMCL {
 	}
 	
 	public boolean hlmclParse() {
-		if (syntaxRootNode != null)
+		if (syntaxRoot != null)
 			return true;
 		if (!antlrParse() || !problems.isEmpty())
 			return false;
 		
-		SyntaxRootNode rootNode = new AntlrVisitor(problems).visitRoot(rootCtx);
+		SyntaxRootElement root = new AntlrVisitor(problems).visitRoot(rootCtx);
 		
 		if (!problems.isEmpty())
 			return false;
 		
-		syntaxRootNode = rootNode;
+		syntaxRoot = root;
 		return true;
 	}
 	
 	public boolean validate() {
-		if (validRootNode != null)
+		if (validRoot != null)
 			return true;
 		if (!hlmclParse() || !problems.isEmpty())
 			return false;
 		
-		ValidRootNode rootNode = syntaxRootNode.validate(problems, new FunctionState());
-		if (rootNode == null && problems.isEmpty())
+		ValidRootElement root = syntaxRoot.validate(problems, new DatapackState());
+		if (root == null && problems.isEmpty())
 			problems.addProblem(rootCtx, "Failed to validate for an unknown reason");
 		
 		if (!problems.isEmpty())
 			return false;
 		
-		validRootNode = rootNode;
+		validRoot = root;
 		return true;
 	}
 	
 	public boolean simplify() {
-		if (simplifiedRootNode != null)
+		if (simplifiedRoot != null)
 			return true;
 		if (!validate() || !problems.isEmpty())
 			return false;
 		
 		if (!options.simplify()) {
-			simplifiedRootNode = validRootNode;
+			simplifiedRoot = validRoot;
 			return true;
 		}
 		
-		simplifiedRootNode = validRootNode.simplify();
+		simplifiedRoot = validRoot.simplify();
 		return true;
 	}
 	
@@ -223,7 +223,7 @@ public class HLMCL {
 			return false;
 		
 		datapack = new DatapackOutput(options.namespace());
-		simplifiedRootNode.compileTo(datapack.getFunctionBundle("main").getEntry());
+		simplifiedRoot.compileTo(datapack);
 		
 		return true;
 	}

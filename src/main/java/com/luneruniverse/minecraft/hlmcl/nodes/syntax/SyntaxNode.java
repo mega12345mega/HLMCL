@@ -3,30 +3,21 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxElement;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
-import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-public abstract class SyntaxNode<V extends ValidNode> {
-	
-	private final ParserRuleContext ctx;
+public abstract class SyntaxNode<V extends ValidNode> extends SyntaxElement<V, FunctionState> {
 	
 	public SyntaxNode(ParserRuleContext ctx) {
-		this.ctx = ctx;
+		super(ctx);
 	}
-	
-	public ParserRuleContext getCtx() {
-		return ctx;
-	}
-	
-	public abstract String getName();
-	public abstract Tree<SyntaxNode<?>> toTree();
-	
-	public abstract V validate(ProblemList problems, FunctionState state);
 	
 	@Override
 	public String toString() {
 		return toTree().map(SyntaxNode::getName).toString();
 	}
+	public abstract String getName();
+	public abstract Tree<SyntaxNode<?>> toTree();
 	
 }

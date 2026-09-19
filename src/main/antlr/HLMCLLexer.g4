@@ -4,6 +4,8 @@ WHITESPACE: [ \t\n\r] -> skip;
 
 // Keywords
 
+ENTRYPOINT: 'entrypoint';
+
 IF: 'if';
 ELSE: 'else';
 WHILE: 'while';
