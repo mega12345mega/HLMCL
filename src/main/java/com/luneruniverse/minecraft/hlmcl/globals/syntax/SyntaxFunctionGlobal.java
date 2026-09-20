@@ -56,8 +56,7 @@ public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal> {
 		
 		if (returnType != null) {
 			ReturnPossibilities returnPossibilities = body.getReturnPossibilities();
-			if (!returnPossibilities.isGuaranteed() || returnPossibilities.getGuaranteed() != ReturnType.EXIT &&
-					returnPossibilities.getGuaranteed() != ReturnType.RETURN) {
+			if (!returnPossibilities.isGuaranteedOneOf(ReturnType.EXIT, ReturnType.RETURN)) {
 				problems.addProblem(getCtx(), "Returning a value of type '" + returnType.getTypeString() + "' or exiting is not obviously guaranteed for this function");
 				return null;
 			}

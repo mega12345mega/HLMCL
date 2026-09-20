@@ -101,6 +101,18 @@ public class Util {
 		return output;
 	}
 	
+	public static <E extends Enum<E>> EnumSet<E> union(EnumSet<E> a, EnumSet<E> b) {
+		EnumSet<E> output = a.clone();
+		output.addAll(b);
+		return output;
+	}
+	
+	public static <E extends Enum<E>> EnumSet<E> subtract(EnumSet<E> a, EnumSet<E> b) {
+		EnumSet<E> output = a.clone();
+		output.removeAll(b);
+		return output;
+	}
+	
 	public static Optional<Boolean> getBoolExprConstant(ValidExprNode<?> expr) {
 		if (expr.isConstant())
 			return Optional.of(((ByteTag) expr.getConstant()).asBoolean());

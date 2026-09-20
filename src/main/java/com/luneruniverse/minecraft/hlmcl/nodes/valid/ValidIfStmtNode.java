@@ -79,21 +79,19 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	@Override
 	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
 		Optional<Boolean> conditionConstant = Util.getBoolExprConstant(condition);
-		
 		ReturnPossibilities ifTruePossibilities = ifTrue.getReturnPossibilities();
 		
+		if (conditionConstant.isPresent() && conditionConstant.get())
+			return ifTruePossibilities;
 		if (ifFalse == null)
-			return ifTruePossibilities.forContainingIf(conditionConstant);
+			return ifTruePossibilities.onlyIf(conditionConstant);
 		
 		ReturnPossibilities ifFalsePossibilities = ifFalse.getReturnPossibilities();
 		
-		if (ifTruePossibilities.isGuaranteed() && ifFalsePossibilities.isGuaranteed() &&
-				ifTruePossibilities.getGuaranteed() == ifFalsePossibilities.getGuaranteed()) {
-			return ifTruePossibilities;
-		}
+		if (conditionConstant.isPresent() && !conditionConstant.get())
+			return ifFalsePossibilities;
 		
-		return ifTruePossibilities.forContainingIf(conditionConstant).followedBy(
-				ifFalse.getReturnPossibilities().forContainingIf(conditionConstant.map(value -> !value)));
+		return ifTruePossibilities.or(ifFalsePossibilities);
 	}
 	
 }

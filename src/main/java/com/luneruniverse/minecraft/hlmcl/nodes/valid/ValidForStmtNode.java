@@ -95,18 +95,18 @@ public class ValidForStmtNode extends ValidStmtNode {
 		ReturnPossibilities forTruePossibilities = forTrue.getReturnPossibilities();
 		
 		if (forTruePossibilities.isGuaranteed()) {
-			return initPossibilities.followedBy((switch (forTruePossibilities.getGuaranteed()) {
-				case NONE -> throw new AssertionError();
-				case EXIT -> forTruePossibilities;
-				case RETURN -> forTruePossibilities;
-				case DONE -> ReturnPossibilities.NONE;
-				case NEXT -> updatePossibilities;
-				case REDO -> ReturnPossibilities.NONE;
-			}).forContainingIf(conditionConstant));
+			if (forTruePossibilities.isGuaranteedOneOf(ReturnType.EXIT, ReturnType.RETURN))
+				return initPossibilities.followedBy(forTruePossibilities.onlyIf(conditionConstant));
+			if (forTruePossibilities.isGuaranteedOneOf(ReturnType.DONE, ReturnType.REDO))
+				return initPossibilities;
+			if (forTruePossibilities.isGuaranteedOneOf(ReturnType.NEXT))
+				return initPossibilities.followedBy(updatePossibilities.onlyIf(conditionConstant));
 		}
 		
-		return initPossibilities.followedBy(forTruePossibilities.forContainingLoop(conditionConstant))
-				.followedBy(updatePossibilities.forContainingIf(conditionConstant));
+		return initPossibilities.followedBy(forTruePossibilities.onlyWhile(conditionConstant))
+				.followedBy(updatePossibilities.onlyIf(conditionConstant.filter(value -> !value ||
+						!forTruePossibilities.getPossible().contains(ReturnType.DONE) &&
+						!forTruePossibilities.getPossible().contains(ReturnType.REDO))));
 	}
 	
 }

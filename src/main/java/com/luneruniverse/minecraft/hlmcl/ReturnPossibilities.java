@@ -7,8 +7,11 @@ public class ReturnPossibilities {
 	
 	public static final ReturnPossibilities NONE = ofPossible();
 	
-	public static ReturnPossibilities ofGuaranteed(ReturnType type) {
-		return new ReturnPossibilities(type, EnumSet.of(type));
+	public static ReturnPossibilities ofGuaranteed(EnumSet<ReturnType> guaranteed) {
+		return new ReturnPossibilities(guaranteed, guaranteed);
+	}
+	public static ReturnPossibilities ofGuaranteed(ReturnType... guaranteed) {
+		return ofGuaranteed(Util.enumSetOf(ReturnType.class, guaranteed));
 	}
 	
 	public static ReturnPossibilities ofPossible(EnumSet<ReturnType> possible) {
@@ -18,12 +21,14 @@ public class ReturnPossibilities {
 		return ofPossible(Util.enumSetOf(ReturnType.class, possible));
 	}
 	
-	private final ReturnType guaranteed;
+	private final EnumSet<ReturnType> guaranteed;
 	private final EnumSet<ReturnType> possible;
 	
-	private ReturnPossibilities(ReturnType guaranteed, EnumSet<ReturnType> possible) {
-		if (guaranteed == ReturnType.NONE || possible.contains(ReturnType.NONE))
+	private ReturnPossibilities(EnumSet<ReturnType> guaranteed, EnumSet<ReturnType> possible) {
+		if (guaranteed != null && guaranteed.contains(ReturnType.NONE) || possible.contains(ReturnType.NONE))
 			throw new IllegalArgumentException("NONE is not a valid return possibility");
+		if (guaranteed != null && guaranteed.isEmpty())
+			throw new IllegalArgumentException("guaranteed cannot be empty");
 		
 		this.guaranteed = guaranteed;
 		this.possible = possible;
@@ -33,11 +38,18 @@ public class ReturnPossibilities {
 		return guaranteed != null;
 	}
 	
-	public ReturnType getGuaranteed() {
+	public EnumSet<ReturnType> getGuaranteed() {
 		if (guaranteed == null)
 			throw new IllegalStateException("Return type isn't guaranteed");
 		
 		return guaranteed;
+	}
+	
+	public boolean isGuaranteedOneOf(EnumSet<ReturnType> types) {
+		return guaranteed != null && types.containsAll(guaranteed);
+	}
+	public boolean isGuaranteedOneOf(ReturnType... types) {
+		return isGuaranteedOneOf(Util.enumSetOf(ReturnType.class, types));
 	}
 	
 	public EnumSet<ReturnType> getPossible() {
@@ -50,18 +62,21 @@ public class ReturnPossibilities {
 		return ofPossible(possible);
 	}
 	
+	public ReturnPossibilities or(ReturnPossibilities other) {
+		if (guaranteed != null && other.guaranteed != null)
+			return ofGuaranteed(Util.union(guaranteed, other.guaranteed));
+		return ofPossible(Util.union(possible, other.possible));
+	}
+	
 	public ReturnPossibilities followedBy(ReturnPossibilities other) {
 		if (guaranteed != null)
 			return this;
-		if (possible.isEmpty())
-			return other;
-		
-		EnumSet<ReturnType> possible = this.possible.clone();
-		possible.addAll(other.possible);
-		return ofPossible(possible);
+		if (other.guaranteed != null)
+			return ofGuaranteed(Util.union(possible, other.guaranteed));
+		return ofPossible(Util.union(possible, other.possible));
 	}
 	
-	public ReturnPossibilities forContainingIf(Optional<Boolean> conditionValue) {
+	public ReturnPossibilities onlyIf(Optional<Boolean> conditionValue) {
 		if (conditionValue.isEmpty())
 			return onlyPossible();
 		if (conditionValue.get())
@@ -69,21 +84,18 @@ public class ReturnPossibilities {
 		return NONE;
 	}
 	
-	public ReturnPossibilities forContainingLoop(Optional<Boolean> conditionValue) {
-		if (conditionValue.isEmpty()) {
-			EnumSet<ReturnType> possible = this.possible.clone();
-			possible.removeAll(ReturnType.FOR_LOOPS);
-			return ofPossible(possible);
-		}
+	public ReturnPossibilities onlyWhile(Optional<Boolean> conditionValue) {
+		if (conditionValue.isEmpty())
+			return ofPossible(Util.subtract(possible, ReturnType.FOR_LOOPS));
 		if (conditionValue.get()) {
 			if (guaranteed != null) {
-				if (ReturnType.FOR_LOOPS.contains(guaranteed))
-					return NONE;
+				for (ReturnType forLoopType : ReturnType.FOR_LOOPS) {
+					if (guaranteed.contains(forLoopType))
+						return ofPossible(Util.subtract(possible, ReturnType.FOR_LOOPS));
+				}
 				return this;
 			}
-			EnumSet<ReturnType> possible = this.possible.clone();
-			possible.removeAll(ReturnType.FOR_LOOPS);
-			return ofPossible(possible);
+			return ofPossible(Util.subtract(possible, ReturnType.FOR_LOOPS));
 		}
 		return NONE;
 	}
