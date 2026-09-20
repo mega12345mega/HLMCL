@@ -22,6 +22,7 @@ stmt:
 	| WHILE OPEN_PAREN condition=expr CLOSE_PAREN while_true=stmt # WhileStmt
 	| FOR OPEN_PAREN init=stmt (condition=expr)? SEMICOLON (update_expr=expr | update_stmt=stmt)? CLOSE_PAREN for_true=stmt # ForStmt
 	| EXIT expr SEMICOLON # ExitStmt
+	| RETURN expr? SEMICOLON # ReturnStmt
 	| DONE SEMICOLON # DoneStmt
 	| NEXT SEMICOLON # NextStmt
 	| REDO SEMICOLON # RedoStmt

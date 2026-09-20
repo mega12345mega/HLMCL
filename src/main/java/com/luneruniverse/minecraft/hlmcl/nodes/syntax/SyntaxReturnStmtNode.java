@@ -61,7 +61,23 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 					return null;
 				}
 			}
-			case RETURN -> {} // TODO check function return type
+			case RETURN -> {
+				if (state.getReturnType() == null) {
+					if (value != null) {
+						problems.addProblem(this.value.getCtx(), "Void functions cannot return a value");
+						return null;
+					}
+				} else {
+					if (value == null) {
+						problems.addProblem(getCtx(), "Missing return value for function with return type '" + state.getReturnType().getTypeString() + "'");
+						return null;
+					}
+					if (!state.getReturnType().isSuperSetOf(value.getType())) {
+						problems.addProblem(this.value.getCtx(), "Doesn't fit into type '" + state.getReturnType().getTypeString() + "': " + value.getType().getTypeString());
+						return null;
+					}
+				}
+			}
 			case DONE, NEXT -> {
 				if (state.getInnermostLoopType() == LoopType.NONE) {
 					problems.addProblem(getCtx(), "Not allowed outside loop");
