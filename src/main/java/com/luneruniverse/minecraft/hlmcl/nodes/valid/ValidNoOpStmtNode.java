@@ -1,5 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -32,6 +33,11 @@ public class ValidNoOpStmtNode extends ValidStmtNode {
 	@Override
 	public boolean hasSideEffects() {
 		return false;
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		return ReturnPossibilities.NONE;
 	}
 	
 }

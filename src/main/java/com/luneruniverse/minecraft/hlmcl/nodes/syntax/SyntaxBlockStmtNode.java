@@ -6,13 +6,13 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidBlockStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidGroupStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
+public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidGroupStmtNode> {
 	
 	private final List<SyntaxStmtNode<?>> stmts;
 	
@@ -32,7 +32,7 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 	}
 	
 	@Override
-	public ValidBlockStmtNode validate(ProblemList problems, FunctionState state) {
+	public ValidGroupStmtNode validate(ProblemList problems, FunctionState state) {
 		FunctionState blockState = state.copyAndBranch(BranchType.WILL_EXECUTE);
 		boolean valid = true;
 		List<ValidStmtNode> stmts = new ArrayList<>();
@@ -46,7 +46,7 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 		if (!valid)
 			return null;
 		
-		return new ValidBlockStmtNode(this, state, stmts);
+		return new ValidGroupStmtNode(this, state, stmts);
 	}
 	
 }

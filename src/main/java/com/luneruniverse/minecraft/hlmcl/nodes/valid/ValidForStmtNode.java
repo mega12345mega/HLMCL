@@ -1,9 +1,12 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import java.util.List;
+import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -79,6 +82,31 @@ public class ValidForStmtNode extends ValidStmtNode {
 	public boolean hasSideEffects() {
 		// Looping forever is a side effect
 		return true;
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		ReturnPossibilities initPossibilities = init.getReturnPossibilities();
+		if (initPossibilities.isGuaranteed())
+			return initPossibilities;
+		
+		Optional<Boolean> conditionConstant = Util.getBoolExprConstant(condition);
+		ReturnPossibilities updatePossibilities = update.getReturnPossibilities();
+		ReturnPossibilities forTruePossibilities = forTrue.getReturnPossibilities();
+		
+		if (forTruePossibilities.isGuaranteed()) {
+			return initPossibilities.followedBy((switch (forTruePossibilities.getGuaranteed()) {
+				case NONE -> throw new AssertionError();
+				case EXIT -> forTruePossibilities;
+				case RETURN -> forTruePossibilities;
+				case DONE -> ReturnPossibilities.NONE;
+				case NEXT -> updatePossibilities;
+				case REDO -> ReturnPossibilities.NONE;
+			}).forContainingIf(conditionConstant));
+		}
+		
+		return initPossibilities.followedBy(forTruePossibilities.forContainingLoop(conditionConstant))
+				.followedBy(updatePossibilities.forContainingIf(conditionConstant));
 	}
 	
 }

@@ -1,7 +1,9 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -63,6 +65,11 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	public boolean hasSideEffects() {
 		// Looping forever is a side effect
 		return true;
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		return whileTrue.getReturnPossibilities().forContainingLoop(Util.getBoolExprConstant(condition));
 	}
 	
 }

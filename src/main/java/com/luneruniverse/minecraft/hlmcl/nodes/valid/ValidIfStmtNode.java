@@ -2,8 +2,11 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -71,6 +74,26 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	@Override
 	public boolean hasSideEffects() {
 		return condition.hasSideEffects() || ifTrue.hasSideEffects() || ifFalse != null && ifFalse.hasSideEffects();
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		Optional<Boolean> conditionConstant = Util.getBoolExprConstant(condition);
+		
+		ReturnPossibilities ifTruePossibilities = ifTrue.getReturnPossibilities();
+		
+		if (ifFalse == null)
+			return ifTruePossibilities.forContainingIf(conditionConstant);
+		
+		ReturnPossibilities ifFalsePossibilities = ifFalse.getReturnPossibilities();
+		
+		if (ifTruePossibilities.isGuaranteed() && ifFalsePossibilities.isGuaranteed() &&
+				ifTruePossibilities.getGuaranteed() == ifFalsePossibilities.getGuaranteed()) {
+			return ifTruePossibilities;
+		}
+		
+		return ifTruePossibilities.forContainingIf(conditionConstant).followedBy(
+				ifFalse.getReturnPossibilities().forContainingIf(conditionConstant.map(value -> !value)));
 	}
 	
 }

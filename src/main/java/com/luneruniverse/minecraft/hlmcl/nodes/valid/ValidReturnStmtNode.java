@@ -1,5 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
@@ -64,6 +65,11 @@ public class ValidReturnStmtNode extends ValidStmtNode {
 	public boolean hasSideEffects() {
 		// TODO allow loops with no actual side effects to be removed completely
 		return true;
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		return ReturnPossibilities.ofGuaranteed(type);
 	}
 	
 }

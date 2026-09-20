@@ -2,6 +2,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import java.util.List;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -41,6 +42,12 @@ public class ValidGroupStmtNode extends ValidStmtNode {
 	@Override
 	public boolean hasSideEffects() {
 		return stmts.stream().anyMatch(ValidStmtNode::hasSideEffects);
+	}
+	
+	@Override
+	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+		return stmts.stream().map(ValidStmtNode::getReturnPossibilities)
+				.reduce(ReturnPossibilities::followedBy).orElse(ReturnPossibilities.NONE);
 	}
 	
 }

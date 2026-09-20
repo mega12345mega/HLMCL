@@ -14,9 +14,13 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 
 import io.github.ensgijs.nbt.io.ParseException;
 import io.github.ensgijs.nbt.io.TextNbtHelpers;
@@ -87,6 +91,20 @@ public class Util {
 			});
 			return resourceNames;
 		});
+	}
+	
+	@SafeVarargs
+	public static <E extends Enum<E>> EnumSet<E> enumSetOf(Class<E> clazz, E... entries) {
+		EnumSet<E> output = EnumSet.noneOf(clazz);
+		for (E entry : entries)
+			output.add(entry);
+		return output;
+	}
+	
+	public static Optional<Boolean> getBoolExprConstant(ValidExprNode<?> expr) {
+		if (expr.isConstant())
+			return Optional.of(((ByteTag) expr.getConstant()).asBoolean());
+		return Optional.empty();
 	}
 	
 }

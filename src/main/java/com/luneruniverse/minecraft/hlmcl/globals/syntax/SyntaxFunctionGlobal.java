@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
+import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionParam;
 import com.luneruniverse.minecraft.hlmcl.globals.valid.ValidFunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
@@ -48,9 +50,18 @@ public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal> {
 		for (FunctionParam param : params)
 			functionState.getLocalVars().add(param.name(), getCtx(), param.type(), null);
 		
-		ValidStmtNode body = this.body.validate(problems, functionState); // TODO check body always returns value if non-void
+		ValidStmtNode body = this.body.validate(problems, functionState);
 		if (body == null)
 			return null;
+		
+		if (returnType != null) {
+			ReturnPossibilities returnPossibilities = body.getReturnPossibilities();
+			if (!returnPossibilities.isGuaranteed() || returnPossibilities.getGuaranteed() != ReturnType.EXIT &&
+					returnPossibilities.getGuaranteed() != ReturnType.RETURN) {
+				problems.addProblem(getCtx(), "Returning a value of type '" + returnType.getTypeString() + "' or exiting is not obviously guaranteed for this function");
+				return null;
+			}
+		}
 		
 		return new ValidFunctionGlobal(this, state, entrypoint, returnType, name, params, body);
 	}
