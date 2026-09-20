@@ -1,21 +1,24 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidBlockStmtNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCodeNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 	
-	private final SyntaxCodeNode code;
+	private final List<SyntaxStmtNode<?>> stmts;
 	
-	public SyntaxBlockStmtNode(ParserRuleContext ctx, SyntaxCodeNode code) {
+	public SyntaxBlockStmtNode(ParserRuleContext ctx, List<SyntaxStmtNode<?>> stmts) {
 		super(ctx);
-		this.code = code;
+		this.stmts = stmts;
 	}
 	
 	@Override
@@ -25,16 +28,25 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidBlockStmtNode> {
 	
 	@Override
 	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, code.toTree());
+		return new Tree<>(this, stmts.stream().map(SyntaxNode::toTree).toList());
 	}
 	
 	@Override
 	public ValidBlockStmtNode validate(ProblemList problems, FunctionState state) {
-		ValidCodeNode code = this.code.validate(problems, state.copyAndBranch(BranchType.WILL_EXECUTE));
-		if (code == null)
+		FunctionState blockState = state.copyAndBranch(BranchType.WILL_EXECUTE);
+		boolean valid = true;
+		List<ValidStmtNode> stmts = new ArrayList<>();
+		
+		for (SyntaxStmtNode<?> syntaxStmt : this.stmts) {
+			ValidStmtNode stmt = syntaxStmt.validate(problems, blockState);
+			stmts.add(stmt);
+			valid &= (stmt != null);
+		}
+		
+		if (!valid)
 			return null;
 		
-		return new ValidBlockStmtNode(this, state, code);
+		return new ValidBlockStmtNode(this, state, stmts);
 	}
 	
 }

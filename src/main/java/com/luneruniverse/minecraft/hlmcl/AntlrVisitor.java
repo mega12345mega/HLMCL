@@ -14,10 +14,8 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CodeContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
@@ -65,7 +63,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBlockStmtNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCodeNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
@@ -178,23 +175,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 		return new SyntaxFunctionGlobal(ctx, entrypoint, returnType, name, params, body);
 	}
 	
-	@Override
-	public SyntaxCodeNode visitBlock(BlockContext ctx) {
-		return visitCode(ctx.code());
-	}
-	
-	@Override
-	public SyntaxCodeNode visitCode(CodeContext ctx) {
-		return new SyntaxCodeNode(ctx, ctx.stmt().stream().<SyntaxStmtNode<?>>map(this::visitStmt).toList());
-	}
-	
 	public SyntaxStmtNode<?> visitStmt(StmtContext ctx) {
 		return (SyntaxStmtNode<?>) ctx.accept(this);
 	}
 	
 	@Override
 	public SyntaxBlockStmtNode visitBlockStmt(BlockStmtContext ctx) {
-		return new SyntaxBlockStmtNode(ctx, visitBlock(ctx.block()));
+		return new SyntaxBlockStmtNode(ctx, ctx.stmt().stream().<SyntaxStmtNode<?>>map(this::visitStmt).toList());
 	}
 	
 	@Override

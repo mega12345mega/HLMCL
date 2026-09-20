@@ -12,12 +12,8 @@ global:
 
 function: (ENTRYPOINT | return_type=IDENTIFIER) name=IDENTIFIER OPEN_PAREN (IDENTIFIER IDENTIFIER (COMMA IDENTIFIER IDENTIFIER)*)? CLOSE_PAREN body=stmt;
 
-block: OPEN_CURLY code CLOSE_CURLY;
-
-code: stmt*;
-
 stmt:
-	block # BlockStmt
+	OPEN_CURLY stmt* CLOSE_CURLY # BlockStmt
 	| IF OPEN_PAREN condition=expr CLOSE_PAREN if_true=stmt (ELSE if_false=stmt)? # IfStmt
 	| WHILE OPEN_PAREN condition=expr CLOSE_PAREN while_true=stmt # WhileStmt
 	| FOR OPEN_PAREN init=stmt (condition=expr)? SEMICOLON (update_expr=expr | update_stmt=stmt)? CLOSE_PAREN for_true=stmt # ForStmt

@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import java.util.List;
+
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -7,11 +9,11 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidBlockStmtNode extends ValidStmtNode {
 	
-	private final ValidCodeNode code;
+	private final List<ValidStmtNode> stmts;
 	
-	public ValidBlockStmtNode(SyntaxNode<?> syntax, FunctionState state, ValidCodeNode code) {
+	public ValidBlockStmtNode(SyntaxNode<?> syntax, FunctionState state, List<ValidStmtNode> stmts) {
 		super(syntax, state);
-		this.code = code;
+		this.stmts = stmts;
 	}
 	
 	@Override
@@ -21,22 +23,24 @@ public class ValidBlockStmtNode extends ValidStmtNode {
 	
 	@Override
 	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, code.toTree());
+		return new Tree<>(this, stmts.stream().map(ValidNode::toTree).toList());
 	}
 	
 	@Override
 	public ValidBlockStmtNode simplify() {
-		return new ValidBlockStmtNode(getSyntax(), getState(), code.simplify());
+		return new ValidBlockStmtNode(getSyntax(), getState(), stmts.stream()
+				.filter(ValidStmtNode::hasSideEffects).map(ValidStmtNode::simplify).toList());
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		code.compileTo(function);
+		for (ValidStmtNode stmt : stmts)
+			stmt.compileTo(function);
 	}
 	
 	@Override
 	public boolean hasSideEffects() {
-		return code.hasSideEffects();
+		return stmts.stream().anyMatch(ValidStmtNode::hasSideEffects);
 	}
 	
 }
