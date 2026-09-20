@@ -211,7 +211,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	
 	@Override
 	public SyntaxReturnStmtNode visitExitStmt(ExitStmtContext ctx) {
-		return new SyntaxReturnStmtNode(ctx, ReturnType.EXIT, visitExpr(ctx.expr()));
+		return new SyntaxReturnStmtNode(ctx, ReturnType.EXIT,
+				ctx.expr() == null ? new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag()) : visitExpr(ctx.expr()));
 	}
 	
 	@Override
