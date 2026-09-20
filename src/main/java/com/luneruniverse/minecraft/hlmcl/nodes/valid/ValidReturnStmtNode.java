@@ -50,14 +50,12 @@ public class ValidReturnStmtNode extends ValidStmtNode {
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.println("data modify storage hlmcl:data return_type set value " + type.ordinal());
-		
 		if (value != null) {
 			value.compileTo(function);
 			function.println("data modify storage hlmcl:data return_value set from storage hlmcl:data stack[-1]");
 			function.printPopStack();
 		}
-		
+		function.println("data modify storage hlmcl:data return_type set value " + type.ordinal());
 		function.println("return 0");
 	}
 	

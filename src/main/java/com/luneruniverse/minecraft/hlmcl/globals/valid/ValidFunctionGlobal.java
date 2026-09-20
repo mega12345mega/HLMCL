@@ -2,7 +2,9 @@ package com.luneruniverse.minecraft.hlmcl.globals.valid;
 
 import java.util.List;
 
-import com.luneruniverse.minecraft.hlmcl.globals.FunctionParam;
+import com.luneruniverse.minecraft.hlmcl.ReturnType;
+import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidConstantPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidIsTypeExprNode;
@@ -13,57 +15,43 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionBundleOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.output.InternalFunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.state.DatapackState;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
-import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 import io.github.ensgijs.nbt.tag.StringTag;
 
-public class ValidFunctionGlobal extends ValidGlobal {
+public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 	
-	private final boolean entrypoint;
-	private final Type returnType;
-	private final String name;
-	private final List<FunctionParam> params;
 	private final ValidStmtNode body;
 	
-	public ValidFunctionGlobal(SyntaxGlobal<?> syntax, DatapackState state, boolean entrypoint, Type returnType, String name, List<FunctionParam> params, ValidStmtNode body) {
-		if (entrypoint && returnType != null)
-			throw new IllegalArgumentException("Entrypoints must be void");
-		
-		super(syntax, state);
-		this.entrypoint = entrypoint;
-		this.returnType = returnType;
-		this.name = name;
-		this.params = params;
+	public ValidFunctionGlobal(SyntaxGlobal<?, FunctionGlobal> syntax, GlobalList state, FunctionGlobal global, ValidStmtNode body) {
+		super(syntax, state, global);
 		this.body = body;
 	}
 	
 	@Override
 	public String toString() {
-		return (entrypoint ? "entrypoint" : (returnType == null ? "void" : returnType.getTypeString())) + " " +
-				name +
-				"(" + params.stream().map(param -> param.type().getTypeString() + " " + param.name()).reduce(
-						(a, b) -> a + ", " + b).orElse("") + ") " +
-				body;
+		return getGlobal() + " " + body;
 	}
 	
 	@Override
 	public ValidFunctionGlobal simplify() {
-		return new ValidFunctionGlobal(getSyntax(), getState(), entrypoint, returnType, name, params, body.simplify());
+		return new ValidFunctionGlobal(getSyntax(), getState(), getGlobal(), body.simplify());
 	}
 	
 	@Override
 	public void compileTo(DatapackOutput datapack) {
-		FunctionBundleOutput bundle = datapack.getFunctionBundle(name);
+		FunctionBundleOutput bundle = datapack.getFunctionBundle(getGlobal().getName());
 		FunctionOutput entryFunction = bundle.getEntry();
-		FunctionOutput bodyFunction;
+		FunctionOutput bodyFunction = bundle.newHelper();
+		FunctionOutput setupFunction;
 		
-		if (entrypoint) {
-			bodyFunction = bundle.newHelper();
+		if (getGlobal().isEntrypoint()) {
+			setupFunction = bundle.newHelper();
+			FunctionOutput setupArgsFunction = bundle.newHelper();
+			
 			entryFunction.printInternalFunction("entrypoint_setup");
 			
-			if (!params.isEmpty()) {
+			if (!getGlobal().getParams().isEmpty()) {
 				InternalFunctionOutput argMissingFunction = datapack.getInternalFunction("error/arg_missing");
 				argMissingFunction.require();
 				
@@ -72,28 +60,52 @@ public class ValidFunctionGlobal extends ValidGlobal {
 				
 				entryFunction.println("$data modify storage hlmcl:data localvars merge value $(args)");
 				
-				for (FunctionParam param : params) {
+				for (FunctionGlobal.Param param : getGlobal().getParams()) {
 					String paramInfo = " {entrypoint:\"" + entryFunction.getIdentifier() + "\",type:\"" + param.type().getTypeString() + "\",arg:\"" + param.name() + "\"}";
-					bodyFunction.println("execute unless data storage hlmcl:data localvars." + param.name() +
+					setupArgsFunction.println("execute unless data storage hlmcl:data localvars." + param.name() +
 							" run return run " + argMissingFunction.getCallString() + paramInfo);
 					new ValidIsTypeExprNode(body.getSyntax(), body.getState(), param.type().asPrimitive(),
 							new ValidSpecifyTypeExprNode(body.getSyntax(), body.getState(), AnyType.INSTANCE,
 									new ValidReferenceExprNode(body.getSyntax(), body.getState(),
 											new ValidConstantPathExprNode(body.getSyntax(), body.getState(), List.of(), new StringTag(param.name())))))
-							.simplify().compileTo(bodyFunction);
-					bodyFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run " +
+							.simplify().compileTo(setupArgsFunction);
+					setupArgsFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run " +
 							argTypeIncorrectFunction.getCallString() + paramInfo);
-					bodyFunction.printPopStack();
+					setupArgsFunction.printPopStack();
 				}
 			}
+			setupArgsFunction.printHelperFunction(bodyFunction);
 			
-			entryFunction.printHelperFunction(bodyFunction);
+			entryFunction.printHelperFunction(setupArgsFunction);
 			entryFunction.printInternalFunction("entrypoint_cleanup");
 		} else {
-			bodyFunction = entryFunction;
+			setupFunction = entryFunction;
 		}
 		
 		body.compileTo(bodyFunction);
+		
+		setupFunction.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars");
+		setupFunction.println("data modify storage hlmcl:data localvars set value {}");
+		
+		int i = getGlobal().getParams().size() + 1;
+		for (FunctionGlobal.Param param : getGlobal().getParams()) {
+			setupFunction.println("data modify storage hlmcl:data localvars." + param.name() + " set from storage hlmcl:data stack[-" + i + "]");
+			setupFunction.println("data remove storage hlmcl:data stack[-" + i + "]");
+			i--;
+		}
+		
+		setupFunction.printHelperFunction(bodyFunction);
+		
+		setupFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.RETURN.ordinal() + "} run data modify storage hlmcl:data return_type set value 0");
+		setupFunction.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:0} run return 0");
+		
+		setupFunction.println("data modify storage hlmcl:data localvars set from storage hlmcl:data stack[-1]");
+		setupFunction.printPopStack();
+		
+		if (getGlobal().getReturnType() == null)
+			setupFunction.println("data modify storage hlmcl:data stack append value 0");
+		else
+			setupFunction.println("data modify storage hlmcl:data stack append from storage hlmcl:data return_value");
 	}
 	
 }

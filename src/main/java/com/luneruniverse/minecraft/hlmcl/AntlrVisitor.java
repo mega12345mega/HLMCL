@@ -31,6 +31,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.GlobalContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IfStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.InvokeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
@@ -53,7 +54,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxElement;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
-import com.luneruniverse.minecraft.hlmcl.globals.FunctionParam;
+import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxFunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
@@ -69,6 +70,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxForStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIfStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxLiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNoOpStmtNode;
@@ -123,11 +125,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	
 	@Override
 	public SyntaxRootElement visitRoot(RootContext ctx) {
-		return new SyntaxRootElement(ctx, ctx.global().stream().<SyntaxGlobal<?>>map(this::visitGlobal).toList());
+		return new SyntaxRootElement(ctx, ctx.global().stream().<SyntaxGlobal<?, ?>>map(this::visitGlobal).toList());
 	}
 	
-	public SyntaxGlobal<?> visitGlobal(GlobalContext ctx) {
-		return (SyntaxGlobal<?>) ctx.accept(this);
+	public SyntaxGlobal<?, ?> visitGlobal(GlobalContext ctx) {
+		return (SyntaxGlobal<?, ?>) ctx.accept(this);
 	}
 	
 	@Override
@@ -157,7 +159,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 		
 		String name = ctx.name.getText();
 		
-		List<FunctionParam> params = new ArrayList<>();
+		List<FunctionGlobal.Param> params = new ArrayList<>();
 		for (int i = (entrypoint ? 1 : 2); i < ctx.IDENTIFIER().size(); i += 2) {
 			Type paramType = Type.forTypeString(ctx.IDENTIFIER().get(i).getText());
 			if (paramType == null) {
@@ -167,12 +169,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 			
 			String paramName = ctx.IDENTIFIER().get(i + 1).getText();
 			
-			params.add(new FunctionParam(paramType, paramName));
+			params.add(new FunctionGlobal.Param(paramType, paramName));
 		}
 		
 		SyntaxStmtNode<?> body = visitStmt(ctx.body);
 		
-		return new SyntaxFunctionGlobal(ctx, entrypoint, returnType, name, params, body);
+		return new SyntaxFunctionGlobal(ctx, new FunctionGlobal(name, entrypoint, returnType, params), body);
 	}
 	
 	public SyntaxStmtNode<?> visitStmt(StmtContext ctx) {
@@ -417,6 +419,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 		}
 		
 		return new SyntaxSpecifyTypeExprNode(ctx, type, visitExpr(ctx.value));
+	}
+	
+	@Override
+	public SyntaxInvokeExprNode visitInvokeExpr(InvokeExprContext ctx) {
+		return new SyntaxInvokeExprNode(ctx, ctx.IDENTIFIER().getText(), ctx.expr().stream().<SyntaxExprNode<?>>map(this::visitExpr).toList());
 	}
 	
 	@Override

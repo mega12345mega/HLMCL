@@ -46,7 +46,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 	
 	public void add(String name, ParserRuleContext declarationCtx, Type type, Tag<?> value) {
 		if (has(name))
-			throw new IllegalArgumentException("Variable already exists");
+			throw new IllegalArgumentException("Variable already exists: " + name);
 		
 		localVars.put(name, new LocalVar(declarationCtx, type));
 		values.put(name, value);

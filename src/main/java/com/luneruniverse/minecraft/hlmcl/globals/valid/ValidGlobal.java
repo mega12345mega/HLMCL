@@ -1,23 +1,32 @@
 package com.luneruniverse.minecraft.hlmcl.globals.valid;
 
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidElement;
+import com.luneruniverse.minecraft.hlmcl.globals.Global;
+import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.state.DatapackState;
 
-public abstract class ValidGlobal extends ValidElement<DatapackState, DatapackOutput> {
+public abstract class ValidGlobal<G extends Global> extends ValidElement<GlobalList, DatapackOutput> {
 	
-	public ValidGlobal(SyntaxGlobal<?> syntax, DatapackState state) {
+	private final G global;
+	
+	public ValidGlobal(SyntaxGlobal<?, G> syntax, GlobalList state, G global) {
 		super(syntax, state);
+		this.global = global;
+	}
+	
+	@SuppressWarnings("unchecked")
+	@Override
+	public SyntaxGlobal<?, G> getSyntax() {
+		return (SyntaxGlobal<?, G>) super.getSyntax();
+	}
+	
+	public G getGlobal() {
+		return global;
 	}
 	
 	@Override
-	public SyntaxGlobal<?> getSyntax() {
-		return (SyntaxGlobal<?>) super.getSyntax();
-	}
-	
-	@Override
-	public abstract ValidGlobal simplify();
+	public abstract ValidGlobal<G> simplify();
 	
 	@Override
 	public abstract void compileTo(DatapackOutput datapack);

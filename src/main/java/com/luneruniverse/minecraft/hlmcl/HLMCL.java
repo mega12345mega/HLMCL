@@ -16,10 +16,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidRootElement;
+import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
-import com.luneruniverse.minecraft.hlmcl.state.DatapackState;
 
 public class HLMCL {
 	
@@ -190,7 +190,7 @@ public class HLMCL {
 		if (!hlmclParse() || !problems.isEmpty())
 			return false;
 		
-		ValidRootElement root = syntaxRoot.validate(problems, new DatapackState());
+		ValidRootElement root = syntaxRoot.validate(problems, new GlobalList());
 		if (root == null && problems.isEmpty())
 			problems.addProblem(rootCtx, "Failed to validate for an unknown reason");
 		

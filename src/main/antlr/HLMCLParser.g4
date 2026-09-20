@@ -40,6 +40,7 @@ expr:
 	| IS_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # IsTypeExpr
 	| TO_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # ToTypeExpr
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
+	| IDENTIFIER OPEN_PAREN (expr (COMMA expr)*)? CLOSE_PAREN # InvokeExpr
 	| path # ReferenceExpr
 	| COMMAND # CommandExpr
 	| literal # LiteralExpr

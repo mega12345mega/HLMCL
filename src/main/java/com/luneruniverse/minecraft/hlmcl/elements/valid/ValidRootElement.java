@@ -3,15 +3,15 @@ package com.luneruniverse.minecraft.hlmcl.elements.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
+import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.valid.ValidGlobal;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
-import com.luneruniverse.minecraft.hlmcl.state.DatapackState;
 
-public class ValidRootElement extends ValidElement<DatapackState, DatapackOutput> {
+public class ValidRootElement extends ValidElement<GlobalList, DatapackOutput> {
 	
-	private final List<ValidGlobal> globals;
+	private final List<ValidGlobal<?>> globals;
 	
-	public ValidRootElement(SyntaxRootElement syntax, DatapackState state, List<ValidGlobal> globals) {
+	public ValidRootElement(SyntaxRootElement syntax, GlobalList state, List<ValidGlobal<?>> globals) {
 		super(syntax, state);
 		this.globals = globals;
 	}
@@ -28,12 +28,12 @@ public class ValidRootElement extends ValidElement<DatapackState, DatapackOutput
 	
 	@Override
 	public ValidRootElement simplify() {
-		return new ValidRootElement(getSyntax(), getState(), globals.stream().map(ValidGlobal::simplify).toList());
+		return new ValidRootElement(getSyntax(), getState(), globals.stream().<ValidGlobal<?>>map(ValidGlobal::simplify).toList());
 	}
 	
 	@Override
 	public void compileTo(DatapackOutput datapack) {
-		for (ValidGlobal global : globals)
+		for (ValidGlobal<?> global : globals)
 			global.compileTo(datapack);
 	}
 	

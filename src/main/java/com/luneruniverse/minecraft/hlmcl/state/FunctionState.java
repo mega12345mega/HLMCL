@@ -1,24 +1,31 @@
 package com.luneruniverse.minecraft.hlmcl.state;
 
-import com.luneruniverse.minecraft.hlmcl.types.Type;
+import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 
 public class FunctionState implements BranchableState<FunctionState> {
 	
-	private final Type returnType;
+	private final GlobalList globals;
+	private final FunctionGlobal global;
 	private final LoopType innermostLoopType;
 	private final BranchPointer<LocalVarBranch> localVars;
 	
-	private FunctionState(Type returnType, LoopType innermostLoopType, BranchPointer<LocalVarBranch> localVars) {
-		this.returnType = returnType;
+	private FunctionState(GlobalList globals, FunctionGlobal global, LoopType innermostLoopType, BranchPointer<LocalVarBranch> localVars) {
+		this.globals = globals;
+		this.global = global;
 		this.innermostLoopType = innermostLoopType;
 		this.localVars = localVars;
 	}
-	public FunctionState(Type returnType) {
-		this(returnType, LoopType.NONE, new BranchPointer<>(new LocalVarBranch()));
+	public FunctionState(GlobalList globals, FunctionGlobal global) {
+		this(globals, global, LoopType.NONE, new BranchPointer<>(new LocalVarBranch()));
 	}
 	
-	public Type getReturnType() {
-		return returnType;
+	public GlobalList getGlobals() {
+		return globals;
+	}
+	
+	public FunctionGlobal getGlobal() {
+		return global;
 	}
 	
 	public LoopType getInnermostLoopType() {
@@ -30,12 +37,12 @@ public class FunctionState implements BranchableState<FunctionState> {
 	}
 	
 	public FunctionState withInnermostLoopType(LoopType innermostLoopType) {
-		return new FunctionState(returnType, innermostLoopType, localVars);
+		return new FunctionState(globals, global, innermostLoopType, localVars);
 	}
 	
 	@Override
 	public FunctionState copy() {
-		return new FunctionState(returnType, innermostLoopType, localVars.copy());
+		return new FunctionState(globals, global, innermostLoopType, localVars.copy());
 	}
 	
 	@Override
@@ -45,7 +52,7 @@ public class FunctionState implements BranchableState<FunctionState> {
 	
 	@Override
 	public FunctionState copyAndBranch(BranchType type) {
-		return new FunctionState(returnType, innermostLoopType, localVars.copyAndBranch(type));
+		return new FunctionState(globals, global, innermostLoopType, localVars.copyAndBranch(type));
 	}
 	
 }
