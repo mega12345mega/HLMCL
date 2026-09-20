@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class FunctionOutput {
+public class FunctionOutput implements CallableOutput {
 	
 	private final FunctionBundleOutput bundle;
 	private final String path;
@@ -24,6 +24,11 @@ public class FunctionOutput {
 		return path;
 	}
 	
+	@Override
+	public String getIdentifier() {
+		return bundle.getDatapack().getNamespace() + ":" + path;
+	}
+	
 	public void println(String line) {
 		builder.append(line);
 		builder.append('\n');
@@ -35,13 +40,13 @@ public class FunctionOutput {
 		if (function.isInline()) {
 			println(function.getContents());
 		} else {
-			println("function hlmcl:internal/" + name);
+			println(function.getCallString());
 			function.require();
 		}
 	}
 	
-	public void printHelperFunction(FunctionOutput helper) {
-		println("function " + bundle.getDatapack().getNamespace() + ":" + helper.getPath());
+	public void printHelperFunction(CallableOutput helper) {
+		println(helper.getCallString());
 	}
 	
 	public void printNot() {

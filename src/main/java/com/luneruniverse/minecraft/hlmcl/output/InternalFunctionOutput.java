@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.regex.Pattern;
 
-public class InternalFunctionOutput {
+public class InternalFunctionOutput implements CallableOutput {
 	
 	public static InternalFunctionOutput load(String path) throws IOException {
 		String initialContents;
@@ -89,6 +89,11 @@ public class InternalFunctionOutput {
 	
 	public boolean isRequired() {
 		return required;
+	}
+	
+	@Override
+	public String getIdentifier() {
+		return "hlmcl:internal/" + path;
 	}
 	
 	public void write(Path directory) throws IOException {

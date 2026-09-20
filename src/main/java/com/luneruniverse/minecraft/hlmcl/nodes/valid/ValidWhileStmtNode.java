@@ -49,7 +49,7 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run data remove storage hlmcl:data stack[-1]");
 		whileFunction.printPopStack();
 		whileFunction.printHelperFunction(whileTrueFunction);
-		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NONE.ordinal() + "} run return run function " + function.getBundle().getDatapack().getNamespace() + ":" + whileFunction.getPath());
+		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NONE.ordinal() + "} run return run " + whileFunction.getCallString());
 		whileFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.DONE.ordinal() + "} run return run data modify storage hlmcl:data return_type set value 0");
 		whileFunction.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NEXT.ordinal() + "} run return 0");
 		whileFunction.println("data modify storage hlmcl:data return_type set value 0");

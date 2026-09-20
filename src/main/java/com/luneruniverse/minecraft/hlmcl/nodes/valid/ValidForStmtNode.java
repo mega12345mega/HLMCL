@@ -61,9 +61,9 @@ public class ValidForStmtNode extends ValidStmtNode {
 		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run data remove storage hlmcl:data stack[-1]");
 		forFunction.printPopStack();
 		forFunction.printHelperFunction(forTrueFunction);
-		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NONE.ordinal() + "} run return run function " + function.getBundle().getDatapack().getNamespace() + ":" + returnNoneFunction.getPath());
+		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NONE.ordinal() + "} run return run " + returnNoneFunction.getCallString());
 		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.DONE.ordinal() + "} run return run data modify storage hlmcl:data return_type set value 0");
-		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NEXT.ordinal() + "} run return run function " + function.getBundle().getDatapack().getNamespace() + ":" + returnNextFunction.getPath());
+		forFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.NEXT.ordinal() + "} run return run " + returnNextFunction.getCallString());
 		forFunction.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:" + ReturnType.REDO.ordinal() + "} run return 0");
 		forFunction.println("data modify storage hlmcl:data return_type set value 0");
 		forFunction.printHelperFunction(forFunction);

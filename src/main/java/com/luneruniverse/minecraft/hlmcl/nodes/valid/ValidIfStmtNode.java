@@ -55,14 +55,12 @@ public class ValidIfStmtNode extends ValidStmtNode {
 		
 		FunctionOutput ifTrueFunction = function.getBundle().newHelper();
 		ifTrue.compileTo(ifTrueFunction);
-		function.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:1} run function " +
-				function.getBundle().getDatapack().getNamespace() + ":" + ifTrueFunction.getPath());
+		function.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:1} run " + ifTrueFunction.getCallString());
 		
 		if (ifFalse != null) {
 			FunctionOutput ifFalseFunction = function.getBundle().newHelper();
 			ifFalse.compileTo(ifFalseFunction);
-			function.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run function " +
-					function.getBundle().getDatapack().getNamespace() + ":" + ifFalseFunction.getPath());
+			function.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run " + ifFalseFunction.getCallString());
 		}
 		
 		function.printPopStack();

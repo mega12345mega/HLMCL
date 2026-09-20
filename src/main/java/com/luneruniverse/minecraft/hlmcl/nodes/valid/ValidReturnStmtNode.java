@@ -44,7 +44,7 @@ public class ValidReturnStmtNode extends ValidStmtNode {
 	
 	@Override
 	public ValidReturnStmtNode simplify() {
-		return new ValidReturnStmtNode(getSyntax(), getState(), type, value.simplify());
+		return new ValidReturnStmtNode(getSyntax(), getState(), type, value == null ? null : value.simplify());
 	}
 	
 	@Override
