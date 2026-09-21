@@ -23,6 +23,7 @@ stmt:
 	| NEXT SEMICOLON # NextStmt
 	| REDO SEMICOLON # RedoStmt
 	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
+	| COMMAND_STMT # CommandStmt
 	| expr SEMICOLON # ExprStmt
 	| SEMICOLON # NoOpStmt
 	;
@@ -42,7 +43,7 @@ expr:
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
 	| IDENTIFIER OPEN_PAREN (expr (COMMA expr)*)? CLOSE_PAREN # InvokeExpr
 	| path # ReferenceExpr
-	| COMMAND # CommandExpr
+	| COMMAND_EXPR # CommandExpr
 	| literal # LiteralExpr
 	;
 

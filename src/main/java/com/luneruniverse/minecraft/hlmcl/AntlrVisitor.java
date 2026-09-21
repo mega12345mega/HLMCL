@@ -17,6 +17,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
@@ -257,6 +258,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	}
 	
 	@Override
+	public SyntaxStmtNode<?> visitCommandStmt(CommandStmtContext ctx) {
+		return new SyntaxExprStmtNode(ctx,
+				new SyntaxCommandExprNode(ctx, CommandOutput.RESULT, ctx.COMMAND_STMT().getText().substring(1)));
+	}
+	
+	@Override
 	public SyntaxExprStmtNode visitExprStmt(ExprStmtContext ctx) {
 		return new SyntaxExprStmtNode(ctx, visitExpr(ctx.expr()));
 	}
@@ -434,12 +441,25 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	
 	@Override
 	public SyntaxCommandExprNode visitCommandExpr(CommandExprContext ctx) {
-		String command = unwrapHash(ctx.COMMAND().getText());
-		return new SyntaxCommandExprNode(ctx, switch (command.charAt(0)) {
-			case '/' -> CommandOutput.RESULT;
-			case '?' -> CommandOutput.SUCCESS;
-			default -> throw new AssertionError("Unknown output: " + command.charAt(0));
-		}, command.substring(1));
+		String command = ctx.COMMAND_EXPR().getText();
+		CommandOutput output = CommandOutput.RESULT;
+		
+		if (command.startsWith("|||")) {
+			command = command.substring(3, command.length() - 3);
+			if (command.startsWith("?")) {
+				command = command.substring(1);
+				output = CommandOutput.SUCCESS;
+			}
+			command = unwrapEscapedLiteral(command, 0);
+		} else {
+			command = command.substring(2, command.length() - 2);
+			if (command.startsWith("?")) {
+				command = command.substring(1);
+				output = CommandOutput.SUCCESS;
+			}
+		}
+		
+		return new SyntaxCommandExprNode(ctx, output, command);
 	}
 	
 	@Override
@@ -483,7 +503,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	public SyntaxLiteralExprNode<?> visitNBT(NBTContext ctx) {
 		Tag<?> nbt;
 		try {
-			nbt = Util.fromSNBT(unwrapHash(ctx.NBT_LITERAL().getText()));
+			nbt = Util.fromSNBT(unwrapEscapedLiteral(ctx.NBT_LITERAL().getText(), 1));
 		} catch (ParseException e) {
 			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
 			return new SyntaxLiteralExprNode<>(ctx, AnyType.INSTANCE, new IntTag());
@@ -527,10 +547,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
 	}
 	
-	private String unwrapHash(String raw) {
+	private String unwrapEscapedLiteral(String raw, int quoteLength) {
 		StringBuilder builder = new StringBuilder();
 		boolean escaped = false;
-		for (int i = 1; i < raw.length() - 1; i++) {
+		for (int i = quoteLength; i < raw.length() - quoteLength; i++) {
 			char c = raw.charAt(i);
 			if (escaped) {
 				builder.append(c);

@@ -31,7 +31,10 @@ public class FunctionOutput implements CallableOutput {
 	
 	public void println(String line) {
 		builder.append(line);
-		builder.append('\n');
+		if (line.endsWith("\\"))
+			builder.append(" \\\n\n");
+		else
+			builder.append('\n');
 	}
 	
 	public void printInternalFunction(String name) {
