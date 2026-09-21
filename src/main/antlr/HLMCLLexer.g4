@@ -5,6 +5,8 @@ lexer grammar HLMCLLexer;
 }
 
 WHITESPACE: [ \t\n\r] -> skip;
+COMMENT_LINE: '#' {_input.LA(1) != '#'}? (~[\n\r])* -> skip;
+COMMENT_BLOCK: '##' .*? '##' -> skip;
 
 // Keywords
 
