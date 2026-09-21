@@ -15,25 +15,30 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BoolSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ForStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionGlobalContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.GlobalContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IfStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.InvokeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
@@ -47,13 +52,14 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
-import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxElement;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxFunctionGlobal;
@@ -89,14 +95,22 @@ import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.io.ParseException;
+import io.github.ensgijs.nbt.tag.ByteArrayTag;
 import io.github.ensgijs.nbt.tag.ByteTag;
+import io.github.ensgijs.nbt.tag.CompoundTag;
+import io.github.ensgijs.nbt.tag.DoubleTag;
 import io.github.ensgijs.nbt.tag.FloatTag;
+import io.github.ensgijs.nbt.tag.IntArrayTag;
 import io.github.ensgijs.nbt.tag.IntTag;
+import io.github.ensgijs.nbt.tag.ListTag;
+import io.github.ensgijs.nbt.tag.LongArrayTag;
+import io.github.ensgijs.nbt.tag.LongTag;
+import io.github.ensgijs.nbt.tag.NumberTag;
+import io.github.ensgijs.nbt.tag.ShortTag;
 import io.github.ensgijs.nbt.tag.StringTag;
 import io.github.ensgijs.nbt.tag.Tag;
 
-public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
+public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	private final ProblemList problems;
 	
@@ -105,22 +119,22 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	}
 	
 	@Override
-	public SyntaxElement<?, ?> visit(ParseTree tree) {
+	public Object visit(ParseTree tree) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxElement<?, ?> visitChildren(RuleNode node) {
+	public Object visitChildren(RuleNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxElement<?, ?> visitTerminal(TerminalNode node) {
+	public Object visitTerminal(TerminalNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
 	@Override
-	public SyntaxElement<?, ?> visitErrorNode(ErrorNode node) {
+	public Object visitErrorNode(ErrorNode node) {
 		throw new UnsupportedOperationException();
 	}
 	
@@ -501,13 +515,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitNBT(NBTContext ctx) {
-		Tag<?> nbt;
-		try {
-			nbt = Util.fromSNBT(unwrapEscapedLiteral(ctx.NBT_LITERAL().getText(), 1));
-		} catch (ParseException e) {
-			problems.addProblem(ctx, "Invalid SNBT: " + e.getMessage(), e);
-			return new SyntaxLiteralExprNode<>(ctx, AnyType.INSTANCE, new IntTag());
-		}
+		Tag<?> nbt = visitSNBT(ctx.value);
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
 	
@@ -545,6 +553,186 @@ public class AntlrVisitor implements HLMCLParserVisitor<SyntaxElement<?, ?>> {
 	@Override
 	public SyntaxLiteralExprNode<?> visitBoolean(BooleanContext ctx) {
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
+	}
+	
+	public Tag<?> visitSNBT(SnbtContext ctx) {
+		return (Tag<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public NumberTag<?> visitIntSNBT(IntSNBTContext ctx) {
+		String str = ctx.SNBT_INT().getText();
+		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
+		
+		if (suffix == 'b') {
+			str = str.substring(0, str.length() - 1);
+			
+			byte value;
+			try {
+				value = Byte.parseByte(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Byte is out of range");
+				return new ByteTag();
+			}
+			return new ByteTag(value);
+		} else if (suffix == 's') {
+			str = str.substring(0, str.length() - 1);
+			
+			short value;
+			try {
+				value = Short.parseShort(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Short is out of range");
+				return new ShortTag();
+			}
+			return new ShortTag(value);
+		} else if (suffix == 'l') {
+			str = str.substring(0, str.length() - 1);
+			
+			long value;
+			try {
+				value = Long.parseLong(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Long is out of range");
+				return new LongTag();
+			}
+			return new LongTag(value);
+		} else {
+			int value;
+			try {
+				value = Integer.parseInt(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Integer is out of range");
+				return new IntTag();
+			}
+			return new IntTag(value);
+		}
+	}
+	
+	@Override
+	public NumberTag<?> visitFloatSNBT(FloatSNBTContext ctx) {
+		String str = ctx.SNBT_FLOAT().getText();
+		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
+		
+		if (suffix == 'f') {
+			str = str.substring(0, str.length() - 1);
+			
+			float value;
+			try {
+				value = Float.parseFloat(str);
+				if (!Float.isFinite(value))
+					throw new NumberFormatException();
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Float is out of range");
+				return new FloatTag();
+			}
+			return new FloatTag(value);
+		} else {
+			if (suffix == 'd')
+				str = str.substring(0, str.length() - 1);
+			
+			double value;
+			try {
+				value = Double.parseDouble(str);
+				if (!Double.isFinite(value))
+					throw new NumberFormatException();
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Double is out of range");
+				return new DoubleTag();
+			}
+			return new DoubleTag(value);
+		}
+	}
+	
+	@Override
+	public ByteTag visitBoolSNBT(BoolSNBTContext ctx) {
+		return new ByteTag(ctx.SNBT_BOOL().getText().equalsIgnoreCase("true"));
+	}
+	
+	@Override
+	public StringTag visitStringSNBT(StringSNBTContext ctx) {
+		return new StringTag(visit_SNBT_STRING(ctx.SNBT_STRING()));
+	}
+	
+	@Override
+	public Tag<?> visitListSNBT(ListSNBTContext ctx) {
+		if (ctx.SNBT_OPEN_LIST().getText().length() == 3) {
+			switch (ctx.SNBT_OPEN_LIST().getText().charAt(1)) {
+				case 'B' -> {
+					byte[] output = new byte[ctx.snbt().size()];
+					
+					for (int i = 0; i < output.length; i++) {
+						Tag<?> entry = visitSNBT(ctx.snbt(i));
+						switch (entry) {
+							case ByteTag byteEntry -> output[i] = byteEntry.asByte();
+							case ShortTag shortEntry -> output[i] = shortEntry.asByte();
+							case IntTag intEntry -> output[i] = intEntry.asByte();
+							case LongTag longEntry -> output[i] = longEntry.asByte();
+							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
+						}
+						if (((NumberTag<?>) entry).asLong() != output[i])
+							problems.addProblem(ctx.snbt(i), "Out of range of bytes");
+					}
+					
+					return new ByteArrayTag(output);
+				}
+				case 'I' -> {
+					int[] output = new int[ctx.snbt().size()];
+					
+					for (int i = 0; i < output.length; i++) {
+						switch (visitSNBT(ctx.snbt(i))) {
+							case ByteTag byteEntry -> output[i] = byteEntry.asInt();
+							case ShortTag shortEntry -> output[i] = shortEntry.asInt();
+							case IntTag intEntry -> output[i] = intEntry.asInt();
+							case LongTag longEntry -> {
+								output[i] = longEntry.asInt();
+								if (longEntry.asLong() != output[i])
+									problems.addProblem(ctx.snbt(i), "Out of range of ints");
+							}
+							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
+						}
+					}
+					
+					return new IntArrayTag(output);
+				}
+				case 'L' -> {
+					long[] output = new long[ctx.snbt().size()];
+					
+					for (int i = 0; i < output.length; i++) {
+						switch (visitSNBT(ctx.snbt(i))) {
+							case ByteTag byteEntry -> output[i] = byteEntry.asLong();
+							case ShortTag shortEntry -> output[i] = shortEntry.asLong();
+							case IntTag intEntry -> output[i] = intEntry.asLong();
+							case LongTag longEntry -> output[i] = longEntry.asLong();
+							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
+						}
+					}
+					
+					return new LongArrayTag(output);
+				}
+				default -> throw new AssertionError();
+			}
+		}
+		
+		ListTag<?> output = ListTag.createUnchecked(null);
+		for (SnbtContext snbt : ctx.snbt())
+			output.addUnchecked(visitSNBT(snbt));
+		return output;
+	}
+	
+	@Override
+	public CompoundTag visitCompoundSNBT(CompoundSNBTContext ctx) {
+		CompoundTag output = new CompoundTag();
+		for (int i = 0; i < ctx.SNBT_STRING().size(); i++)
+			output.put(visit_SNBT_STRING(ctx.SNBT_STRING(i)), visitSNBT(ctx.snbt(i)));
+		return output;
+	}
+	
+	private String visit_SNBT_STRING(TerminalNode token) {
+		return switch (token.getText().charAt(0)) {
+			case '"', '\'' -> unwrapEscapedLiteral(token.getText(), 1);
+			default -> token.getText();
+		};
 	}
 	
 	private String unwrapEscapedLiteral(String raw, int quoteLength) {

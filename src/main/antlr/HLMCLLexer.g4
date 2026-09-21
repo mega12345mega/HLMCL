@@ -1,5 +1,9 @@
 lexer grammar HLMCLLexer;
 
+@members {
+	int snbtDepth = 0;
+}
+
 WHITESPACE: [ \t\n\r] -> skip;
 
 // Keywords
@@ -60,11 +64,47 @@ SEMICOLON: ';';
 FALSE: 'false';
 TRUE: 'true';
 NUMBER_LITERAL: [0-9]+;
-STRING_LITERAL: '"' ('\\'. | ~["\\])* '"';
-NBT_LITERAL: '#' ('\\'. | ~[#\\])* '#';
+STRING_LITERAL: '"' (~["\\] | '\\'.)* '"';
+NBT_LITERAL: '~' -> pushMode(SNBT);
 
 // Other
 
 IDENTIFIER: [a-zA-Z_] [a-zA-Z_0-9]*;
 COMMAND_STMT: '|' ~[|\n\r] (~[\n\r])*;
 COMMAND_EXPR: ('||' ~'|' .*? '||') | ('|||' ('\\'. | ~[|\\])* '|||');
+
+// MODE: SNBT
+
+mode SNBT;
+
+SNBT_WHITESPACE: [ \t\n\r] -> skip;
+
+SNBT_INT: ('+' | '-')? ('0' | [1-9] [0-9]*) [BbSsLl]? {if (snbtDepth == 0) popMode();};
+
+SNBT_FLOAT:
+	(
+		('+' | '-')? ([0-9]+ '.' | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)?
+		| ('+' | '-')? ([0-9]+ '.'? | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)? [FfDd]
+	)
+	{if (snbtDepth == 0) popMode();}
+	;
+
+SNBT_BOOL: ([Tt][Rr][Uu][Ee] | [Ff][Aa][Ll][Ss][Ee]) {if (snbtDepth == 0) popMode();};
+
+SNBT_STRING:
+	(
+		[0-9A-Za-z_\-.+]+
+		| '"' (~["\\] | '\\\\' | '\\"')* '"'
+		| '\'' (~['\\] | '\\\\' | '\\\'')* '\''
+	)
+	{if (snbtDepth == 0) popMode();}
+	;
+
+SNBT_OPEN_LIST: '[' ([BIL] ';')? {snbtDepth++;};
+SNBT_CLOSE_LIST: {snbtDepth > 0}? ']' {snbtDepth--; if (snbtDepth == 0) popMode();};
+
+SNBT_OPEN_COMPOUND: '{' {snbtDepth++;};
+SNBT_CLOSE_COMPOUND: {snbtDepth > 0}? '}' {snbtDepth--; if (snbtDepth == 0) popMode();};
+
+SNBT_COMMA: ',';
+SNBT_COLON: ':';
