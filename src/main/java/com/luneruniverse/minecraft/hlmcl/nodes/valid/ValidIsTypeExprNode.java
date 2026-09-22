@@ -3,14 +3,13 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.Tag;
 
 public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	
@@ -111,14 +110,14 @@ public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	@Override
 	protected ByteTag calcConstant(FunctionState state) {
 		if (expr.isConstant()) {
-			Tag<?> actualTag = expr.getConstant();
+			Tag actualTag = expr.getConstant();
 			PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);
 			
 			if (type == actualInputType)
 				return new ByteTag(true);
 			
 			if (type == PrimitiveType.BOOL && actualInputType == PrimitiveType.BYTE) {
-				byte actualValue = ((ByteTag) actualTag).asByte();
+				byte actualValue = actualTag.asByteTag().getValue();
 				if (actualValue == 0 || actualValue == 1)
 					return new ByteTag(true);
 			}

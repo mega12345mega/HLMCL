@@ -4,16 +4,15 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.IntTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag<?>> {
+public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag> {
 	
 	private final FunctionGlobal target;
 	private final List<ValidExprNode<?>> args;
@@ -54,7 +53,7 @@ public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		return target.getReturnType() == null ? new IntTag() : null;
 	}
 	

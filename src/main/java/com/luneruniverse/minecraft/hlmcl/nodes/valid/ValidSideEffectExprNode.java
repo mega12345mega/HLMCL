@@ -2,12 +2,11 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import java.util.List;
 
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public abstract class ValidSideEffectExprNode<T extends Tag<?>> extends ValidExprNode<T> {
+public abstract class ValidSideEffectExprNode<T extends Tag> extends ValidExprNode<T> {
 	
 	public ValidSideEffectExprNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);

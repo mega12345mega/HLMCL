@@ -2,19 +2,19 @@ package com.luneruniverse.minecraft.hlmcl.types;
 
 import java.util.EnumSet;
 
-import io.github.ensgijs.nbt.tag.ByteArrayTag;
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.CompoundTag;
-import io.github.ensgijs.nbt.tag.DoubleTag;
-import io.github.ensgijs.nbt.tag.FloatTag;
-import io.github.ensgijs.nbt.tag.IntArrayTag;
-import io.github.ensgijs.nbt.tag.IntTag;
-import io.github.ensgijs.nbt.tag.ListTag;
-import io.github.ensgijs.nbt.tag.LongArrayTag;
-import io.github.ensgijs.nbt.tag.LongTag;
-import io.github.ensgijs.nbt.tag.ShortTag;
-import io.github.ensgijs.nbt.tag.StringTag;
-import io.github.ensgijs.nbt.tag.Tag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.DoubleTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.FloatTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.LongArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 
 public enum PrimitiveType implements Type {
 	BOOL(new ByteTag()),
@@ -25,7 +25,7 @@ public enum PrimitiveType implements Type {
 	FLOAT(new FloatTag()),
 	DOUBLE(new DoubleTag()),
 	STRING(new StringTag()),
-	LIST(ListTag.createUnchecked(null)),
+	LIST(new ListTag()),
 	BLIST(new ByteArrayTag()),
 	ILIST(new IntArrayTag()),
 	LLIST(new LongArrayTag()),
@@ -55,27 +55,26 @@ public enum PrimitiveType implements Type {
 		}
 	}
 	
-	public static PrimitiveType forTag(Tag<?> tag) {
-		return switch (tag.getID()) {
-			case ByteTag.ID -> BYTE;
-			case ShortTag.ID -> SHORT;
-			case IntTag.ID -> INT;
-			case LongTag.ID -> LONG;
-			case FloatTag.ID -> FLOAT;
-			case DoubleTag.ID -> DOUBLE;
-			case StringTag.ID -> STRING;
-			case ListTag.ID -> LIST;
-			case ByteArrayTag.ID -> BLIST;
-			case IntArrayTag.ID -> ILIST;
-			case LongArrayTag.ID -> LLIST;
-			case CompoundTag.ID -> COMPOUND;
-			default -> throw new IllegalArgumentException("Unknown type: " + tag.getID());
+	public static PrimitiveType forTag(Tag tag) {
+		return switch (tag) {
+			case ByteTag _ -> BYTE;
+			case ShortTag _ -> SHORT;
+			case IntTag _ -> INT;
+			case LongTag _ -> LONG;
+			case FloatTag _ -> FLOAT;
+			case DoubleTag _ -> DOUBLE;
+			case StringTag _ -> STRING;
+			case ListTag _ -> LIST;
+			case ByteArrayTag _ -> BLIST;
+			case IntArrayTag _ -> ILIST;
+			case LongArrayTag _ -> LLIST;
+			case CompoundTag _ -> COMPOUND;
 		};
 	}
 	
-	private final Tag<?> defaultTag;
+	private final Tag defaultTag;
 	
-	private PrimitiveType(Tag<?> defaultTag) {
+	private PrimitiveType(Tag defaultTag) {
 		this.defaultTag = defaultTag;
 	}
 	
@@ -123,11 +122,11 @@ public enum PrimitiveType implements Type {
 		throw new IllegalStateException("No compute type for " + this);
 	}
 	
-	public boolean isDefaultTag(Tag<?> tag) {
+	public boolean isDefaultTag(Tag tag) {
 		return tag.equals(defaultTag);
 	}
-	public Tag<?> newDefaultTag() {
-		return defaultTag.clone();
+	public Tag newDefaultTag() {
+		return defaultTag.copy();
 	}
 	
 	public boolean isLikeBool() {
@@ -163,7 +162,7 @@ public enum PrimitiveType implements Type {
 		return COMPLEX.contains(this);
 	}
 	
-	public Tag<?> newIntTag(int value) {
+	public Tag newIntTag(int value) {
 		if (!isLikeInt())
 			throw new IllegalStateException("Not an int-like number");
 		
@@ -176,7 +175,7 @@ public enum PrimitiveType implements Type {
 		};
 	}
 	
-	public Tag<?> newFloatTag(float value) {
+	public Tag newFloatTag(float value) {
 		if (!isLikeFloat())
 			throw new IllegalStateException("Not an float-like number");
 		

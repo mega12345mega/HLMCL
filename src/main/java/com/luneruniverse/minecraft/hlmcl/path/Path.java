@@ -4,10 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
-import io.github.ensgijs.nbt.tag.Tag;
 
 public class Path {
 	
@@ -166,19 +165,19 @@ public class Path {
 		return endElement.isLiteral();
 	}
 	
-	public Optional<Tag<?>> get(Tag<?> tag) {
-		Optional<Tag<?>> output = Optional.of(tag);
+	public Optional<Tag> get(Tag tag) {
+		Optional<Tag> output = Optional.of(tag);
 		for (PathElement element : elements)
 			output = output.flatMap(element::get);
 		return output;
 	}
 	
-	public Tag<?> set(Tag<?> tag, Tag<?> value) {
-		tag = tag.clone();
-		Tag<?> output = tag;
+	public Tag set(Tag tag, Tag value) {
+		tag = tag.copy();
+		Tag output = tag;
 		
 		for (int i = 0; i < elements.size() - 1; i++) {
-			Optional<Tag<?>> optionalTag = elements.get(i).get(tag);
+			Optional<Tag> optionalTag = elements.get(i).get(tag);
 			if (optionalTag.isEmpty())
 				return output;
 			tag = optionalTag.get();

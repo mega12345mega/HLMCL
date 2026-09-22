@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidPathExprNode;
@@ -10,8 +11,6 @@ import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.Tag;
 
 public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExprNode> {
 	
@@ -61,7 +60,7 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 		
 		if (path.isVarNameConstant()) {
 			String localVar = path.getConstantVarName();
-			Tag<?> knownValue = null;
+			Tag knownValue = null;
 			
 			if (pathInfo.path() != null && value.isConstant()) {
 				if (pathInfo.path().isOneElement())

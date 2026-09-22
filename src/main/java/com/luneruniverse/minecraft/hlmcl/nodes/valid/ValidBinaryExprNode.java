@@ -5,6 +5,9 @@ import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -12,12 +15,7 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.NumberTag;
-import io.github.ensgijs.nbt.tag.StringTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
+public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	
 	private final BinaryOperator op;
 	private final ValidExprNode<?> leftExpr;
@@ -137,12 +135,12 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	public Tag<?> calcConstant(FunctionState state) {
+	public Tag calcConstant(FunctionState state) {
 		if (!(leftExpr.isConstant() && rightExpr.isConstant()))
 			return null;
 		
-		Tag<?> leftTag = leftExpr.getConstant();
-		Tag<?> rightTag = rightExpr.getConstant();
+		Tag leftTag = leftExpr.getConstant();
+		Tag rightTag = rightExpr.getConstant();
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
@@ -153,17 +151,17 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 					boolean rightString = rightExpr.getType().asPrimitive().isLikeString();
 					
 					if (leftString && rightString)
-						yield new StringTag(((StringTag) leftTag).getValue() + ((StringTag) rightTag).getValue());
+						yield new StringTag(leftTag.asStringTag().getValue() + rightTag.asStringTag().getValue());
 					if (leftString)
-						yield new StringTag(((StringTag) leftTag).getValue() + Util.toMacroString(rightTag));
+						yield new StringTag(leftTag.asStringTag().getValue() + Util.toMacroString(rightTag));
 					if (rightString)
-						yield new StringTag(Util.toMacroString(leftTag) + ((StringTag) rightTag).getValue());
+						yield new StringTag(Util.toMacroString(leftTag) + rightTag.asStringTag().getValue());
 				}
 				
 				if (inputType.isLikeInt()) {
 					try {
-						int leftValue = ((NumberTag<?>) leftTag).asInt();
-						int rightValue = ((NumberTag<?>) rightTag).asInt();
+						int leftValue = leftTag.asNumberTag().asInt();
+						int rightValue = rightTag.asNumberTag().asInt();
 						
 						yield inputType.newIntTag(switch (op) {
 							case ADD -> Math.addExact(leftValue, rightValue);
@@ -176,8 +174,8 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 						yield inputType.newDefaultTag();
 					}
 				} else if (inputType.isLikeFloat()) {
-					float leftValue = ((NumberTag<?>) leftTag).asFloat();
-					float rightValue = ((NumberTag<?>) rightTag).asFloat();
+					float leftValue = leftTag.asNumberTag().asFloat();
+					float rightValue = rightTag.asNumberTag().asFloat();
 					
 					float output = switch (op) {
 						case ADD -> leftValue + rightValue;
@@ -197,8 +195,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 			case EQUALS -> new ByteTag(leftTag.equals(rightTag));
 			case NOT_EQUALS -> new ByteTag(!leftTag.equals(rightTag));
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
-				@SuppressWarnings("unchecked")
-				int comparison = ((Comparable<NumberTag<?>>) leftTag).compareTo((NumberTag<?>) rightTag);
+				int comparison = leftTag.asNumberTag().compareTo(rightTag.asNumberTag());
 				yield new ByteTag(switch (op) {
 					case LESS_THAN -> comparison < 0;
 					case LESS_THAN_OR_EQUALS -> comparison <= 0;
@@ -207,8 +204,8 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag<?>> {
 					default -> throw new AssertionError();
 				});
 			}
-			case AND -> new ByteTag(((ByteTag) leftTag).asBoolean() && ((ByteTag) rightTag).asBoolean());
-			case OR -> new ByteTag(((ByteTag) leftTag).asBoolean() || ((ByteTag) rightTag).asBoolean());
+			case AND -> new ByteTag(leftTag.asByteTag().asBoolean() && rightTag.asByteTag().asBoolean());
+			case OR -> new ByteTag(leftTag.asByteTag().asBoolean() || rightTag.asByteTag().asBoolean());
 		};
 	}
 	

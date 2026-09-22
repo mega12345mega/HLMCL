@@ -12,8 +12,6 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-
 public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 	
 	private final SyntaxExprNode<?> condition;
@@ -53,7 +51,7 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 		
 		BranchType ifTrueBranchType;
 		if (condition.isConstant())
-			ifTrueBranchType = (((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WILL_EXECUTE : BranchType.WONT_EXECUTE);
+			ifTrueBranchType = (condition.getConstant().asByteTag().asBoolean() ? BranchType.WILL_EXECUTE : BranchType.WONT_EXECUTE);
 		else
 			ifTrueBranchType = BranchType.MAY_EXECUTE;
 		

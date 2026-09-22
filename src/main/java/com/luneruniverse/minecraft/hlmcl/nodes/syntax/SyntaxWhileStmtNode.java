@@ -13,8 +13,6 @@ import com.luneruniverse.minecraft.hlmcl.state.LoopType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-
 public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 	
 	private final SyntaxExprNode<?> condition;
@@ -50,7 +48,7 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 		}
 		
 		FunctionState whileTrueState = conditionState.copyAndBranch(
-				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
 		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState.withInnermostLoopType(LoopType.WHILE));
 		if (whileTrue == null)
 			return null;

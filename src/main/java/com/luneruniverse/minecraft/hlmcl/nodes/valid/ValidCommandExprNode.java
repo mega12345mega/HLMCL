@@ -1,16 +1,14 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.IntTag;
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	
@@ -25,7 +23,7 @@ public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	
 	@Override
 	public String getName() {
-		return "command_expr:" + output + ":" + Util.toSNBT(new StringTag(command));
+		return "command_expr:" + output + ":" + new StringTag(command);
 	}
 	
 	@Override

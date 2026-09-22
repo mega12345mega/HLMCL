@@ -4,19 +4,17 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.DoubleTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.DoubleTag;
-import io.github.ensgijs.nbt.tag.LongTag;
-import io.github.ensgijs.nbt.tag.NumberTag;
-import io.github.ensgijs.nbt.tag.StringTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
+public class ValidToTypeExprNode extends ValidExprNode<Tag> {
 	
 	private final PrimitiveType type;
 	private final ValidExprNode<?> expr;
@@ -86,25 +84,25 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		if (!expr.isConstant())
 			return null;
 		
 		PrimitiveType inputType = expr.getType().asPrimitive();
-		Tag<?> inputTag = expr.getConstant();
+		Tag inputTag = expr.getConstant();
 		
 		if (type == inputType)
 			return inputTag;
 		
 		if (type.isNumber() && inputType.isNumber()) {
 			if (type == PrimitiveType.LONG)
-				return new LongTag(((NumberTag<?>) inputTag).asLong());
+				return new LongTag(inputTag.asNumberTag().asLong());
 			else if (type == PrimitiveType.DOUBLE)
-				return new DoubleTag(((NumberTag<?>) inputTag).asDouble());
+				return new DoubleTag(inputTag.asNumberTag().asDouble());
 			else if (type.isLikeInt())
-				return type.newIntTag(((NumberTag<?>) inputTag).asInt());
+				return type.newIntTag(inputTag.asNumberTag().asInt());
 			else if (type.isLikeFloat())
-				return type.newFloatTag(((NumberTag<?>) inputTag).asFloat());
+				return type.newFloatTag(inputTag.asNumberTag().asFloat());
 			else
 				throw new AssertionError();
 		}

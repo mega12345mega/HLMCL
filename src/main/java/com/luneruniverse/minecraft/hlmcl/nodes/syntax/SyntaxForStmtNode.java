@@ -13,8 +13,6 @@ import com.luneruniverse.minecraft.hlmcl.state.LoopType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-
 public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 	
 	private final SyntaxStmtNode<?> init;
@@ -59,7 +57,7 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 		}
 		
 		FunctionState forTrueState = conditionState.copyAndBranch(
-				condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
 		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState.withInnermostLoopType(LoopType.FOR));
 		
 		ValidStmtNode update = this.update.validate(problems, forTrueState);

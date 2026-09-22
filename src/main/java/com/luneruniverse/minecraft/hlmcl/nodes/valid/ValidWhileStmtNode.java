@@ -8,8 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-
 public class ValidWhileStmtNode extends ValidStmtNode {
 	
 	private final ValidExprNode<?> condition;
@@ -33,7 +31,7 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	
 	@Override
 	public ValidStmtNode simplify() {
-		if (condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean()) {
+		if (condition.isConstant() && !condition.getConstant().asByteTag().asBoolean()) {
 			if (condition.hasSideEffects())
 				return new ValidExprStmtNode(condition.getSyntax(), condition.getState(), condition.simplify());
 			return new ValidNoOpStmtNode(getSyntax(), getState());

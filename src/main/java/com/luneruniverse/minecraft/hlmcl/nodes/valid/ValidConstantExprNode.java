@@ -3,15 +3,13 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
+public class ValidConstantExprNode<T extends Tag> extends ValidExprNode<T> {
 	
 	private final List<ValidSideEffectExprNode<?>> sideEffects;
 	private final Type type;
@@ -26,7 +24,7 @@ public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 	
 	@Override
 	public String getName() {
-		return "constant_expr:" + type.getTypeString() + ":" + Util.toSNBT(value);
+		return "constant_expr:" + type.getTypeString() + ":" + value;
 	}
 	
 	@Override
@@ -46,7 +44,7 @@ public class ValidConstantExprNode<T extends Tag<?>> extends ValidExprNode<T> {
 			function.printPopStack();
 		}
 		
-		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(value));
+		function.println("data modify storage hlmcl:data stack append value " + value);
 	}
 	
 	@Override

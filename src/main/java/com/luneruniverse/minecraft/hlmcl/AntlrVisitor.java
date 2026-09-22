@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.SequencedMap;
+import java.util.function.Function;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -64,6 +65,21 @@ import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxFunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
+import com.luneruniverse.minecraft.hlmcl.nbt.AbstractListTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.DoubleTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.FloatTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.LongArrayTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.NumberTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
@@ -94,21 +110,6 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.ByteArrayTag;
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.CompoundTag;
-import io.github.ensgijs.nbt.tag.DoubleTag;
-import io.github.ensgijs.nbt.tag.FloatTag;
-import io.github.ensgijs.nbt.tag.IntArrayTag;
-import io.github.ensgijs.nbt.tag.IntTag;
-import io.github.ensgijs.nbt.tag.ListTag;
-import io.github.ensgijs.nbt.tag.LongArrayTag;
-import io.github.ensgijs.nbt.tag.LongTag;
-import io.github.ensgijs.nbt.tag.NumberTag;
-import io.github.ensgijs.nbt.tag.ShortTag;
-import io.github.ensgijs.nbt.tag.StringTag;
-import io.github.ensgijs.nbt.tag.Tag;
 
 public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
@@ -515,7 +516,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitNBT(NBTContext ctx) {
-		Tag<?> nbt = visitSNBT(ctx.value);
+		Tag nbt = visitSNBT(ctx.value);
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
 	
@@ -555,12 +556,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
 	}
 	
-	public Tag<?> visitSNBT(SnbtContext ctx) {
-		return (Tag<?>) ctx.accept(this);
+	public Tag visitSNBT(SnbtContext ctx) {
+		return (Tag) ctx.accept(this);
 	}
 	
 	@Override
-	public NumberTag<?> visitIntSNBT(IntSNBTContext ctx) {
+	public NumberTag visitIntSNBT(IntSNBTContext ctx) {
 		String str = ctx.SNBT_INT().getText();
 		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
 		
@@ -610,7 +611,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public NumberTag<?> visitFloatSNBT(FloatSNBTContext ctx) {
+	public NumberTag visitFloatSNBT(FloatSNBTContext ctx) {
 		String str = ctx.SNBT_FLOAT().getText();
 		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
 		
@@ -655,76 +656,53 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public Tag<?> visitListSNBT(ListSNBTContext ctx) {
+	public AbstractListTag visitListSNBT(ListSNBTContext ctx) {
 		if (ctx.SNBT_OPEN_LIST().getText().length() == 3) {
-			switch (ctx.SNBT_OPEN_LIST().getText().charAt(1)) {
-				case 'B' -> {
-					byte[] output = new byte[ctx.snbt().size()];
-					
-					for (int i = 0; i < output.length; i++) {
-						Tag<?> entry = visitSNBT(ctx.snbt(i));
-						switch (entry) {
-							case ByteTag byteEntry -> output[i] = byteEntry.asByte();
-							case ShortTag shortEntry -> output[i] = shortEntry.asByte();
-							case IntTag intEntry -> output[i] = intEntry.asByte();
-							case LongTag longEntry -> output[i] = longEntry.asByte();
-							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
-						}
-						if (((NumberTag<?>) entry).asLong() != output[i])
-							problems.addProblem(ctx.snbt(i), "Out of range of bytes");
-					}
-					
-					return new ByteArrayTag(output);
-				}
-				case 'I' -> {
-					int[] output = new int[ctx.snbt().size()];
-					
-					for (int i = 0; i < output.length; i++) {
-						switch (visitSNBT(ctx.snbt(i))) {
-							case ByteTag byteEntry -> output[i] = byteEntry.asInt();
-							case ShortTag shortEntry -> output[i] = shortEntry.asInt();
-							case IntTag intEntry -> output[i] = intEntry.asInt();
-							case LongTag longEntry -> {
-								output[i] = longEntry.asInt();
-								if (longEntry.asLong() != output[i])
-									problems.addProblem(ctx.snbt(i), "Out of range of ints");
-							}
-							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
-						}
-					}
-					
-					return new IntArrayTag(output);
-				}
-				case 'L' -> {
-					long[] output = new long[ctx.snbt().size()];
-					
-					for (int i = 0; i < output.length; i++) {
-						switch (visitSNBT(ctx.snbt(i))) {
-							case ByteTag byteEntry -> output[i] = byteEntry.asLong();
-							case ShortTag shortEntry -> output[i] = shortEntry.asLong();
-							case IntTag intEntry -> output[i] = intEntry.asLong();
-							case LongTag longEntry -> output[i] = longEntry.asLong();
-							default -> problems.addProblem(ctx.snbt(i), "Not an int-like number");
-						}
-					}
-					
-					return new LongArrayTag(output);
-				}
+			return switch (ctx.SNBT_OPEN_LIST().getText().charAt(1)) {
+				case 'B' -> visitArraySNBT(ctx, new ByteArrayTag(), NumberTag::asByte, ByteTag::new, "bytes");
+				case 'I' -> visitArraySNBT(ctx, new IntArrayTag(), NumberTag::asInt, IntTag::new, "ints");
+				case 'L' -> visitArraySNBT(ctx, new LongArrayTag(), NumberTag::asLong, LongTag::new, "longs");
 				default -> throw new AssertionError();
-			}
+			};
 		}
 		
-		ListTag<?> output = ListTag.createUnchecked(null);
+		ListTag output = new ListTag();
 		for (SnbtContext snbt : ctx.snbt())
-			output.addUnchecked(visitSNBT(snbt));
+			output.add(visitSNBT(snbt));
 		return output;
+	}
+	
+	private <T> AbstractListTag visitArraySNBT(ListSNBTContext ctx, AbstractListTag array, Function<NumberTag, T> asNumber, Function<T, NumberTag> newNumberTag, String typeName) {
+		for (SnbtContext snbt : ctx.snbt()) {
+			Tag tag = visitSNBT(snbt);
+			NumberTag castedTag = switch (tag) {
+				case ByteTag byteTag -> newNumberTag.apply(asNumber.apply(byteTag));
+				case ShortTag shortTag -> newNumberTag.apply(asNumber.apply(shortTag));
+				case IntTag intTag -> newNumberTag.apply(asNumber.apply(intTag));
+				case LongTag longTag -> newNumberTag.apply(asNumber.apply(longTag));
+				default -> {
+					problems.addProblem(snbt, "Not an int-like number");
+					yield null;
+				}
+			};
+			
+			if (castedTag != null && tag.asNumberTag().asLong() != castedTag.asLong())
+				problems.addProblem(snbt, "Out of range of " + typeName);
+			
+			if (castedTag == null)
+				array.add(newNumberTag.apply(asNumber.apply(new ByteTag())));
+			else
+				array.add(castedTag);
+		}
+		
+		return array;
 	}
 	
 	@Override
 	public CompoundTag visitCompoundSNBT(CompoundSNBTContext ctx) {
 		CompoundTag output = new CompoundTag();
 		for (int i = 0; i < ctx.SNBT_STRING().size(); i++)
-			output.put(visit_SNBT_STRING(ctx.SNBT_STRING(i)), visitSNBT(ctx.snbt(i)));
+			output.set(visit_SNBT_STRING(ctx.SNBT_STRING(i)), visitSNBT(ctx.snbt(i)));
 		return output;
 	}
 	

@@ -6,6 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidConstantPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidReferenceExprNode;
@@ -16,8 +17,6 @@ import com.luneruniverse.minecraft.hlmcl.output.FunctionBundleOutput;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.output.InternalFunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
-
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 	

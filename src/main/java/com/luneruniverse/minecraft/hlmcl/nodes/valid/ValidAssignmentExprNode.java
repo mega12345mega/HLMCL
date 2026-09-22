@@ -1,15 +1,14 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
+public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag> {
 	
 	private static class ConstantLiteralPath extends ValidAssignmentExprNode {
 		
@@ -82,7 +81,7 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		return value.getConstantOrNull();
 	}
 	

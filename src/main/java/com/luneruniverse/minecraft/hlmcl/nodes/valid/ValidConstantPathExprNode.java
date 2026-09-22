@@ -3,13 +3,11 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public class ValidConstantPathExprNode extends ValidPathExprNode {
 	
@@ -24,7 +22,7 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 	
 	@Override
 	public String getName() {
-		return "constant_path_expr:" + Util.toSNBT(path);
+		return "constant_path_expr:" + path;
 	}
 	
 	@Override
@@ -44,7 +42,7 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 			function.printPopStack();
 		}
 		
-		function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(path));
+		function.println("data modify storage hlmcl:data stack append value " + path);
 	}
 	
 	@Override

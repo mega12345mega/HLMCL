@@ -3,16 +3,14 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
+public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag> {
 	
 	private final Type type;
 	private final ValidExprNode<?> expr;
@@ -54,13 +52,13 @@ public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		if (!expr.isConstant())
 			return null;
 		
 		// Prevent ClassCastException by pushing invalid casts to Minecraft
 		
-		Tag<?> actualTag = expr.getConstant();
+		Tag actualTag = expr.getConstant();
 		
 		if (type.isAny())
 			return actualTag;
@@ -72,7 +70,7 @@ public class ValidSpecifyTypeExprNode extends ValidExprNode<Tag<?>> {
 			return actualTag;
 		
 		if (primitiveType == PrimitiveType.BOOL && actualInputType == PrimitiveType.BYTE) {
-			byte actualValue = ((ByteTag) actualTag).asByte();
+			byte actualValue = actualTag.asByteTag().getValue();
 			if (actualValue == 0 || actualValue == 1)
 				return actualTag;
 		}

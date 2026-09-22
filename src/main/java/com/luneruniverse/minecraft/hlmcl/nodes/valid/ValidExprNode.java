@@ -3,13 +3,12 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
+public abstract class ValidExprNode<T extends Tag> extends ValidNode {
 	
 	private Type type;
 	private Optional<T> constant;
@@ -21,7 +20,7 @@ public abstract class ValidExprNode<T extends Tag<?>> extends ValidNode {
 	@Override
 	public ValidExprNode<T> simplify() {
 		if (isConstant()) {
-			return new ValidConstantExprNode<T>(
+			return new ValidConstantExprNode<>(
 					getSyntax(),
 					getState(),
 					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),

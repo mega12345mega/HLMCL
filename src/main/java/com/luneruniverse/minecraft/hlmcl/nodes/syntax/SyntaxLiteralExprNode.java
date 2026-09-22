@@ -5,15 +5,13 @@ import java.util.Collections;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidConstantExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class SyntaxLiteralExprNode<T extends Tag<?>> extends SyntaxExprNode<ValidConstantExprNode<T>> {
+public class SyntaxLiteralExprNode<T extends Tag> extends SyntaxExprNode<ValidConstantExprNode<T>> {
 	
 	private final Type type;
 	private final T value;
@@ -26,7 +24,7 @@ public class SyntaxLiteralExprNode<T extends Tag<?>> extends SyntaxExprNode<Vali
 	
 	@Override
 	public String getName() {
-		return "literal_expr:" + type.getTypeString() + ":" + Util.toSNBT(value);
+		return "literal_expr:" + type.getTypeString() + ":" + value;
 	}
 	
 	@Override

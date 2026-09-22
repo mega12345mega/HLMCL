@@ -11,8 +11,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-
 public class ValidForStmtNode extends ValidStmtNode {
 	
 	private final ValidStmtNode init;
@@ -40,7 +38,7 @@ public class ValidForStmtNode extends ValidStmtNode {
 	
 	@Override
 	public ValidStmtNode simplify() {
-		if (condition.isConstant() && !((ByteTag) condition.getConstant()).asBoolean()) {
+		if (condition.isConstant() && !condition.getConstant().asByteTag().asBoolean()) {
 			return new ValidGroupStmtNode(getSyntax(), getState(),
 					List.of(init, new ValidExprStmtNode(condition.getSyntax(), condition.getState(), condition))).simplify();
 		}

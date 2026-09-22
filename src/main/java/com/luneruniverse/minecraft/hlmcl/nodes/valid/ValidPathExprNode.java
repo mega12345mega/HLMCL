@@ -2,12 +2,11 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
 import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 	

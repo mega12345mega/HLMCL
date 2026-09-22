@@ -4,14 +4,13 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidGroupExprNode<T extends Tag<?>> extends ValidExprNode<T> {
+public class ValidGroupExprNode<T extends Tag> extends ValidExprNode<T> {
 	
 	private final List<ValidSideEffectExprNode<?>> sideEffects;
 	private final ValidExprNode<T> expr;

@@ -3,6 +3,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -10,11 +12,7 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.ByteTag;
-import io.github.ensgijs.nbt.tag.NumberTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
+public class ValidUnaryExprNode extends ValidExprNode<Tag> {
 	
 	private final UnaryOperator op;
 	private final ValidExprNode<?> expr;
@@ -70,27 +68,27 @@ public class ValidUnaryExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		if (!expr.isConstant())
 			return null;
 		
-		Tag<?> valueTag = expr.getConstant();
+		Tag valueTag = expr.getConstant();
 		
 		return switch (op) {
 			case NEGATE -> {
 				PrimitiveType type = expr.getType().asPrimitive();
 				if (type.isLikeInt()) {
-					int value = ((NumberTag<?>) valueTag).asInt();
+					int value = valueTag.asNumberTag().asInt();
 					yield type.newIntTag(value == Integer.MIN_VALUE ? 0 : 0 - value);
 				} else if (type.isLikeFloat()) {
-					float value = ((NumberTag<?>) valueTag).asFloat();
+					float value = valueTag.asNumberTag().asFloat();
 					float output = 0 - value;
 					yield type.newFloatTag(Float.isFinite(output) ? output : 0);
 				} else {
 					throw new AssertionError();
 				}
 			}
-			case NOT -> new ByteTag(!((ByteTag) valueTag).asBoolean());
+			case NOT -> new ByteTag(!valueTag.asByteTag().asBoolean());
 		};
 	}
 	

@@ -2,8 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.path;
 
 import java.util.Optional;
 
-import io.github.ensgijs.nbt.tag.CompoundTag;
-import io.github.ensgijs.nbt.tag.Tag;
+import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 
 public class CompoundKeyPathElement extends CompoundPathElement {
 	
@@ -23,16 +23,16 @@ public class CompoundKeyPathElement extends CompoundPathElement {
 	}
 	
 	@Override
-	public Optional<Tag<?>> get(Tag<?> tag) {
+	public Optional<Tag> get(Tag tag) {
 		if (tag instanceof CompoundTag compoundTag)
 			return Optional.ofNullable(compoundTag.get(key));
 		return Optional.empty();
 	}
 	
 	@Override
-	public void set(Tag<?> tag, Tag<?> value) {
+	public void set(Tag tag, Tag value) {
 		if (tag instanceof CompoundTag compoundTag)
-			compoundTag.put(key, value);
+			compoundTag.set(key, value);
 	}
 	
 }

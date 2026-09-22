@@ -13,7 +13,6 @@ repositories {
 dependencies {
 	antlr libs.antlr
 	implementation libs.gson
-	implementation libs.ensgijs.nbt
 	implementation libs.mojang.brigadier
 }
 

@@ -6,9 +6,8 @@ import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
-
-import io.github.ensgijs.nbt.tag.Tag;
 
 public class LocalVarBranch implements Branch<LocalVarBranch> {
 	
@@ -16,7 +15,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 	private final LocalVarBranch branchMerge;
 	private final BranchType branchType;
 	private final Map<String, LocalVar> localVars;
-	private final Map<String, Tag<?>> values;
+	private final Map<String, Tag> values;
 	
 	private LocalVarBranch(LocalVarBranch parent, LocalVarBranch branchMerge, BranchType branchType) {
 		this.parent = parent;
@@ -44,7 +43,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 		return branchType;
 	}
 	
-	public void add(String name, ParserRuleContext declarationCtx, Type type, Tag<?> value) {
+	public void add(String name, ParserRuleContext declarationCtx, Type type, Tag value) {
 		if (has(name))
 			throw new IllegalArgumentException("Variable already exists: " + name);
 		
@@ -72,7 +71,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 		return localVars.containsKey(name) || parent != null && parent.has(name);
 	}
 	
-	public void setValue(String name, Tag<?> value) {
+	public void setValue(String name, Tag value) {
 		if (!has(name))
 			throw new IllegalArgumentException("Variable doesn't exist");
 		
@@ -98,7 +97,7 @@ public class LocalVarBranch implements Branch<LocalVarBranch> {
 		}
 	}
 	
-	public Tag<?> getValue(String name) {
+	public Tag getValue(String name) {
 		if (values.containsKey(name))
 			return values.get(name);
 		if (parent == null)

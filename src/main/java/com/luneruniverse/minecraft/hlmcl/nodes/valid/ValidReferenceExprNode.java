@@ -3,6 +3,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.CompoundKeyPathElement;
@@ -11,10 +13,7 @@ import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.IntTag;
-import io.github.ensgijs.nbt.tag.Tag;
-
-public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
+public class ValidReferenceExprNode extends ValidExprNode<Tag> {
 	
 	private static class ConstantLiteralPath extends ValidReferenceExprNode {
 		
@@ -102,13 +101,13 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag<?>> {
 	}
 	
 	@Override
-	protected Tag<?> calcConstant(FunctionState state) {
+	protected Tag calcConstant(FunctionState state) {
 		PathInfo pathInfo = PathInfo.forAlreadyValidated(path);
 		
 		if (!(pathInfo.path() != null && pathInfo.path().isLiteral() && state.getLocalVars().hasValue(pathInfo.varName())))
 			return null;
 		
-		Tag<?> varValue = state.getLocalVars().getValue(pathInfo.varName());
+		Tag varValue = state.getLocalVars().getValue(pathInfo.varName());
 		
 		if (pathInfo.path().isOneElement())
 			return varValue;

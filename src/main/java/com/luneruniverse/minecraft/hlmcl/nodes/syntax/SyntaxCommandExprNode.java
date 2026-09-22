@@ -3,13 +3,11 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public class SyntaxCommandExprNode extends SyntaxExprNode<ValidCommandExprNode> {
 	
@@ -24,7 +22,7 @@ public class SyntaxCommandExprNode extends SyntaxExprNode<ValidCommandExprNode> 
 	
 	@Override
 	public String getName() {
-		return "command_expr:" + output + ":" + Util.toSNBT(new StringTag(command));
+		return "command_expr:" + output + ":" + new StringTag(command);
 	}
 	
 	@Override

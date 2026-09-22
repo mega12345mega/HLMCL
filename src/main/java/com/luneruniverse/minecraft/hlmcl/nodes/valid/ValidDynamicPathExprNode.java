@@ -9,14 +9,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.luneruniverse.minecraft.hlmcl.StringAndExprCompressor;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.Path;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-
-import io.github.ensgijs.nbt.tag.StringTag;
 
 public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	
@@ -66,11 +65,11 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 				
 				if (inlineConstants && name.isConstant()) {
 					compressor.appendSideEffects(name.getSideEffects());
-					StringTag valueTag = (StringTag) name.getConstant();
-					if (!raw && Path.requiresQuotesForName(valueTag.getValue()))
-						compressor.appendString(Util.toSNBT(valueTag));
+					String value = name.getConstant().asStringTag().getValue();
+					if (!raw && Path.requiresQuotesForName(value))
+						compressor.appendString(StringTag.quote(value));
 					else
-						compressor.appendString(valueTag.getValue());
+						compressor.appendString(value);
 				} else {
 					if (raw) {
 						compressor.appendExpr(name);
@@ -105,7 +104,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 			}
 			
 			if (string != null) {
-				function.println("data modify storage hlmcl:data stack append value " + Util.toSNBT(new StringTag(string)));
+				function.println("data modify storage hlmcl:data stack append value " + new StringTag(string));
 			} else {
 				expr.compileTo(function);
 				if (names.get(expr) == PathElementConcatMode.NORMAL)
@@ -150,11 +149,11 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 				if (period && !output.isEmpty())
 					output.append('.');
 				
-				StringTag valueTag = (StringTag) name.getConstant();
-				if (!raw && Path.requiresQuotesForName(valueTag.getValue()))
-					output.append(Util.toSNBT(valueTag));
+				String value = name.getConstant().asStringTag().getValue();
+				if (!raw && Path.requiresQuotesForName(value))
+					output.append(StringTag.quote(value));
 				else
-					output.append(valueTag.getValue());
+					output.append(value);
 			} else {
 				output.append('[');
 				output.append(Util.toMacroString(name.getConstant()));

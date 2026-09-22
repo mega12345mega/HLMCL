@@ -10,8 +10,6 @@ import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-import io.github.ensgijs.nbt.tag.StringTag;
-
 public record PathInfo(boolean valid, Path path, String varName, Type varType, Type endType) {
 	
 	public static final PathInfo INVALID_AND_NO_INFO = new PathInfo(false, null, null, null, null);
@@ -35,7 +33,7 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 		if (!expr.isConstant())
 			return VALID_AND_NO_INFO;
 		
-		Optional<Path> pathOptional = Path.parse(((StringTag) expr.getConstant()).getValue());
+		Optional<Path> pathOptional = Path.parse(expr.getConstant().asStringTag().getValue());
 		if (pathOptional.isEmpty())
 			return VALID_AND_NO_INFO;
 		Path path = pathOptional.get();
@@ -104,7 +102,7 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 		if (!expr.isConstant())
 			return VALID_AND_NO_INFO;
 		
-		Optional<Path> pathOptional = Path.parse(((StringTag) expr.getConstant()).getValue());
+		Optional<Path> pathOptional = Path.parse(expr.getConstant().asStringTag().getValue());
 		if (pathOptional.isEmpty())
 			return VALID_AND_NO_INFO;
 		Path path = pathOptional.get();
