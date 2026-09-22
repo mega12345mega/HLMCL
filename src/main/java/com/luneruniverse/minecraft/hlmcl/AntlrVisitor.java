@@ -346,7 +346,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	public SyntaxBinaryExprNode visitComparisonExpr(ComparisonExprContext ctx) {
 		BinaryOperator op;
 		
-		if (ctx.EQUALS() == null) {
+		if (ctx.EQUALS().isEmpty()) {
 			if (ctx.LESS_THAN() != null)
 				op = BinaryOperator.LESS_THAN;
 			else if (ctx.GREATER_THAN() != null)

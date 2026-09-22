@@ -16,7 +16,7 @@ stmt:
 	OPEN_CURLY stmt* CLOSE_CURLY # BlockStmt
 	| IF OPEN_PAREN condition=expr CLOSE_PAREN if_true=stmt (ELSE if_false=stmt)? # IfStmt
 	| WHILE OPEN_PAREN condition=expr CLOSE_PAREN while_true=stmt # WhileStmt
-	| FOR OPEN_PAREN init=stmt (condition=expr)? SEMICOLON (update_expr=expr | update_stmt=stmt)? CLOSE_PAREN for_true=stmt # ForStmt
+	| FOR OPEN_PAREN init=stmt ({_input.LA(-1) == SEMICOLON}? | {_input.LA(-1) != SEMICOLON}? SEMICOLON) (condition=expr)? SEMICOLON (update_expr=expr | update_stmt=stmt)? CLOSE_PAREN for_true=stmt # ForStmt
 	| EXIT expr? SEMICOLON # ExitStmt
 	| RETURN expr? SEMICOLON # ReturnStmt
 	| DONE SEMICOLON # DoneStmt
@@ -34,7 +34,7 @@ expr:
 	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
 	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
-	| left=expr (((NOT | LESS_THAN | GREATER_THAN)? EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
+	| left=expr (((EQUALS | NOT | LESS_THAN | GREATER_THAN) EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
 	| path op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
