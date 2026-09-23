@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.SequencedMap;
 import java.util.function.Function;
 
-import org.antlr.v4.runtime.ParserRuleContext;
+import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ErrorNode;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.RuleNode;
@@ -466,7 +466,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				command = command.substring(1);
 				output = CommandOutput.SUCCESS;
 			}
-			command = unwrapEscapedLiteral(command, 0);
+			command = unescapeGeneric(command);
 		} else {
 			command = command.substring(2, command.length() - 2);
 			if (command.startsWith("?")) {
@@ -523,7 +523,26 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitString(StringContext ctx) {
-		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(unwrapString(ctx, ctx.STRING_LITERAL().getText())));
+		StringBuilder builder = new StringBuilder();
+		
+		for (TerminalNode stringPartial : ctx.STRING_PARTIAL()) {
+			String raw = stringPartial.getText();
+			
+			int trailingBackslashes = 0;
+			while (trailingBackslashes < raw.length() && raw.charAt(raw.length() - trailingBackslashes - 1) == '\\')
+				trailingBackslashes++;
+			
+			if (trailingBackslashes % 2 == 1) {
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1)));
+			} else {
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1)));
+				builder.append('\n');
+			}
+		}
+		
+		builder.append(unescapeString(ctx.STRING_LITERAL().getSymbol(), 1, removeSurroundingQuotes(ctx.STRING_LITERAL().getText())));
+		
+		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(builder.toString()));
 	}
 	
 	@Override
@@ -709,17 +728,20 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	private String visit_SNBT_STRING(TerminalNode token) {
 		return switch (token.getText().charAt(0)) {
-			case '"', '\'' -> unwrapEscapedLiteral(token.getText(), 1);
+			case '"', '\'' -> unescapeGeneric(removeSurroundingQuotes(token.getText()));
 			default -> token.getText();
 		};
 	}
 	
-	private String unwrapEscapedLiteral(String raw, int quoteLength) {
+	private String removeSurroundingQuotes(String str) {
+		return str.substring(1, str.length() - 1);
+	}
+	
+	private String unescapeGeneric(String raw) {
 		StringBuilder builder = new StringBuilder();
 		boolean escaped = false;
 		
-		for (int i = quoteLength; i < raw.length() - quoteLength; i++) {
-			char c = raw.charAt(i);
+		for (char c : raw.toCharArray()) {
 			if (escaped) {
 				builder.append(c);
 				escaped = false;
@@ -733,11 +755,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return builder.toString();
 	}
 	
-	private String unwrapString(ParserRuleContext ctx, String raw) {
+	private String unescapeString(Token token, int startOffset, String raw) {
 		char[] chars = raw.toCharArray();
 		StringBuilder builder = new StringBuilder();
 		
-		for (int i = 1; i < chars.length - 1; i++) {
+		for (int i = 0; i < chars.length; i++) {
 			char c = chars[i];
 			
 			if (c != '\\') {
@@ -745,10 +767,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				continue;
 			}
 			
-			if (i == chars.length - 2) {
+			if (i == chars.length - 1) {
 				problems.addProblem(
-						ctx.getStart().getLine(),
-						ctx.getStart().getCharPositionInLine() + i,
+						token.getLine(),
+						token.getCharPositionInLine() + startOffset + i,
 						1,
 						"Incomplete escape sequence");
 				continue;
@@ -776,10 +798,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 						default -> throw new AssertionError();
 					};
 					
-					if (i + numDigits >= chars.length - 1) {
+					if (i + numDigits >= chars.length) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								raw.length() - sequenceStartIndex - 1,
 								"Incomplete escape sequence; expected \\" + c + "?".repeat(numDigits));
 						break;
@@ -790,8 +812,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 						codePoint = HexFormat.fromHexDigits(raw.substring(sequenceStartIndex + 2, sequenceStartIndex + 2 + numDigits));
 					} catch (IllegalArgumentException e) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 2,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 2,
 								numDigits,
 								"Invalid escape sequence; expected \\" + c + "?".repeat(numDigits));
 						break;
@@ -801,8 +823,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					
 					if (!Character.isValidCodePoint(codePoint)) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 2,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 2,
 								numDigits,
 								"Unknown character");
 						break;
@@ -811,10 +833,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					builder.append(Character.toString(codePoint));
 				}
 				case 'N' -> {
-					if (i == chars.length - 2) {
+					if (i == chars.length - 1) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								2,
 								"Incomplete escape sequence; expected \\N{<name>}");
 						break;
@@ -822,8 +844,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					
 					if (chars[i + 1] != '{') {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								2,
 								"Invalid escape sequence; expected \\N{<name>}");
 						break;
@@ -833,8 +855,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					
 					if (closeCurlyIndex == -1) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								raw.length() - sequenceStartIndex - 1,
 								"Incomplete escape sequence; expected \\N{<name>}");
 						break;
@@ -842,8 +864,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					
 					if (closeCurlyIndex == sequenceStartIndex + 3) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								4,
 								"Incomplete escape sequence; expected \\N{<name>}");
 						break;
@@ -855,16 +877,16 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 						builder.append(Character.toString(Character.codePointOf(raw.substring(sequenceStartIndex + 3, closeCurlyIndex))));
 					} catch (IllegalArgumentException e) {
 						problems.addProblem(
-								ctx.getStart().getLine(),
-								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 3,
+								token.getLine(),
+								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 3,
 								closeCurlyIndex - sequenceStartIndex - 3,
 								"Unknown character");
 					}
 				}
 				default -> {
 					problems.addProblem(
-							ctx.getStart().getLine(),
-							ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+							token.getLine(),
+							token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 							2,
 							"Invalid escape sequence");
 				}

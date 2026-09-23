@@ -53,7 +53,7 @@ path:
 
 literal:
 	NBT_LITERAL value=snbt # NBT
-	| value=STRING_LITERAL # String
+	| STRING_PARTIAL* STRING_LITERAL # String
 	| integer=NUMBER_LITERAL PERIOD decimal=NUMBER_LITERAL # Float
 	| value=NUMBER_LITERAL # Integer
 	| value=(FALSE | TRUE) # Boolean
