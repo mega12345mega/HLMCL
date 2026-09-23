@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.SequencedMap;
@@ -716,6 +717,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	private String unwrapEscapedLiteral(String raw, int quoteLength) {
 		StringBuilder builder = new StringBuilder();
 		boolean escaped = false;
+		
 		for (int i = quoteLength; i < raw.length() - quoteLength; i++) {
 			char c = raw.charAt(i);
 			if (escaped) {
@@ -727,17 +729,149 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				builder.append(c);
 			}
 		}
+		
 		return builder.toString();
 	}
 	
 	private String unwrapString(ParserRuleContext ctx, String raw) {
-		try {
-			return raw.substring(1, raw.length() - 1).translateEscapes();
-		} catch (IllegalArgumentException e) {
-			// Invalid escape sequence
-			problems.addProblem(ctx, e.getMessage());
-			return "";
+		char[] chars = raw.toCharArray();
+		StringBuilder builder = new StringBuilder();
+		
+		for (int i = 1; i < chars.length - 1; i++) {
+			char c = chars[i];
+			
+			if (c != '\\') {
+				builder.append(chars[i]);
+				continue;
+			}
+			
+			if (i == chars.length - 2) {
+				problems.addProblem(
+						ctx.getStart().getLine(),
+						ctx.getStart().getCharPositionInLine() + i,
+						1,
+						"Incomplete escape sequence");
+				continue;
+			}
+			
+			int sequenceStartIndex = i;
+			i++;
+			c = chars[i];
+			
+			switch (c) {
+				case '\\' -> builder.append('\\');
+				case 'b' -> builder.append('\b');
+				case 's' -> builder.append('\s');
+				case 't' -> builder.append('\t');
+				case 'n' -> builder.append('\n');
+				case 'f' -> builder.append('\f');
+				case 'r' -> builder.append('\r');
+				case '"' -> builder.append('"');
+				case '\'' -> builder.append('\'');
+				case 'x', 'u', 'U' -> {
+					int numDigits = switch (c) {
+						case 'x' -> 2;
+						case 'u' -> 4;
+						case 'U' -> 8;
+						default -> throw new AssertionError();
+					};
+					
+					if (i + numDigits >= chars.length - 1) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								raw.length() - sequenceStartIndex - 1,
+								"Incomplete escape sequence; expected \\" + c + "?".repeat(numDigits));
+						break;
+					}
+					
+					int codePoint;
+					try {
+						codePoint = HexFormat.fromHexDigits(raw.substring(sequenceStartIndex + 2, sequenceStartIndex + 2 + numDigits));
+					} catch (IllegalArgumentException e) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 2,
+								numDigits,
+								"Invalid escape sequence; expected \\" + c + "?".repeat(numDigits));
+						break;
+					}
+					
+					i = sequenceStartIndex + 1 + numDigits;
+					
+					if (!Character.isValidCodePoint(codePoint)) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 2,
+								numDigits,
+								"Unknown character");
+						break;
+					}
+					
+					builder.append(Character.toString(codePoint));
+				}
+				case 'N' -> {
+					if (i == chars.length - 2) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								2,
+								"Incomplete escape sequence; expected \\N{<name>}");
+						break;
+					}
+					
+					if (chars[i + 1] != '{') {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								2,
+								"Invalid escape sequence; expected \\N{<name>}");
+						break;
+					}
+					
+					int closeCurlyIndex = raw.indexOf('}', i);
+					
+					if (closeCurlyIndex == -1) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								raw.length() - sequenceStartIndex - 1,
+								"Incomplete escape sequence; expected \\N{<name>}");
+						break;
+					}
+					
+					if (closeCurlyIndex == sequenceStartIndex + 3) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+								4,
+								"Incomplete escape sequence; expected \\N{<name>}");
+						break;
+					}
+					
+					i = closeCurlyIndex;
+					
+					try {
+						builder.append(Character.toString(Character.codePointOf(raw.substring(sequenceStartIndex + 3, closeCurlyIndex))));
+					} catch (IllegalArgumentException e) {
+						problems.addProblem(
+								ctx.getStart().getLine(),
+								ctx.getStart().getCharPositionInLine() + sequenceStartIndex + 3,
+								closeCurlyIndex - sequenceStartIndex - 3,
+								"Unknown character");
+					}
+				}
+				default -> {
+					problems.addProblem(
+							ctx.getStart().getLine(),
+							ctx.getStart().getCharPositionInLine() + sequenceStartIndex,
+							2,
+							"Invalid escape sequence");
+				}
+			}
 		}
+		
+		return builder.toString();
 	}
 	
 }
