@@ -50,17 +50,20 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtStringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnquotedStringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
@@ -523,26 +526,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitString(StringContext ctx) {
-		StringBuilder builder = new StringBuilder();
-		
-		for (TerminalNode stringPartial : ctx.STRING_PARTIAL()) {
-			String raw = stringPartial.getText();
-			
-			int trailingBackslashes = 0;
-			while (trailingBackslashes < raw.length() && raw.charAt(raw.length() - trailingBackslashes - 1) == '\\')
-				trailingBackslashes++;
-			
-			if (trailingBackslashes % 2 == 1) {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1)));
-			} else {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1)));
-				builder.append('\n');
-			}
-		}
-		
-		builder.append(unescapeString(ctx.STRING_LITERAL().getSymbol(), 1, removeSurroundingQuotes(ctx.STRING_LITERAL().getText())));
-		
-		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(builder.toString()));
+		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(concatString(ctx.STRING_PARTIAL(), ctx.STRING_LITERAL())));
 	}
 	
 	@Override
@@ -672,7 +656,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public StringTag visitStringSNBT(StringSNBTContext ctx) {
-		return new StringTag(visit_SNBT_STRING(ctx.SNBT_STRING()));
+		return new StringTag(visitSnbtString(ctx.snbtString()));
 	}
 	
 	@Override
@@ -721,16 +705,46 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public CompoundTag visitCompoundSNBT(CompoundSNBTContext ctx) {
 		CompoundTag output = new CompoundTag();
-		for (int i = 0; i < ctx.SNBT_STRING().size(); i++)
-			output.set(visit_SNBT_STRING(ctx.SNBT_STRING(i)), visitSNBT(ctx.snbt(i)));
+		for (int i = 0; i < ctx.snbtString().size(); i++)
+			output.set(visitSnbtString(ctx.snbtString(i)), visitSNBT(ctx.snbt(i)));
 		return output;
 	}
 	
-	private String visit_SNBT_STRING(TerminalNode token) {
-		return switch (token.getText().charAt(0)) {
-			case '"', '\'' -> unescapeGeneric(removeSurroundingQuotes(token.getText()));
-			default -> token.getText();
-		};
+	public String visitSnbtString(SnbtStringContext ctx) {
+		return (String) ctx.accept(this);
+	}
+	
+	@Override
+	public String visitUnquotedStringSNBT(UnquotedStringSNBTContext ctx) {
+		return ctx.SNBT_UNQUOTED_STRING_LITERAL().getText();
+	}
+	
+	@Override
+	public String visitQuotedStringSNBT(QuotedStringSNBTContext ctx) {
+		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL());
+	}
+	
+	private String concatString(List<TerminalNode> partials, TerminalNode literal) {
+		StringBuilder builder = new StringBuilder();
+		
+		for (TerminalNode stringPartial : partials) {
+			String raw = stringPartial.getText();
+			
+			int trailingBackslashes = 0;
+			while (trailingBackslashes < raw.length() && raw.charAt(raw.length() - trailingBackslashes - 1) == '\\')
+				trailingBackslashes++;
+			
+			if (trailingBackslashes % 2 == 1) {
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1)));
+			} else {
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1)));
+				builder.append('\n');
+			}
+		}
+		
+		builder.append(unescapeString(literal.getSymbol(), 1, removeSurroundingQuotes(literal.getText())));
+		
+		return builder.toString();
 	}
 	
 	private String removeSurroundingQuotes(String str) {

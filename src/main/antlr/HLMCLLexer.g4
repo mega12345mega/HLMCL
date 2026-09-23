@@ -94,11 +94,15 @@ SNBT_FLOAT:
 
 SNBT_BOOL: ([Tt][Rr][Uu][Ee] | [Ff][Aa][Ll][Ss][Ee]) {if (snbtDepth == 0) popMode();};
 
-SNBT_STRING:
+SNBT_UNQUOTED_STRING_LITERAL: [0-9A-Za-z_\-.+]+ {if (snbtDepth == 0) popMode();};
+SNBT_QUOTED_STRING_PARTIAL:
+	'"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
+	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
+	;
+SNBT_QUOTED_STRING_LITERAL:
 	(
-		[0-9A-Za-z_\-.+]+
-		| '"' (~["\\] | '\\\\' | '\\"')* '"'
-		| '\'' (~['\\] | '\\\\' | '\\\'')* '\''
+		'"' (~["\\\n\r] | '\\' ~[\n\r])* '"'
+		| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\''
 	)
 	{if (snbtDepth == 0) popMode();}
 	;
