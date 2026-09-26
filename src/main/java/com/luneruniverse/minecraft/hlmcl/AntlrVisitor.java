@@ -43,6 +43,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McIdentifierContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NextStmtContext;
@@ -222,9 +223,17 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			params.add(new FunctionGlobal.Param(paramType, paramName));
 		}
 		
+		List<Identifier> tags = new ArrayList<>();
+		for (McIdentifierContext tag : ctx.mcIdentifier()) {
+			if (entrypoint)
+				tags.add(visitMcIdentifier(tag));
+			else
+				problems.addProblem(tag, "Only entrypoints can have function tags");
+		}
+		
 		SyntaxStmtNode<?> body = visitStmt(ctx.body);
 		
-		return new SyntaxFunctionGlobal(ctx, new FunctionGlobal(name, entrypoint, returnType, params), body);
+		return new SyntaxFunctionGlobal(ctx, new FunctionGlobal(name, entrypoint, returnType, params, tags), body);
 	}
 	
 	public SyntaxStmtNode<?> visitStmt(StmtContext ctx) {
@@ -750,6 +759,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public String visitQuotedStringSNBT(QuotedStringSNBTContext ctx) {
 		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL());
+	}
+	
+	@Override
+	public Identifier visitMcIdentifier(McIdentifierContext ctx) {
+		return new Identifier(ctx.namespace == null ? "minecraft" : ctx.namespace.getText(), ctx.name.getText());
 	}
 	
 	private String concatString(List<TerminalNode> partials, TerminalNode literal) {

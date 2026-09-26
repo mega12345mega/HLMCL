@@ -2,6 +2,7 @@ package com.luneruniverse.minecraft.hlmcl.globals.valid;
 
 import java.util.List;
 
+import com.luneruniverse.minecraft.hlmcl.Identifier;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
@@ -39,6 +40,9 @@ public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 	
 	@Override
 	public void compileTo(DatapackOutput datapack) {
+		for (Identifier tag : getGlobal().getTags())
+			datapack.getFunctionTag(tag).add(new Identifier(datapack.getNamespace(), getGlobal().getName()));
+		
 		FunctionBundleOutput bundle = datapack.getFunctionBundle(getGlobal().getName());
 		FunctionOutput entryFunction = bundle.getEntry();
 		FunctionOutput bodyFunction = bundle.newHelper();

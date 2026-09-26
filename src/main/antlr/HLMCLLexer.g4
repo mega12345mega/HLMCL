@@ -16,6 +16,8 @@ RUNTIME: 'runtime';
 
 ENTRYPOINT: 'entrypoint';
 
+TAGGED: 'tagged';
+
 IF: 'if';
 ELSE: 'else';
 WHILE: 'while';
