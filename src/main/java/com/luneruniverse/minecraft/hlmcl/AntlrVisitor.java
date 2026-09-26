@@ -64,11 +64,16 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnquotedStringSNBTContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableGlobalContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.VariableGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.VariablePersistence;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxFunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
+import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxVariableGlobal;
 import com.luneruniverse.minecraft.hlmcl.nbt.AbstractListTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteArrayTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
@@ -153,8 +158,33 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
+	public SyntaxVariableGlobal visitVariableGlobal(VariableGlobalContext ctx) {
+		return visitVariable(ctx.variable());
+	}
+	
+	@Override
 	public SyntaxFunctionGlobal visitFunctionGlobal(FunctionGlobalContext ctx) {
 		return visitFunction(ctx.function());
+	}
+	
+	@Override
+	public SyntaxVariableGlobal visitVariable(VariableContext ctx) {
+		VariablePersistence persistence = switch (ctx.persistence.getType()) {
+			case HLMCLParser.IMMORTAL -> VariablePersistence.IMMORTAL;
+			case HLMCLParser.PROGRAM -> VariablePersistence.PROGRAM;
+			case HLMCLParser.RUNTIME -> VariablePersistence.RUNTIME;
+			default -> throw new AssertionError("Unknown persistence: " + ctx.persistence.getType());
+		};
+		
+		Type type = Type.forTypeString(ctx.type.getText());
+		if (type == null) {
+			problems.addProblem(ctx.type, "Unknown type");
+			type = AnyType.INSTANCE;
+		}
+		
+		String name = ctx.name.getText();
+		
+		return new SyntaxVariableGlobal(ctx, new VariableGlobal(name, persistence, type));
 	}
 	
 	@Override
@@ -264,8 +294,6 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		if (type == null) {
 			problems.addProblem(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
-		} else if (type.isAny() && ctx.value == null) {
-			problems.addProblem(ctx, "Missing value for type without default: " + type.getTypeString());
 		}
 		
 		if (ctx.value == null)

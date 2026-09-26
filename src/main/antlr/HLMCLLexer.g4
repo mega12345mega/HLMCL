@@ -10,6 +10,10 @@ COMMENT_BLOCK: '##' .*? '##' -> skip;
 
 // Keywords
 
+IMMORTAL: 'immortal';
+PROGRAM: 'program';
+RUNTIME: 'runtime';
+
 ENTRYPOINT: 'entrypoint';
 
 IF: 'if';

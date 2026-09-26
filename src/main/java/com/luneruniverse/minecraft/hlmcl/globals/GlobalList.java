@@ -5,10 +5,30 @@ import java.util.Map;
 
 public class GlobalList {
 	
+	private final Map<String, VariableGlobal> variables;
 	private final Map<String, FunctionGlobal> functions;
 	
 	public GlobalList() {
+		variables = new HashMap<>();
 		functions = new HashMap<>();
+	}
+	
+	public void addVariable(VariableGlobal variable) {
+		if (variables.containsKey(variable.getName()))
+			throw new IllegalArgumentException("Variable already exists: " + variable.getName());
+		
+		variables.put(variable.getName(), variable);
+	}
+	
+	public VariableGlobal getVariable(String name) {
+		if (!variables.containsKey(name))
+			throw new IllegalArgumentException("Variable doesn't exist: " + name);
+		
+		return variables.get(name);
+	}
+	
+	public boolean hasVariable(String name) {
+		return variables.containsKey(name);
 	}
 	
 	public void addFunction(FunctionGlobal function) {

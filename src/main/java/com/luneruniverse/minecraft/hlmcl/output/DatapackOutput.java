@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.luneruniverse.minecraft.hlmcl.Identifier;
 import com.luneruniverse.minecraft.hlmcl.Util;
 
 public class DatapackOutput {
@@ -15,11 +16,13 @@ public class DatapackOutput {
 	private final String namespace;
 	private final Map<String, InternalFunctionOutput> internalFunctions;
 	private final Map<String, FunctionBundleOutput> functions;
+	private final Map<Identifier, FunctionTagOutput> functionTags;
 	
 	public DatapackOutput(String namespace) {
 		this.namespace = namespace;
 		this.internalFunctions = new HashMap<>();
 		this.functions = new HashMap<>();
+		this.functionTags = new HashMap<>();
 	}
 	
 	public String getNamespace() {
@@ -49,6 +52,10 @@ public class DatapackOutput {
 		return functions.computeIfAbsent(name, key -> new FunctionBundleOutput(this, name));
 	}
 	
+	public FunctionTagOutput getFunctionTag(Identifier id) {
+		return functionTags.computeIfAbsent(id, key -> new FunctionTagOutput(id));
+	}
+	
 	public void write(Path directory, JsonElement descriptionJson) throws IOException {
 		JsonObject mcmetaJson = new JsonObject();
 		JsonObject packJson = new JsonObject();
@@ -72,6 +79,9 @@ public class DatapackOutput {
 		
 		for (FunctionBundleOutput bundle : functions.values())
 			bundle.write(directory);
+		
+		for (FunctionTagOutput functionTag : functionTags.values())
+			functionTag.write(directory);
 	}
 	
 }

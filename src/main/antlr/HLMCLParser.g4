@@ -7,8 +7,11 @@ options {
 root: global* EOF;
 
 global:
-	function # FunctionGlobal
+	variable # VariableGlobal
+	| function # FunctionGlobal
 	;
+
+variable: persistence=(IMMORTAL | PROGRAM | RUNTIME) type=IDENTIFIER name=IDENTIFIER SEMICOLON;
 
 function: (ENTRYPOINT | return_type=IDENTIFIER) name=IDENTIFIER OPEN_PAREN (IDENTIFIER IDENTIFIER (COMMA IDENTIFIER IDENTIFIER)*)? CLOSE_PAREN body=stmt;
 
