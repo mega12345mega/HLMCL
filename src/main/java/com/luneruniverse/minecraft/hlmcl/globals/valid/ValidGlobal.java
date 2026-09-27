@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 
-public abstract class ValidGlobal<G extends Global> extends ValidElement<GlobalList, DatapackOutput> {
+public abstract class ValidGlobal<G extends Global> extends ValidElement<DatapackOutput> {
 	
 	private final G global;
 	
@@ -19,6 +19,11 @@ public abstract class ValidGlobal<G extends Global> extends ValidElement<GlobalL
 	@Override
 	public SyntaxGlobal<?, G> getSyntax() {
 		return (SyntaxGlobal<?, G>) super.getSyntax();
+	}
+	
+	@Override
+	public GlobalList getState() {
+		return (GlobalList) super.getState();
 	}
 	
 	public G getGlobal() {

@@ -66,7 +66,7 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+	protected ReturnPossibilities calcReturnPossibilities() {
 		return whileTrue.getReturnPossibilities().onlyWhile(Util.getBoolExprConstant(condition));
 	}
 	

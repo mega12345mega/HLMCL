@@ -32,24 +32,24 @@ public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
 	protected abstract ValidPathExprNode simplifyNonConstant();
 	
 	@Override
-	public Type calcType(FunctionState state) {
+	public Type calcType() {
 		return PrimitiveType.STRING;
 	}
 	
 	public boolean isVarNameConstant() {
 		if (constantVarName == null)
-			constantVarName = Optional.ofNullable(calcConstantVarName(getState().copy()));
+			constantVarName = Optional.ofNullable(calcConstantVarName());
 		
 		return constantVarName.isPresent();
 	}
 	
 	public String getConstantVarName() {
 		if (constantVarName == null)
-			constantVarName = Optional.ofNullable(calcConstantVarName(getState().copy()));
+			constantVarName = Optional.ofNullable(calcConstantVarName());
 		
 		return constantVarName.orElseThrow(AssertionError::new);
 	}
 	
-	protected abstract String calcConstantVarName(FunctionState state);
+	protected abstract String calcConstantVarName();
 	
 }

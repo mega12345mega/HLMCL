@@ -56,12 +56,12 @@ public class ValidGroupExprNode<T extends Tag> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public Type calcType(FunctionState state) {
+	public Type calcType() {
 		return expr.getType();
 	}
 	
 	@Override
-	public T calcConstant(FunctionState state) {
+	public T calcConstant() {
 		return expr.getConstantOrNull();
 	}
 	

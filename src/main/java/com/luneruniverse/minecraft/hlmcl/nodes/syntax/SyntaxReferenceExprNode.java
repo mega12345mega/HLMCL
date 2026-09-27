@@ -8,6 +8,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxReferenceExprNode extends SyntaxExprNode<ValidReferenceExprNode> {
 	
@@ -29,7 +30,7 @@ public class SyntaxReferenceExprNode extends SyntaxExprNode<ValidReferenceExprNo
 	}
 	
 	@Override
-	public ValidReferenceExprNode validate(ProblemList problems, FunctionState state) {
+	public ValidReferenceExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidPathExprNode path = this.path.validate(problems, state);
 		if (path == null)
 			return null;
@@ -37,7 +38,7 @@ public class SyntaxReferenceExprNode extends SyntaxExprNode<ValidReferenceExprNo
 		if (!PathInfo.validate(problems, path).valid())
 			return null;
 		
-		return new ValidReferenceExprNode(this, state, path);
+		return new ValidReferenceExprNode(this, state.get(), path);
 	}
 	
 }

@@ -6,15 +6,20 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-public abstract class ValidNode extends ValidElement<FunctionState, FunctionOutput> {
+public abstract class ValidNode extends ValidElement<FunctionOutput> {
 	
 	public ValidNode(SyntaxNode<?> syntax, FunctionState state) {
-		super(syntax, state.copy());
+		super(syntax, state);
 	}
 	
 	@Override
 	public SyntaxNode<?> getSyntax() {
 		return (SyntaxNode<?>) super.getSyntax();
+	}
+	
+	@Override
+	public FunctionState getState() {
+		return (FunctionState) super.getState();
 	}
 	
 	@Override

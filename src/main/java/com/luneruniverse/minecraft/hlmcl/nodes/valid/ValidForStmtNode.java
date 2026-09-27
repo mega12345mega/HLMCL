@@ -83,7 +83,7 @@ public class ValidForStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+	protected ReturnPossibilities calcReturnPossibilities() {
 		ReturnPossibilities initPossibilities = init.getReturnPossibilities();
 		if (initPossibilities.isGuaranteed())
 			return initPossibilities;

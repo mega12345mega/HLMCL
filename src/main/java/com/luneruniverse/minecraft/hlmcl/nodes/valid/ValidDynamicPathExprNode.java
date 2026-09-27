@@ -132,7 +132,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected StringTag calcConstant(FunctionState state) {
+	protected StringTag calcConstant() {
 		if (!names.keySet().stream().allMatch(name -> name.isConstant()))
 			return null;
 		
@@ -165,7 +165,7 @@ public class ValidDynamicPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected String calcConstantVarName(FunctionState state) {
+	protected String calcConstantVarName() {
 		SequencedMap<ValidExprNode<?>, PathElementConcatMode> beginning = new LinkedHashMap<>();
 		boolean missingMore = false;
 		

@@ -41,10 +41,10 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag> {
 				safe = true;
 			} else {
 				String localVar = ((CompoundKeyPathElement) value.getFirstElement()).getKey();
-				if (!getState().getLocalVars().hasValue(localVar))
+				if (!getState().getVariables().hasValue(localVar))
 					safe = false;
 				else
-					safe = value.next().get(getState().getLocalVars().getValue(localVar)).isPresent();
+					safe = value.next().get(getState().getVariables().getValue(localVar)).isPresent();
 			}
 			
 			if (!safe)
@@ -96,18 +96,18 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return PathInfo.forAlreadyValidated(path).endTypeOrAny();
 	}
 	
 	@Override
-	protected Tag calcConstant(FunctionState state) {
+	protected Tag calcConstant() {
 		PathInfo pathInfo = PathInfo.forAlreadyValidated(path);
 		
-		if (!(pathInfo.path() != null && pathInfo.path().isLiteral() && state.getLocalVars().hasValue(pathInfo.varName())))
+		if (!(pathInfo.path() != null && pathInfo.path().isLiteral() && getState().getVariables().hasValue(pathInfo.varName())))
 			return null;
 		
-		Tag varValue = state.getLocalVars().getValue(pathInfo.varName());
+		Tag varValue = getState().getVariables().getValue(pathInfo.varName());
 		
 		if (pathInfo.path().isOneElement())
 			return varValue;

@@ -48,12 +48,12 @@ public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return target.getReturnType() == null ? PrimitiveType.INT : target.getReturnType();
 	}
 	
 	@Override
-	protected Tag calcConstant(FunctionState state) {
+	protected Tag calcConstant() {
 		return target.getReturnType() == null ? new IntTag() : null;
 	}
 	

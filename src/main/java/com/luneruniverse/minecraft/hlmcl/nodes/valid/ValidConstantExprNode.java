@@ -53,12 +53,12 @@ public class ValidConstantExprNode<T extends Tag> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public Type calcType(FunctionState state) {
+	public Type calcType() {
 		return type;
 	}
 	
 	@Override
-	public T calcConstant(FunctionState state) {
+	public T calcConstant() {
 		return value;
 	}
 	

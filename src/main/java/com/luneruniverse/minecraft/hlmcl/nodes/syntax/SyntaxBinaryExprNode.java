@@ -8,6 +8,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -35,7 +36,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 	}
 	
 	@Override
-	public ValidBinaryExprNode validate(ProblemList problems, FunctionState state) {
+	public ValidBinaryExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> leftExpr = this.leftExpr.validate(problems, state);
 		ValidExprNode<?> rightExpr = this.rightExpr.validate(problems, state);
 		
@@ -43,7 +44,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 			return null;
 		
 		if (op == BinaryOperator.EQUALS || op == BinaryOperator.NOT_EQUALS)
-			return new ValidBinaryExprNode(this, state, op, leftExpr, rightExpr);
+			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
 		
 		Type leftType = leftExpr.getType();
 		Type rightType = rightExpr.getType();
@@ -65,7 +66,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
 			if (leftPrimitiveType.isComplex() || rightPrimitiveType.isComplex())
 				return null;
-			return new ValidBinaryExprNode(this, state, op, leftExpr, rightExpr);
+			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
 		}
 		
 		if (leftPrimitiveType != rightPrimitiveType) {
@@ -95,7 +96,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 		}
 		
-		return new ValidBinaryExprNode(this, state, op, leftExpr, rightExpr);
+		return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
 	}
 	
 }

@@ -48,7 +48,7 @@ public class ValidDeclarationStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+	protected ReturnPossibilities calcReturnPossibilities() {
 		return ReturnPossibilities.NONE;
 	}
 	

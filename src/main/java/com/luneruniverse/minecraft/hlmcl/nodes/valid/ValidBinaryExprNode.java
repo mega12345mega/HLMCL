@@ -119,7 +119,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public Type calcType(FunctionState state) {
+	public Type calcType() {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
 				PrimitiveType leftPrimitiveType = leftExpr.getType().asPrimitive();
@@ -135,7 +135,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public Tag calcConstant(FunctionState state) {
+	public Tag calcConstant() {
 		if (!(leftExpr.isConstant() && rightExpr.isConstant()))
 			return null;
 		

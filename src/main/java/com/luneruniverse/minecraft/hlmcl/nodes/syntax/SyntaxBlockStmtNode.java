@@ -11,6 +11,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidGroupStmtNode> {
 	
@@ -32,8 +33,8 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidGroupStmtNode> {
 	}
 	
 	@Override
-	public ValidGroupStmtNode validate(ProblemList problems, FunctionState state) {
-		FunctionState blockState = state.copyAndBranch(BranchType.WILL_EXECUTE);
+	public ValidGroupStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		Pointer<FunctionState> blockState = state.copy();
 		boolean valid = true;
 		List<ValidStmtNode> stmts = new ArrayList<>();
 		
@@ -46,7 +47,9 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidGroupStmtNode> {
 		if (!valid)
 			return null;
 		
-		return new ValidGroupStmtNode(this, state, stmts);
+		state.merge(blockState, BranchType.WILL_EXECUTE);
+		
+		return new ValidGroupStmtNode(this, state.get(), stmts);
 	}
 	
 }

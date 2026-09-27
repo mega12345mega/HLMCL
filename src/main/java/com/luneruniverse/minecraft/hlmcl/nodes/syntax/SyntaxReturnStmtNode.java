@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidReturnStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.LoopType;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -49,7 +50,7 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 	}
 	
 	@Override
-	public ValidReturnStmtNode validate(ProblemList problems, FunctionState state) {
+	public ValidReturnStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> value = (this.value == null ? null : this.value.validate(problems, state));
 		
 		switch (type) {
@@ -62,7 +63,7 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 				}
 			}
 			case RETURN -> {
-				Type returnType = state.getGlobal().getReturnType();
+				Type returnType = state.get().getGlobal().getReturnType();
 				if (returnType == null) {
 					if (value != null) {
 						problems.addProblem(this.value.getCtx(), "Void functions cannot return a value");
@@ -80,13 +81,13 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 				}
 			}
 			case DONE, NEXT -> {
-				if (state.getInnermostLoopType() == LoopType.NONE) {
+				if (state.get().getLoopType() == LoopType.NONE) {
 					problems.addProblem(getCtx(), "Not allowed outside loop");
 					return null;
 				}
 			}
 			case REDO -> {
-				switch (state.getInnermostLoopType()) {
+				switch (state.get().getLoopType()) {
 					case NONE -> {
 						problems.addProblem(getCtx(), "Not allowed outside for loop");
 						return null;
@@ -100,7 +101,7 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 			}
 		}
 		
-		return new ValidReturnStmtNode(this, state, type, value);
+		return new ValidReturnStmtNode(this, state.get(), type, value);
 	}
 	
 }

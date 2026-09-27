@@ -6,6 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxNoOpStmtNode extends SyntaxStmtNode<ValidNoOpStmtNode> {
 	
@@ -24,8 +25,8 @@ public class SyntaxNoOpStmtNode extends SyntaxStmtNode<ValidNoOpStmtNode> {
 	}
 	
 	@Override
-	public ValidNoOpStmtNode validate(ProblemList problems, FunctionState state) {
-		return new ValidNoOpStmtNode(this, state);
+	public ValidNoOpStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		return new ValidNoOpStmtNode(this, state.get());
 	}
 	
 }

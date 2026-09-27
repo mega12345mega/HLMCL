@@ -50,12 +50,12 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 		
 		String name = ((CompoundKeyPathElement) nameElement).getKey();
 		
-		if (!expr.getState().getLocalVars().has(name)) {
+		if (!expr.getState().getVariables().has(name)) {
 			problems.addProblem(ctx, "Variable is not defined: " + name);
 			return new PathInfo(false, path, name, null, null);
 		}
 		
-		Type varType = expr.getState().getLocalVars().get(name).getType();
+		Type varType = expr.getState().getVariables().get(name).getType();
 		
 		if (path.isOneElement())
 			return new PathInfo(true, path, name, varType, varType);
@@ -113,7 +113,7 @@ public record PathInfo(boolean valid, Path path, String varName, Type varType, T
 			return new PathInfo(true, path, null, null, null);
 		
 		String name = ((CompoundKeyPathElement) nameElement).getKey();
-		Type varType = expr.getState().getLocalVars().get(name).getType();
+		Type varType = expr.getState().getVariables().get(name).getType();
 		
 		if (path.isOneElement())
 			return new PathInfo(true, path, name, varType, varType);

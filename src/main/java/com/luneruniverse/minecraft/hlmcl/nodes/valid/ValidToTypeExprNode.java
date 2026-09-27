@@ -79,12 +79,12 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return type;
 	}
 	
 	@Override
-	protected Tag calcConstant(FunctionState state) {
+	protected Tag calcConstant() {
 		if (!expr.isConstant())
 			return null;
 		

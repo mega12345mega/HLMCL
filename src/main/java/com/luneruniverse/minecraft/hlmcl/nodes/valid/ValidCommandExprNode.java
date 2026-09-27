@@ -43,12 +43,12 @@ public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return PrimitiveType.INT;
 	}
 	
 	@Override
-	protected IntTag calcConstant(FunctionState state) {
+	protected IntTag calcConstant() {
 		return null;
 	}
 	

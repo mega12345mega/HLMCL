@@ -76,12 +76,12 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return value.getType();
 	}
 	
 	@Override
-	protected Tag calcConstant(FunctionState state) {
+	protected Tag calcConstant() {
 		return value.getConstantOrNull();
 	}
 	

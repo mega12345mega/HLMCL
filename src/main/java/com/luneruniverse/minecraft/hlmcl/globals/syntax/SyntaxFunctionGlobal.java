@@ -11,6 +11,8 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.Variable;
 
 public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal, FunctionGlobal> {
 	
@@ -28,9 +30,9 @@ public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal, Func
 	
 	@Override
 	public ValidFunctionGlobal validate(ProblemList problems, GlobalList state) {
-		FunctionState functionState = new FunctionState(state, getGlobal());
+		Pointer<FunctionState> functionState = new Pointer<>(new FunctionState(state, getGlobal()));
 		for (FunctionGlobal.Param param : getGlobal().getParams())
-			functionState.getLocalVars().add(param.name(), getCtx(), param.type(), null);
+			functionState.update(FunctionState::updateVariables, variables -> variables.add(param.name(), new Variable(getCtx(), param.type()), null));
 		
 		ValidStmtNode body = this.body.validate(problems, functionState);
 		if (body == null)

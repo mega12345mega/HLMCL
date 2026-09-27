@@ -103,12 +103,12 @@ public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	}
 	
 	@Override
-	protected Type calcType(FunctionState state) {
+	protected Type calcType() {
 		return PrimitiveType.BOOL;
 	}
 	
 	@Override
-	protected ByteTag calcConstant(FunctionState state) {
+	protected ByteTag calcConstant() {
 		if (expr.isConstant()) {
 			Tag actualTag = expr.getConstant();
 			PrimitiveType actualInputType = PrimitiveType.forTag(actualTag);

@@ -6,8 +6,9 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxElement;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
-public abstract class SyntaxNode<V extends ValidNode> extends SyntaxElement<V, FunctionState> {
+public abstract class SyntaxNode<V extends ValidNode> extends SyntaxElement<V, Pointer<FunctionState>> {
 	
 	public SyntaxNode(ParserRuleContext ctx) {
 		super(ctx);

@@ -51,12 +51,12 @@ public class ValidConstantPathExprNode extends ValidPathExprNode {
 	}
 	
 	@Override
-	protected StringTag calcConstant(FunctionState state) {
+	protected StringTag calcConstant() {
 		return path;
 	}
 	
 	@Override
-	protected String calcConstantVarName(FunctionState state) {
+	protected String calcConstantVarName() {
 		return PathInfo.forAlreadyValidated(this).varName();
 	}
 	

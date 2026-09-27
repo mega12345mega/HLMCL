@@ -5,7 +5,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidElement;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
-public abstract class SyntaxElement<V extends ValidElement<S, ?>, S> {
+public abstract class SyntaxElement<V extends ValidElement<?>, S> {
 	
 	private final ParserRuleContext ctx;
 	

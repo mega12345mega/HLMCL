@@ -45,7 +45,7 @@ public class ValidGroupStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+	protected ReturnPossibilities calcReturnPossibilities() {
 		return stmts.stream().map(ValidStmtNode::getReturnPossibilities)
 				.reduce(ReturnPossibilities::followedBy).orElse(ReturnPossibilities.NONE);
 	}

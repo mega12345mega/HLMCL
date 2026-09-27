@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -38,7 +39,7 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 	}
 	
 	@Override
-	public ValidIfStmtNode validate(ProblemList problems, FunctionState state) {
+	public ValidIfStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> condition = this.condition.validate(problems, state);
 		if (condition == null)
 			return null;
@@ -49,19 +50,29 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 			return null;
 		}
 		
-		BranchType ifTrueBranchType;
-		if (condition.isConstant())
-			ifTrueBranchType = (condition.getConstant().asByteTag().asBoolean() ? BranchType.WILL_EXECUTE : BranchType.WONT_EXECUTE);
-		else
-			ifTrueBranchType = BranchType.MAY_EXECUTE;
+		Pointer<FunctionState> ifTrueState = state.copy();
+		ValidStmtNode ifTrue = this.ifTrue.validate(problems, ifTrueState);
 		
-		ValidStmtNode ifTrue = this.ifTrue.validate(problems, state.copyAndBranch(ifTrueBranchType));
-		ValidStmtNode ifFalse = (this.ifFalse == null ? null : this.ifFalse.validate(problems, state.copyAndBranch(ifTrueBranchType.invert())));
+		Pointer<FunctionState> ifFalseState = state.copy();
+		ValidStmtNode ifFalse = (this.ifFalse == null ? null : this.ifFalse.validate(problems, ifFalseState));
 		
 		if (ifTrue == null || this.ifFalse != null && ifFalse == null)
 			return null;
 		
-		return new ValidIfStmtNode(this, state, condition, ifTrue, ifFalse);
+		if (condition.isConstant()) {
+			if (condition.getConstant().asByteTag().asBoolean()) {
+				state.merge(ifTrueState, BranchType.WILL_EXECUTE);
+				state.merge(ifFalseState, BranchType.WONT_EXECUTE);
+			} else {
+				state.merge(ifTrueState, BranchType.WONT_EXECUTE);
+				state.merge(ifFalseState, BranchType.WILL_EXECUTE);
+			}
+		} else {
+			state.merge(ifTrueState, BranchType.MAY_EXECUTE);
+			state.merge(ifFalseState, BranchType.MAY_EXECUTE);
+		}
+		
+		return new ValidIfStmtNode(this, state.get(), condition, ifTrue, ifFalse);
 	}
 	
 }

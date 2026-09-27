@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidConstantExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxLiteralExprNode<T extends Tag> extends SyntaxExprNode<ValidConstantExprNode<T>> {
@@ -33,8 +34,8 @@ public class SyntaxLiteralExprNode<T extends Tag> extends SyntaxExprNode<ValidCo
 	}
 	
 	@Override
-	public ValidConstantExprNode<T> validate(ProblemList problems, FunctionState state) {
-		return new ValidConstantExprNode<>(this, state, Collections.emptyList(), type, value);
+	public ValidConstantExprNode<T> validate(ProblemList problems, Pointer<FunctionState> state) {
+		return new ValidConstantExprNode<>(this, state.get(), Collections.emptyList(), type, value);
 	}
 	
 }

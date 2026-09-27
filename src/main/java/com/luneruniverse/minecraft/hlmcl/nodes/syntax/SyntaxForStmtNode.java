@@ -10,6 +10,8 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.LoopType;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.VariableState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -39,13 +41,14 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 	}
 	
 	@Override
-	public ValidForStmtNode validate(ProblemList problems, FunctionState state) {
-		FunctionState initState = state.copyAndBranch(BranchType.WILL_EXECUTE);
+	public ValidForStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		Pointer<FunctionState> initState = state.copy();
 		ValidStmtNode init = this.init.validate(problems, initState);
 		if (init == null)
 			return null;
 		
-		FunctionState conditionState = initState.copyAndBranch(BranchType.MAY_LOOP);
+		Pointer<FunctionState> conditionState = initState.copy();
+		conditionState.update(FunctionState::updateVariables, VariableState::mayLoop);
 		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
 		if (condition == null)
 			return null;
@@ -56,16 +59,25 @@ public class SyntaxForStmtNode extends SyntaxStmtNode<ValidForStmtNode> {
 			return null;
 		}
 		
-		FunctionState forTrueState = conditionState.copyAndBranch(
-				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
-		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState.withInnermostLoopType(LoopType.FOR));
+		Pointer<FunctionState> conditionalState = conditionState.copy();
 		
-		ValidStmtNode update = this.update.validate(problems, forTrueState);
+		Pointer<FunctionState> forTrueState = conditionalState.copy();
+		forTrueState.update(function -> function.setLoopType(LoopType.FOR));
+		ValidStmtNode forTrue = this.forTrue.validate(problems, forTrueState);
+		conditionalState.merge(forTrueState, BranchType.WILL_EXECUTE);
+		
+		ValidStmtNode update = this.update.validate(problems, conditionalState);
 		
 		if (update == null || forTrue == null)
 			return null;
 		
-		return new ValidForStmtNode(this, state, init, condition, update, forTrue);
+		conditionState.merge(conditionalState,
+				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean()
+						? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+		initState.merge(conditionState, BranchType.WILL_EXECUTE);
+		state.merge(initState, BranchType.WILL_EXECUTE);
+		
+		return new ValidForStmtNode(this, state.get(), init, condition, update, forTrue);
 	}
 	
 }

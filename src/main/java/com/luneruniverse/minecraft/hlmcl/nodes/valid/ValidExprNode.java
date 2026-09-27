@@ -40,33 +40,33 @@ public abstract class ValidExprNode<T extends Tag> extends ValidNode {
 	
 	public Type getType() {
 		if (type == null)
-			type = calcType(getState().copy());
+			type = calcType();
 		
 		return type;
 	}
 	
 	public boolean isConstant() {
 		if (constant == null)
-			constant = Optional.ofNullable(calcConstant(getState().copy()));
+			constant = Optional.ofNullable(calcConstant());
 		
 		return constant.isPresent();
 	}
 	
 	public T getConstant() {
 		if (constant == null)
-			constant = Optional.ofNullable(calcConstant(getState().copy()));
+			constant = Optional.ofNullable(calcConstant());
 		
 		return constant.orElseThrow(AssertionError::new);
 	}
 	
 	public T getConstantOrNull() {
 		if (constant == null)
-			constant = Optional.ofNullable(calcConstant(getState().copy()));
+			constant = Optional.ofNullable(calcConstant());
 		
 		return constant.orElse(null);
 	}
 	
-	protected abstract Type calcType(FunctionState state);
-	protected abstract T calcConstant(FunctionState state);
+	protected abstract Type calcType();
+	protected abstract T calcConstant();
 	
 }

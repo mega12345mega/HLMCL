@@ -17,11 +17,11 @@ public abstract class ValidStmtNode extends ValidNode {
 	
 	public ReturnPossibilities getReturnPossibilities() {
 		if (returnPossibilities == null)
-			returnPossibilities = calcReturnPossibilities(getState().copy());
+			returnPossibilities = calcReturnPossibilities();
 		
 		return returnPossibilities;
 	}
 	
-	protected abstract ReturnPossibilities calcReturnPossibilities(FunctionState state);
+	protected abstract ReturnPossibilities calcReturnPossibilities();
 	
 }

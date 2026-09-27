@@ -10,6 +10,8 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.BranchType;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.LoopType;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.VariableState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
@@ -35,8 +37,9 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 	}
 	
 	@Override
-	public ValidWhileStmtNode validate(ProblemList problems, FunctionState state) {
-		FunctionState conditionState = state.copyAndBranch(BranchType.MAY_LOOP);
+	public ValidWhileStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		Pointer<FunctionState> conditionState = state.copy();
+		conditionState.update(FunctionState::updateVariables, VariableState::mayLoop);
 		ValidExprNode<?> condition = this.condition.validate(problems, conditionState);
 		if (condition == null)
 			return null;
@@ -47,13 +50,18 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 			return null;
 		}
 		
-		FunctionState whileTrueState = conditionState.copyAndBranch(
-				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean() ? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
-		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState.withInnermostLoopType(LoopType.WHILE));
+		Pointer<FunctionState> whileTrueState = conditionState.copy();
+		whileTrueState.update(function -> function.setLoopType(LoopType.WHILE));
+		ValidStmtNode whileTrue = this.whileTrue.validate(problems, whileTrueState);
 		if (whileTrue == null)
 			return null;
 		
-		return new ValidWhileStmtNode(this, state, condition, whileTrue);
+		conditionState.merge(whileTrueState,
+				condition.isConstant() && !condition.getConstant().asByteTag().asBoolean()
+						? BranchType.WONT_EXECUTE : BranchType.MAY_EXECUTE);
+		state.merge(conditionState, BranchType.WILL_EXECUTE);
+		
+		return new ValidWhileStmtNode(this, state.get(), condition, whileTrue);
 	}
 	
 }

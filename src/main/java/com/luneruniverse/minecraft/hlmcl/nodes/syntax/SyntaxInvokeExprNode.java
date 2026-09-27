@@ -11,6 +11,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
@@ -35,12 +36,12 @@ public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
 	}
 	
 	@Override
-	public ValidInvokeExprNode validate(ProblemList problems, FunctionState state) {
+	public ValidInvokeExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		boolean valid = true;
 		
 		FunctionGlobal target;
-		if (state.getGlobals().hasFunction(this.target)) {
-			target = state.getGlobals().getFunction(this.target);
+		if (state.get().getGlobals().hasFunction(this.target)) {
+			target = state.get().getGlobals().getFunction(this.target);
 		} else {
 			problems.addProblem(getCtx(), "Function is not defined");
 			target = null;
@@ -66,7 +67,7 @@ public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
 		if (!valid)
 			return null;
 		
-		return new ValidInvokeExprNode(this, state, target, args);
+		return new ValidInvokeExprNode(this, state.get(), target, args);
 	}
 	
 }

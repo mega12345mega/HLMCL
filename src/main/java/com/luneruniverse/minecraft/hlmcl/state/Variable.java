@@ -4,12 +4,12 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public class LocalVar {
+public class Variable {
 	
 	private final ParserRuleContext declarationCtx;
 	private final Type type;
 	
-	public LocalVar(ParserRuleContext declarationCtx, Type type) {
+	public Variable(ParserRuleContext declarationCtx, Type type) {
 		this.declarationCtx = declarationCtx;
 		this.type = type;
 	}

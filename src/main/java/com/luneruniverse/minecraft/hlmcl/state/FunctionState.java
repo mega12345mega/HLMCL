@@ -1,23 +1,25 @@
 package com.luneruniverse.minecraft.hlmcl.state;
 
+import java.util.function.UnaryOperator;
+
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 
-public class FunctionState implements BranchableState<FunctionState> {
+public class FunctionState implements UpdatableState<FunctionState, FunctionUpdate> {
 	
 	private final GlobalList globals;
 	private final FunctionGlobal global;
-	private final LoopType innermostLoopType;
-	private final BranchPointer<LocalVarBranch> localVars;
+	private final UpdateList<FunctionUpdate> updates;
+	private final VariableState variables;
 	
-	private FunctionState(GlobalList globals, FunctionGlobal global, LoopType innermostLoopType, BranchPointer<LocalVarBranch> localVars) {
+	private FunctionState(GlobalList globals, FunctionGlobal global, UpdateList<FunctionUpdate> updates, VariableState variables) {
 		this.globals = globals;
 		this.global = global;
-		this.innermostLoopType = innermostLoopType;
-		this.localVars = localVars;
+		this.updates = updates;
+		this.variables = variables;
 	}
 	public FunctionState(GlobalList globals, FunctionGlobal global) {
-		this(globals, global, LoopType.NONE, new BranchPointer<>(new LocalVarBranch()));
+		this(globals, global, new UpdateList<>(), new VariableState());
 	}
 	
 	public GlobalList getGlobals() {
@@ -28,31 +30,39 @@ public class FunctionState implements BranchableState<FunctionState> {
 		return global;
 	}
 	
-	public LoopType getInnermostLoopType() {
-		return innermostLoopType;
+	public FunctionState setLoopType(LoopType loopType) {
+		return update(new LoopTypeFunctionUpdate(loopType));
 	}
 	
-	public LocalVarBranch getLocalVars() {
-		return localVars.get();
+	public LoopType getLoopType() {
+		for (FunctionUpdate update : updates.getUpdates().reversed()) {
+			if (update instanceof LoopTypeFunctionUpdate loopType)
+				return loopType.loopType();
+		}
+		return LoopType.NONE;
 	}
 	
-	public FunctionState withInnermostLoopType(LoopType innermostLoopType) {
-		return new FunctionState(globals, global, innermostLoopType, localVars);
+	public FunctionState updateVariables(UnaryOperator<VariableState> updater) {
+		return new FunctionState(globals, global, updates, updater.apply(variables));
+	}
+	
+	public VariableState getVariables() {
+		return variables;
 	}
 	
 	@Override
-	public FunctionState copy() {
-		return new FunctionState(globals, global, innermostLoopType, localVars.copy());
+	public FunctionState getMergeBase(FunctionState branch) {
+		return new FunctionState(globals, global, updates.getMergeBase(branch.updates), variables.getMergeBase(branch.variables));
 	}
 	
 	@Override
-	public void next() {
-		localVars.next();
+	public FunctionState update(FunctionUpdate update) {
+		return new FunctionState(globals, global, updates.update(update), variables);
 	}
 	
 	@Override
-	public FunctionState copyAndBranch(BranchType type) {
-		return new FunctionState(globals, global, innermostLoopType, localVars.copyAndBranch(type));
+	public FunctionState merge(FunctionState branch, BranchType branchType) {
+		return new FunctionState(globals, global, updates.merge(branch.updates, branchType), variables.merge(branch.variables, branchType));
 	}
 	
 }

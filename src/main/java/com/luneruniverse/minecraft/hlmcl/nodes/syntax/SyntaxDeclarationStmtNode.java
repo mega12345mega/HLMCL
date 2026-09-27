@@ -7,6 +7,8 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.state.Pointer;
+import com.luneruniverse.minecraft.hlmcl.state.Variable;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationStmtNode> {
@@ -33,8 +35,8 @@ public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationSt
 	}
 	
 	@Override
-	public ValidDeclarationStmtNode validate(ProblemList problems, FunctionState state) {
-		boolean duplicate = state.getLocalVars().has(name);
+	public ValidDeclarationStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		boolean duplicate = state.get().getVariables().has(name);
 		if (duplicate)
 			problems.addProblem(getCtx(), "Duplicate local variable");
 		
@@ -51,11 +53,10 @@ public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationSt
 		if (duplicate)
 			return null;
 		
-		FunctionState initialState = state.copy();
-		state.next();
-		state.getLocalVars().add(name, getCtx(), type, value.getConstantOrNull());
+		state.update(FunctionState::updateVariables,
+				variables -> variables.add(name, new Variable(getCtx(), type), value.getConstantOrNull()));
 		
-		return new ValidDeclarationStmtNode(this, initialState, type, name, value);
+		return new ValidDeclarationStmtNode(this, state.get(), type, name, value);
 	}
 	
 }

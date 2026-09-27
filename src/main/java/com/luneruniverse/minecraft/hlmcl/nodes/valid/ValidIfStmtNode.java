@@ -75,7 +75,7 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	protected ReturnPossibilities calcReturnPossibilities(FunctionState state) {
+	protected ReturnPossibilities calcReturnPossibilities() {
 		Optional<Boolean> conditionConstant = Util.getBoolExprConstant(condition);
 		ReturnPossibilities ifTruePossibilities = ifTrue.getReturnPossibilities();
 		
