@@ -71,7 +71,8 @@ SEMICOLON: ';';
 
 FALSE: 'false';
 TRUE: 'true';
-NUMBER_LITERAL: [0-9]+;
+INTEGER_LITERAL: [+-]? [0-9]+ [BbSsIiLl]?;
+FLOAT_LITERAL: [+-]? [0-9]+ ([FfDd] | '.' [0-9]+ [FfDd]?);
 STRING_PARTIAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?;
 STRING_LITERAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '"';
 NBT_LITERAL: '~' -> pushMode(SNBT);

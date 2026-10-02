@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.SequencedMap;
 import java.util.function.Function;
 
+import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ErrorNode;
 import org.antlr.v4.runtime.tree.ParseTree;
@@ -557,7 +558,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitNBT(NBTContext ctx) {
-		Tag nbt = visitSNBT(ctx.value);
+		Tag nbt = visitSNBT(ctx.snbt());
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(nbt), nbt);
 	}
 	
@@ -568,28 +569,14 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitFloat(FloatContext ctx) {
-		float value;
-		try {
-			value = Float.parseFloat(ctx.getText());
-			if (!Float.isFinite(value))
-				throw new NumberFormatException();
-		} catch (NumberFormatException e) {
-			problems.addProblem(ctx, "Float is out of range");
-			return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.FLOAT, new FloatTag());
-		}
-		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.FLOAT, new FloatTag(value));
+		NumberTag value = parseFloatLike(ctx, ctx.FLOAT_LITERAL().getText(), true);
+		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(value), value);
 	}
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitInteger(IntegerContext ctx) {
-		int value;
-		try {
-			value = Integer.parseInt(ctx.NUMBER_LITERAL().getText());
-		} catch (NumberFormatException e) {
-			problems.addProblem(ctx, "Integer is out of range");
-			return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag());
-		}
-		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag(value));
+		NumberTag value = parseIntLike(ctx, ctx.INTEGER_LITERAL().getText());
+		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(value), value);
 	}
 	
 	@Override
@@ -603,87 +590,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public NumberTag visitIntSNBT(IntSNBTContext ctx) {
-		String str = ctx.SNBT_INT().getText();
-		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
-		
-		if (suffix == 'b') {
-			str = str.substring(0, str.length() - 1);
-			
-			byte value;
-			try {
-				value = Byte.parseByte(str);
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Byte is out of range");
-				return new ByteTag();
-			}
-			return new ByteTag(value);
-		} else if (suffix == 's') {
-			str = str.substring(0, str.length() - 1);
-			
-			short value;
-			try {
-				value = Short.parseShort(str);
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Short is out of range");
-				return new ShortTag();
-			}
-			return new ShortTag(value);
-		} else if (suffix == 'l') {
-			str = str.substring(0, str.length() - 1);
-			
-			long value;
-			try {
-				value = Long.parseLong(str);
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Long is out of range");
-				return new LongTag();
-			}
-			return new LongTag(value);
-		} else {
-			int value;
-			try {
-				value = Integer.parseInt(str);
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Integer is out of range");
-				return new IntTag();
-			}
-			return new IntTag(value);
-		}
+		return parseIntLike(ctx, ctx.SNBT_INT().getText());
 	}
 	
 	@Override
 	public NumberTag visitFloatSNBT(FloatSNBTContext ctx) {
-		String str = ctx.SNBT_FLOAT().getText();
-		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
-		
-		if (suffix == 'f') {
-			str = str.substring(0, str.length() - 1);
-			
-			float value;
-			try {
-				value = Float.parseFloat(str);
-				if (!Float.isFinite(value))
-					throw new NumberFormatException();
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Float is out of range");
-				return new FloatTag();
-			}
-			return new FloatTag(value);
-		} else {
-			if (suffix == 'd')
-				str = str.substring(0, str.length() - 1);
-			
-			double value;
-			try {
-				value = Double.parseDouble(str);
-				if (!Double.isFinite(value))
-					throw new NumberFormatException();
-			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Double is out of range");
-				return new DoubleTag();
-			}
-			return new DoubleTag(value);
-		}
+		return parseFloatLike(ctx, ctx.SNBT_FLOAT().getText(), false);
 	}
 	
 	@Override
@@ -764,6 +676,91 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public Identifier visitMcIdentifier(McIdentifierContext ctx) {
 		return new Identifier(ctx.namespace == null ? "minecraft" : ctx.namespace.getText(), ctx.name.getText());
+	}
+	
+	private NumberTag parseIntLike(ParserRuleContext ctx, String str) {
+		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
+		
+		if (suffix == 'b') {
+			str = str.substring(0, str.length() - 1);
+			
+			byte value;
+			try {
+				value = Byte.parseByte(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Byte is out of range");
+				return new ByteTag();
+			}
+			return new ByteTag(value);
+		} else if (suffix == 's') {
+			str = str.substring(0, str.length() - 1);
+			
+			short value;
+			try {
+				value = Short.parseShort(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Short is out of range");
+				return new ShortTag();
+			}
+			return new ShortTag(value);
+		} else if (suffix == 'l') {
+			str = str.substring(0, str.length() - 1);
+			
+			long value;
+			try {
+				value = Long.parseLong(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Long is out of range");
+				return new LongTag();
+			}
+			return new LongTag(value);
+		} else {
+			if (suffix == 'i')
+				str = str.substring(0, str.length() - 1);
+			
+			int value;
+			try {
+				value = Integer.parseInt(str);
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Integer is out of range");
+				return new IntTag();
+			}
+			return new IntTag(value);
+		}
+	}
+	
+	private NumberTag parseFloatLike(ParserRuleContext ctx, String str, boolean defaultFloat) {
+		char suffix = Character.toLowerCase(str.charAt(str.length() - 1));
+		
+		if (suffix == 'f' || suffix != 'd' && defaultFloat) {
+			if (suffix == 'f')
+				str = str.substring(0, str.length() - 1);
+			
+			float value;
+			try {
+				value = Float.parseFloat(str);
+				if (!Float.isFinite(value))
+					throw new NumberFormatException();
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Float is out of range");
+				return new FloatTag();
+			}
+			return new FloatTag(value);
+		} else {
+			if (suffix == 'd')
+				str = str.substring(0, str.length() - 1);
+			
+			double value;
+			try {
+				value = Double.parseDouble(str);
+				if (!Double.isFinite(value))
+					throw new NumberFormatException();
+			} catch (NumberFormatException e) {
+				problems.addProblem(ctx, "Double is out of range");
+				return new DoubleTag();
+			}
+			return new DoubleTag(value);
+		}
 	}
 	
 	private String concatString(List<TerminalNode> partials, TerminalNode literal) {
