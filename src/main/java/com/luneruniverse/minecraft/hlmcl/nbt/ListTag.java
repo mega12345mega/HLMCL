@@ -36,6 +36,11 @@ public final class ListTag extends AbstractListTag {
 	}
 	
 	@Override
+	public boolean isAllowed(Tag tag) {
+		return true;
+	}
+	
+	@Override
 	public List<Tag> asList() {
 		return list;
 	}
@@ -43,6 +48,11 @@ public final class ListTag extends AbstractListTag {
 	@Override
 	public Stream<Tag> asStream() {
 		return list.stream();
+	}
+	
+	@Override
+	public void clear() {
+		list.clear();
 	}
 	
 	@Override

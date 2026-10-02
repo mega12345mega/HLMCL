@@ -38,6 +38,11 @@ public final class CompoundTag extends CollectionTag {
 	}
 	
 	@Override
+	public void clear() {
+		map.clear();
+	}
+	
+	@Override
 	public int size() {
 		return map.size();
 	}

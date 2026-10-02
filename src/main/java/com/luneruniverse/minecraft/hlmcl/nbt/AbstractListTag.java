@@ -8,6 +8,7 @@ public abstract sealed class AbstractListTag extends CollectionTag permits ListT
 	public abstract void set(int index, Tag tag);
 	public abstract void remove(int index);
 	public abstract Tag get(int index);
+	public abstract boolean isAllowed(Tag tag);
 	
 	public void add(Tag tag) {
 		add(size(), tag);

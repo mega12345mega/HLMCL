@@ -36,6 +36,11 @@ public final class ByteArrayTag extends AbstractListTag {
 	}
 	
 	@Override
+	public boolean isAllowed(Tag tag) {
+		return tag instanceof ByteTag;
+	}
+	
+	@Override
 	public List<ByteTag> asList() {
 		return list;
 	}
@@ -43,6 +48,11 @@ public final class ByteArrayTag extends AbstractListTag {
 	@Override
 	public Stream<Tag> asStream() {
 		return list.stream().map(tag -> tag);
+	}
+	
+	@Override
+	public void clear() {
+		list.clear();
 	}
 	
 	@Override
