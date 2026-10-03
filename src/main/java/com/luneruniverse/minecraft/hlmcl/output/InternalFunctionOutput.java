@@ -79,7 +79,25 @@ public class InternalFunctionOutput implements CallableOutput {
 		return includes;
 	}
 	
-	public String getContents() {
+	public String getContents(String... args) {
+		if (args.length != 0) {
+			String[] lines = contents.split("\n");
+			Pattern replacePattern = Pattern.compile("\\$\\(([0-9]+)\\)");
+			
+			for (int i = 0; i < lines.length; i++) {
+				if (lines[i].startsWith("$")) {
+					lines[i] = replacePattern.matcher(lines[i].substring(1)).replaceAll(match -> {
+						int value = Integer.parseInt(match.group(1));
+						if (value >= args.length)
+							throw new IllegalArgumentException("Missing argument: " + value);
+						return args[value];
+					});
+				}
+			}
+			
+			return String.join("\n", lines);
+		}
+		
 		return contents;
 	}
 	

@@ -23,6 +23,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
@@ -41,6 +42,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.InvokeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
@@ -99,6 +101,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCompoundExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
@@ -106,6 +109,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxForStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIfStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIsTypeExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxListExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxLiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
@@ -517,6 +521,52 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		}
 		
 		return new SyntaxCommandExprNode(ctx, output, command);
+	}
+	
+	@Override
+	public SyntaxCompoundExprNode visitCompoundExpr(CompoundExprContext ctx) {
+		SequencedMap<SyntaxExprNode<?>, SyntaxExprNode<?>> entries = new LinkedHashMap<>();
+		SyntaxExprNode<?> key = null;
+		
+		for (ParseTree child : ctx.children) {
+			switch (child) {
+				case TerminalNode terminalNode -> {
+					if (terminalNode.getSymbol().getType() == HLMCLParser.IDENTIFIER)
+						key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText()));
+				}
+				case LiteralContext literal -> key = visitLiteral(literal);
+				case ExprContext expr -> {
+					if (key == null) {
+						key = visitExpr(expr);
+					} else {
+						entries.put(key, visitExpr(expr));
+						key = null;
+					}
+				}
+				default -> {}
+			}
+		}
+		
+		return new SyntaxCompoundExprNode(ctx, entries);
+	}
+	
+	@Override
+	public SyntaxListExprNode visitListExpr(ListExprContext ctx) {
+		PrimitiveType type = PrimitiveType.LIST;
+		if (ctx.type != null) {
+			switch (ctx.type.getText()) {
+				case "B", "b" -> type = PrimitiveType.BLIST;
+				case "I", "i" -> type = PrimitiveType.ILIST;
+				case "L", "l" -> type = PrimitiveType.LLIST;
+				default -> problems.addProblem(ctx.type, "Unknown array type");
+			}
+		}
+		
+		List<SyntaxExprNode<?>> entries = new ArrayList<>();
+		for (ExprContext expr : ctx.expr())
+			entries.add(visitExpr(expr));
+		
+		return new SyntaxListExprNode(ctx, type, entries);
 	}
 	
 	@Override

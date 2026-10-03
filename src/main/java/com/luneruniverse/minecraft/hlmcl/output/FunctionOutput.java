@@ -37,13 +37,13 @@ public class FunctionOutput implements CallableOutput {
 			builder.append('\n');
 	}
 	
-	public void printInternalFunction(String name) {
+	public void printInternalFunction(String name, String... args) {
 		InternalFunctionOutput function = bundle.getDatapack().getInternalFunction(name);
 		
 		if (function.isInline()) {
-			println(function.getContents());
+			println(function.getContents(args));
 		} else {
-			println(function.getCallString());
+			println(function.getCallString(args));
 			function.require();
 		}
 	}

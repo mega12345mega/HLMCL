@@ -47,6 +47,8 @@ expr:
 	| IDENTIFIER OPEN_PAREN (expr (COMMA expr)*)? CLOSE_PAREN # InvokeExpr
 	| path # ReferenceExpr
 	| COMMAND_EXPR # CommandExpr
+	| OPEN_CURLY ((IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr (COMMA (IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr)*)? COMMA? CLOSE_CURLY # CompoundExpr
+	| OPEN_SQUARE (type=IDENTIFIER SEMICOLON)? (expr (COMMA expr)* COMMA?)? CLOSE_SQUARE # ListExpr
 	| literal # LiteralExpr
 	;
 
