@@ -12,7 +12,7 @@ import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.path.Path;
+import com.luneruniverse.minecraft.hlmcl.path.CompoundKeyPathElement;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -108,7 +108,7 @@ public class ValidCompoundExprNode extends ValidExprNode<CompoundTag> {
 			
 			if (inlineConstants && key.isConstant()) {
 				String keyConstant = key.getConstant().asStringTag().getValue();
-				function.println("data modify storage hlmcl:data stack[-1]." + (Path.requiresQuotesForName(keyConstant) ? StringTag.quote(keyConstant) : keyConstant) + " set from storage hlmcl:data stack[" + stackIndex + "]");
+				function.println("data modify storage hlmcl:data stack[-1]." + (CompoundKeyPathElement.requiresQuotesForName(keyConstant) ? StringTag.quote(keyConstant) : keyConstant) + " set from storage hlmcl:data stack[" + stackIndex + "]");
 				function.println("data remove storage hlmcl:data stack[" + stackIndex + "]");
 				stackIndex++;
 			} else if (inlineConstants && value.isConstant()) {

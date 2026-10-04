@@ -17,6 +17,8 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BoolSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
@@ -28,8 +30,11 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FilterExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ForStmtContext;
@@ -42,6 +47,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.InvokeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListEntriesPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
@@ -53,12 +59,14 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NextStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathFilterContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtStringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
@@ -95,24 +103,27 @@ import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
-import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCompoundExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxConcatPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxForStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIfStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxIsTypeExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxListEntriesPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxListExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxLiteralExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReturnStmtNode;
@@ -339,13 +350,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxExprNode<?> visitParenExpr(ParenExprContext ctx) {
-		return visitExpr(ctx.expr());
-	}
-	
-	@Override
 	public SyntaxAssignmentExprNode visitIncrementExpr(IncrementExprContext ctx) {
-		SyntaxPathExprNode path = visitPath(ctx.path());
+		String name = ctx.IDENTIFIER().getText();
+		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
 		
 		BinaryOperator op = switch (ctx.op.getType()) {
 			case HLMCLParser.INCREMENT -> BinaryOperator.ADD;
@@ -353,9 +361,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		};
 		
-		SyntaxReferenceExprNode ref = new SyntaxReferenceExprNode(ctx, path);
+		SyntaxExprNode<?> reference = new SyntaxReferenceExprNode(ctx, name);
+		if (filter != null || path != null)
+			reference = new SyntaxPathExprNode(ctx, reference, filter, path);
+		
 		SyntaxLiteralExprNode<?> one = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag(1));
-		return new SyntaxAssignmentExprNode(ctx, path, new SyntaxBinaryExprNode(ctx, op, ref, one));
+		
+		return new SyntaxAssignmentExprNode(ctx, name, filter, path, new SyntaxBinaryExprNode(ctx, op, reference, one));
 	}
 	
 	@Override
@@ -425,7 +437,9 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxAssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
-		SyntaxPathExprNode path = visitPath(ctx.path());
+		String name = ctx.IDENTIFIER().getText();
+		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
 		
 		SyntaxExprNode<?> right = visitExpr(ctx.expr());
 		SyntaxExprNode<?> value;
@@ -443,10 +457,37 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 			};
 			
-			value = new SyntaxBinaryExprNode(ctx, op, new SyntaxReferenceExprNode(ctx, path), right);
+			SyntaxExprNode<?> reference = new SyntaxReferenceExprNode(ctx, name);
+			if (filter != null || path != null)
+				reference = new SyntaxPathExprNode(ctx, reference, filter, path);
+			value = new SyntaxBinaryExprNode(ctx, op, reference, right);
 		}
 		
-		return new SyntaxAssignmentExprNode(ctx, path, value);
+		return new SyntaxAssignmentExprNode(ctx, name, filter, path, value);
+	}
+	
+	@Override
+	public SyntaxPathExprNode visitFilterExpr(FilterExprContext ctx) {
+		return new SyntaxPathExprNode(ctx, visitExpr(ctx.expr()),
+				visitPathFilter(ctx.pathFilter()), visitPathElements(ctx, ctx.pathElement()));
+	}
+	
+	@Override
+	public SyntaxExprNode<?> visitAtomExpr(AtomExprContext ctx) {
+		SyntaxExprNode<?> expr = visitAtom(ctx.atom());
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
+		if (path == null)
+			return expr;
+		return new SyntaxPathExprNode(ctx, expr, null, path);
+	}
+	
+	public SyntaxExprNode<?> visitAtom(AtomContext ctx) {
+		return (SyntaxExprNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxExprNode<?> visitParenExpr(ParenExprContext ctx) {
+		return visitExpr(ctx.expr());
 	}
 	
 	@Override
@@ -497,7 +538,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxReferenceExprNode visitReferenceExpr(ReferenceExprContext ctx) {
-		return new SyntaxReferenceExprNode(ctx, visitPath(ctx.path()));
+		return new SyntaxReferenceExprNode(ctx, ctx.IDENTIFIER().getText());
 	}
 	
 	@Override
@@ -525,29 +566,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxCompoundExprNode visitCompoundExpr(CompoundExprContext ctx) {
-		SequencedMap<SyntaxExprNode<?>, SyntaxExprNode<?>> entries = new LinkedHashMap<>();
-		SyntaxExprNode<?> key = null;
-		
-		for (ParseTree child : ctx.children) {
-			switch (child) {
-				case TerminalNode terminalNode -> {
-					if (terminalNode.getSymbol().getType() == HLMCLParser.IDENTIFIER)
-						key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText()));
-				}
-				case LiteralContext literal -> key = visitLiteral(literal);
-				case ExprContext expr -> {
-					if (key == null) {
-						key = visitExpr(expr);
-					} else {
-						entries.put(key, visitExpr(expr));
-						key = null;
-					}
-				}
-				default -> {}
-			}
-		}
-		
-		return new SyntaxCompoundExprNode(ctx, entries);
+		return visitExprCompound(ctx.exprCompound());
 	}
 	
 	@Override
@@ -574,32 +593,76 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return visitLiteral(ctx.literal());
 	}
 	
+	private SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, List<PathElementContext> antlrElements) {
+		if (antlrElements.isEmpty()) {
+			return null;
+		} else if (antlrElements.size() == 1) {
+			return visitPathElement(antlrElements.get(0));
+		} else {
+			List<SyntaxPathElementNode<?>> elements = new ArrayList<>();
+			for (PathElementContext element : antlrElements)
+				elements.add(visitPathElement(element));
+			return new SyntaxConcatPathElementNode(ctx, elements);
+		}
+	}
+	
+	private SyntaxPathElementNode<?> visitPathElement(PathElementContext ctx) {
+		return (SyntaxPathElementNode<?>) ctx.accept(this);
+	}
+	
 	@Override
-	public SyntaxPathExprNode visitPath(PathContext ctx) {
-		SequencedMap<SyntaxExprNode<?>, PathElementConcatMode> names = new LinkedHashMap<>();
-		boolean raw = false;
-		boolean period = false;
+	public SyntaxExprPathElementNode visitExprPathElement(ExprPathElementContext ctx) {
+		SyntaxExprNode<?> key;
+		if (ctx.IDENTIFIER() != null)
+			key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(ctx.IDENTIFIER().getText()));
+		else
+			key = visitExpr(ctx.expr());
+		
+		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
+		
+		return new SyntaxExprPathElementNode(ctx, key, filter);
+	}
+	
+	@Override
+	public SyntaxListEntriesPathElementNode visitListEntriesPathElement(ListEntriesPathElementContext ctx) {
+		return new SyntaxListEntriesPathElementNode(ctx);
+	}
+	
+	@Override
+	public SyntaxExprNode<?> visitPathFilter(PathFilterContext ctx) {
+		if (ctx.exprCompound() != null)
+			return visitExprCompound(ctx.exprCompound());
+		else if (ctx.snbtCompound() != null)
+			return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.COMPOUND, visitSnbtCompound(ctx.snbtCompound()));
+		else
+			return visitExpr(ctx.expr());
+	}
+	
+	@Override
+	public SyntaxCompoundExprNode visitExprCompound(ExprCompoundContext ctx) {
+		SequencedMap<SyntaxExprNode<?>, SyntaxExprNode<?>> entries = new LinkedHashMap<>();
+		SyntaxExprNode<?> key = null;
 		
 		for (ParseTree child : ctx.children) {
-			if (child instanceof TerminalNode terminalNode) {
-				switch (terminalNode.getSymbol().getType()) {
-					case HLMCLParser.PERIOD -> period = true;
-					case HLMCLParser.IDENTIFIER -> {
-						names.put(
-								new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText())),
-								PathElementConcatMode.NORMAL);
-						period = false;
-					}
-					case HLMCLParser.LESS_THAN -> raw = true;
-					case HLMCLParser.GREATER_THAN -> raw = false;
+			switch (child) {
+				case TerminalNode terminalNode -> {
+					if (terminalNode.getSymbol().getType() == HLMCLParser.IDENTIFIER)
+						key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(terminalNode.getText()));
 				}
-			} else if (child instanceof ExprContext expr) {
-				names.put(visitExpr(expr), PathElementConcatMode.of(raw, period));
-				period = false;
+				case LiteralContext literal -> key = visitLiteral(literal);
+				case ExprContext expr -> {
+					if (key == null) {
+						key = visitExpr(expr);
+					} else {
+						entries.put(key, visitExpr(expr));
+						key = null;
+					}
+				}
+				default -> {}
 			}
 		}
 		
-		return new SyntaxPathExprNode(ctx, names);
+		return new SyntaxCompoundExprNode(ctx, entries);
 	}
 	
 	public SyntaxLiteralExprNode<?> visitLiteral(LiteralContext ctx) {
@@ -703,10 +766,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public CompoundTag visitCompoundSNBT(CompoundSNBTContext ctx) {
-		CompoundTag output = new CompoundTag();
-		for (int i = 0; i < ctx.snbtString().size(); i++)
-			output.set(visitSnbtString(ctx.snbtString(i)), visitSNBT(ctx.snbt(i)));
-		return output;
+		return visitSnbtCompound(ctx.snbtCompound());
 	}
 	
 	public String visitSnbtString(SnbtStringContext ctx) {
@@ -721,6 +781,14 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public String visitQuotedStringSNBT(QuotedStringSNBTContext ctx) {
 		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL());
+	}
+	
+	@Override
+	public CompoundTag visitSnbtCompound(SnbtCompoundContext ctx) {
+		CompoundTag output = new CompoundTag();
+		for (int i = 0; i < ctx.snbtString().size(); i++)
+			output.set(visitSnbtString(ctx.snbtString(i)), visitSNBT(ctx.snbt(i)));
+		return output;
 	}
 	
 	@Override

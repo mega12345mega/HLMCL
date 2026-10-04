@@ -1,83 +1,59 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.syntax;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.SequencedMap;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.PathElementConcatMode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidDynamicPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidPathElementNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidPathExprNode;
+import com.luneruniverse.minecraft.hlmcl.path.PathUtils;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
-import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public class SyntaxPathExprNode extends SyntaxExprNode<ValidDynamicPathExprNode> {
+public class SyntaxPathExprNode extends SyntaxExprNode<ValidPathExprNode> {
 	
-	private final SequencedMap<SyntaxExprNode<?>, PathElementConcatMode> names;
+	private final SyntaxExprNode<?> expr;
+	private final SyntaxExprNode<?> filter;
+	private final SyntaxPathElementNode<?> path;
 	
-	public SyntaxPathExprNode(ParserRuleContext ctx, SequencedMap<SyntaxExprNode<?>, PathElementConcatMode> names) {
-		if (names.isEmpty())
-			throw new IllegalArgumentException("names cannot be empty");
+	public SyntaxPathExprNode(ParserRuleContext ctx, SyntaxExprNode<?> expr, SyntaxExprNode<?> filter, SyntaxPathElementNode<?> path) {
+		if (filter == null && path == null)
+			throw new IllegalArgumentException("Must have a filter or path");
 		
 		super(ctx);
-		this.names = names;
+		this.expr = expr;
+		this.filter = filter;
+		this.path = path;
 	}
 	
 	@Override
 	public String getName() {
-		return "syntax_path_expr";
+		return "path_expr";
 	}
 	
 	@Override
 	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, names.keySet().stream().map(SyntaxNode::toTree).toList());
+		if (filter == null)
+			return new Tree<>(this, expr.toTree(), path.toTree());
+		if (path == null)
+			return new Tree<>(this, expr.toTree(), filter.toTree());
+		return new Tree<>(this, expr.toTree(), filter.toTree(), path.toTree());
 	}
 	
 	@Override
-	public ValidDynamicPathExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		boolean valid = true;
-		SequencedMap<ValidExprNode<?>, PathElementConcatMode> names = new LinkedHashMap<>();
+	public ValidPathExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
+		ValidExprNode<?> expr = this.expr.validate(problems, state);
+		ValidExprNode<?> filter = (this.filter == null ? null : this.filter.validate(problems, state));
+		ValidPathElementNode<?> path = (this.path == null ? null : this.path.validate(problems, state));
 		
-		for (Map.Entry<SyntaxExprNode<?>, PathElementConcatMode> entry : this.names.entrySet()) {
-			ValidExprNode<?> name = entry.getKey().validate(problems, state);
-			if (name == null) {
-				valid = false;
-				continue;
-			}
-			names.put(name, entry.getValue());
-			
-			Type nameType = name.getType();
-			
-			if (nameType.isAny()) {
-				problems.addProblem(entry.getKey().getCtx(), "Type of path element is unknown");
-				valid = false;
-				continue;
-			}
-			
-			PrimitiveType namePrimitiveType = nameType.asPrimitive();
-			
-			if (entry.getValue() == PathElementConcatMode.NORMAL) {
-				if (!namePrimitiveType.isLikeString() && !namePrimitiveType.isLikeInt()) {
-					problems.addProblem(entry.getKey().getCtx(), "Not a string or int-like number: " + namePrimitiveType.getTypeString());
-					valid = false;
-				}
-			} else {
-				if (!namePrimitiveType.isLikeString()) {
-					problems.addProblem(entry.getKey().getCtx(), "Not a string: " + namePrimitiveType.getTypeString());
-					valid = false;
-				}
-			}
-		}
-		
-		if (!valid)
+		if (expr == null || this.filter != null && filter == null || this.path != null && path == null)
 			return null;
 		
-		return new ValidDynamicPathExprNode(this, state.get(), names);
+		if (!PathUtils.validate(problems, getCtx(), "root", expr.getType(), filter, path))
+			return null;
+		
+		return new ValidPathExprNode(this, state.get(), expr, filter, path);
 	}
 	
 }

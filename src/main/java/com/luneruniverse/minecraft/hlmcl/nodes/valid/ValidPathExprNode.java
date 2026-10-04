@@ -1,55 +1,122 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
-import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
+import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.path.PathElement;
+import com.luneruniverse.minecraft.hlmcl.path.PathUtils;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public abstract class ValidPathExprNode extends ValidExprNode<StringTag> {
+public class ValidPathExprNode extends ValidExprNode<Tag> {
 	
-	private Optional<String> constantVarName;
+	private final ValidExprNode<?> expr;
+	private final ValidExprNode<?> filter;
+	private final ValidPathElementNode<?> path;
+	private final boolean inlineConstants;
 	
-	public ValidPathExprNode(SyntaxNode<?> syntax, FunctionState state) {
+	private ValidPathExprNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> expr, ValidExprNode<?> filter, ValidPathElementNode<?> path, boolean inlineConstants) {
+		if (filter == null && path == null)
+			throw new IllegalArgumentException("Must have a filter or path");
+		
 		super(syntax, state);
+		this.expr = expr;
+		this.filter = filter;
+		this.path = path;
+		this.inlineConstants = inlineConstants;
+	}
+	public ValidPathExprNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> expr, ValidExprNode<?> filter, ValidPathElementNode<?> path) {
+		this(syntax, state, expr, filter, path, false);
 	}
 	
 	@Override
-	public ValidPathExprNode simplify() {
-		if (isConstant()) {
-			return new ValidConstantPathExprNode(
-					getSyntax(),
-					getState(),
-					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
-					getConstant());
+	public String getName() {
+		return (inlineConstants ? "constant_inlining_" : "") + "path_expr";
+	}
+	
+	@Override
+	public Tree<ValidNode> toTree() {
+		if (filter == null)
+			return new Tree<>(this, expr.toTree(), path.toTree());
+		if (path == null)
+			return new Tree<>(this, expr.toTree(), filter.toTree());
+		return new Tree<>(this, expr.toTree(), filter.toTree(), path.toTree());
+	}
+	
+	@Override
+	protected ValidPathExprNode simplifyNonConstant() {
+		return new ValidPathExprNode(getSyntax(), getState(), expr.simplify(),
+				filter == null ? null : filter.simplify(), path == null ? null : path.simplify(), true);
+	}
+	
+	@Override
+	public void compileTo(FunctionOutput function) {
+		expr.compileTo(function);
+		
+		function.println("data modify storage hlmcl:data stack append value " + PathUtils.getDefaultEndValue(expr.getType(), filter, path));
+		
+		function.pushMacro();
+		function.getMacro().append("data modify storage hlmcl:data stack[-1] set from storage hlmcl:data ");
+		if (filter == null) {
+			function.getMacro().append("stack[-2]");
+		} else {
+			function.getMacro().append("temp.1");
+			function.getMacro().addInternalSetup(helper -> helper.println("data modify storage hlmcl:data temp.1 set from storage hlmcl:data stack[-2]"));
+			function.getMacro().appendArg(filter, inlineConstants);
+		}
+		if (path != null) {
+			if (path.requiresDot())
+				function.getMacro().append(".");
+			path.compileTo(function);
+		}
+		function.popMacro();
+		
+		function.println("data remove storage hlmcl:data stack[-2]");
+	}
+	
+	@Override
+	public List<ValidSideEffectExprNode<?>> getSideEffects() {
+		Stream<ValidSideEffectExprNode<?>> sideEffects;
+		if (filter == null)
+			sideEffects = path.getSideEffects().stream();
+		else if (path == null)
+			sideEffects = filter.getSideEffects().stream();
+		else
+			sideEffects = Stream.concat(filter.getSideEffects().stream(), path.getSideEffects().stream());
+		
+		return Stream.concat(expr.getSideEffects().stream(), sideEffects).toList();
+	}
+	
+	@Override
+	protected Type calcType() {
+		return PathUtils.getEndType(expr.getType(), filter, path);
+	}
+	
+	@Override
+	protected Tag calcConstant() {
+		if (!(expr.isConstant() && (filter == null || filter.isConstant()) && (path == null || path.isConstant())))
+			return null;
+		
+		Tag root = expr.getConstant();
+		
+		if (filter != null) {
+			if (!(root instanceof CompoundTag compoundTag && PathElement.matches(filter.getConstant().asCompoundTag(), compoundTag)))
+				return PathUtils.getDefaultEndValue(expr.getType(), filter, path);
+			if (path == null)
+				return root;
 		}
 		
-		return simplifyNonConstant();
-	}
-	@Override
-	protected abstract ValidPathExprNode simplifyNonConstant();
-	
-	@Override
-	public Type calcType() {
-		return PrimitiveType.STRING;
-	}
-	
-	public boolean isVarNameConstant() {
-		if (constantVarName == null)
-			constantVarName = Optional.ofNullable(calcConstantVarName());
+		Optional<Tag> output = path.getConstant().get(root).reduce((a, b) -> b);
+		if (output.isPresent())
+			return output.get();
 		
-		return constantVarName.isPresent();
+		return PathUtils.getDefaultEndValue(expr.getType(), filter, path);
 	}
-	
-	public String getConstantVarName() {
-		if (constantVarName == null)
-			constantVarName = Optional.ofNullable(calcConstantVarName());
-		
-		return constantVarName.orElseThrow(AssertionError::new);
-	}
-	
-	protected abstract String calcConstantVarName();
 	
 }

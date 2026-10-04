@@ -32,29 +32,39 @@ stmt:
 	;
 
 expr:
-	OPEN_PAREN expr CLOSE_PAREN # ParenExpr
-	| op=(INCREMENT | DECREMENT) path # IncrementExpr
+	op=(INCREMENT | DECREMENT) IDENTIFIER pathFilter? pathElement* # IncrementExpr
 	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
 	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
 	| left=expr (((EQUALS | NOT | LESS_THAN | GREATER_THAN) EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| path op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
+	| IDENTIFIER pathFilter? pathElement* op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
+	| expr pathFilter pathElement* # FilterExpr
+	| atom pathElement* # AtomExpr
+	;
+
+atom:
+	OPEN_PAREN expr CLOSE_PAREN # ParenExpr
 	| IS_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # IsTypeExpr
 	| TO_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # ToTypeExpr
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
 	| IDENTIFIER OPEN_PAREN (expr (COMMA expr)*)? CLOSE_PAREN # InvokeExpr
-	| path # ReferenceExpr
+	| IDENTIFIER # ReferenceExpr
 	| COMMAND_EXPR # CommandExpr
-	| OPEN_CURLY ((IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr (COMMA (IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr)*)? COMMA? CLOSE_CURLY # CompoundExpr
+	| exprCompound # CompoundExpr
 	| OPEN_SQUARE (type=IDENTIFIER SEMICOLON)? (expr (COMMA expr)* COMMA?)? CLOSE_SQUARE # ListExpr
 	| literal # LiteralExpr
 	;
 
-path:
-	(IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE | OPEN_SQUARE LESS_THAN expr GREATER_THAN CLOSE_SQUARE)
-	(PERIOD IDENTIFIER | PERIOD? OPEN_SQUARE expr CLOSE_SQUARE | PERIOD? OPEN_SQUARE LESS_THAN expr GREATER_THAN CLOSE_SQUARE)*;
+pathElement:
+	(PERIOD IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE) pathFilter? # ExprPathElement
+	| OPEN_SQUARE CLOSE_SQUARE # ListEntriesPathElement
+	;
+
+pathFilter: (exprCompound | NBT_LITERAL snbtCompound | OPEN_CURLY expr CLOSE_CURLY);
+
+exprCompound: OPEN_CURLY ((IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr (COMMA (IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr)*)? COMMA? CLOSE_CURLY;
 
 literal:
 	NBT_LITERAL snbt # NBT
@@ -70,12 +80,14 @@ snbt:
 	| SNBT_BOOL # BoolSNBT
 	| snbtString # StringSNBT
 	| SNBT_OPEN_LIST (snbt (SNBT_COMMA snbt)* SNBT_COMMA?)? SNBT_CLOSE_LIST # ListSNBT
-	| SNBT_OPEN_COMPOUND (snbtString SNBT_COLON snbt (SNBT_COMMA snbtString SNBT_COLON snbt)* SNBT_COMMA?)? SNBT_CLOSE_COMPOUND # CompoundSNBT
+	| snbtCompound # CompoundSNBT
 	;
 
 snbtString:
 	SNBT_UNQUOTED_STRING_LITERAL # UnquotedStringSNBT
 	| SNBT_QUOTED_STRING_PARTIAL* SNBT_QUOTED_STRING_LITERAL # QuotedStringSNBT
 	;
+
+snbtCompound: SNBT_OPEN_COMPOUND (snbtString SNBT_COLON snbt (SNBT_COMMA snbtString SNBT_COLON snbt)* SNBT_COMMA?)? SNBT_CLOSE_COMPOUND;
 
 mcIdentifier: (namespace=IDENTIFIER COLON)? name=IDENTIFIER;

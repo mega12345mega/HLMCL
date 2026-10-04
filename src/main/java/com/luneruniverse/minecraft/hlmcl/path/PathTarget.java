@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl.path.v2;
+package com.luneruniverse.minecraft.hlmcl.path;
 
 import java.util.function.Supplier;
 

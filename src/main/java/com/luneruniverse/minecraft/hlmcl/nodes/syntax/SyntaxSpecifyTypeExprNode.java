@@ -37,9 +37,8 @@ public class SyntaxSpecifyTypeExprNode extends SyntaxExprNode<ValidSpecifyTypeEx
 		if (expr == null)
 			return null;
 		
-		Type exprType = expr.getType();
-		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType)) {
-			problems.addProblem(getCtx(), "Type of argument is incompatible with '" + type.getTypeString() + "': " + exprType.getTypeString());
+		if (!type.isRelatedTo(expr.getType())) {
+			problems.addProblem(getCtx(), "Type of argument is unrelated to '" + type.getTypeString() + "': " + expr.getType().getTypeString());
 			return null;
 		}
 		

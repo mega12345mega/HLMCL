@@ -1,78 +1,73 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
-import com.luneruniverse.minecraft.hlmcl.path.PathInfo;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag> {
 	
-	private static class ConstantLiteralPath extends ValidAssignmentExprNode {
-		
-		public ConstantLiteralPath(SyntaxNode<?> syntax, FunctionState state, ValidPathExprNode path, ValidExprNode<?> value) {
-			super(syntax, state, path, value);
-		}
-		
-		@Override
-		public String getName() {
-			return "constant_literal_path_assignment_expr";
-		}
-		
-		@Override
-		public void compileTo(FunctionOutput function) {
-			value.compileTo(function);
-			
-			for (ValidSideEffectExprNode<?> sideEffect : path.getSideEffects()) {
-				sideEffect.compileTo(function);
-				function.printPopStack();
-			}
-			
-			function.println("data modify storage hlmcl:data localvars." + path.getConstant().getValue() + " set from storage hlmcl:data stack[-1]");
-		}
-		
-	}
+	private final String name;
+	private final ValidExprNode<?> filter;
+	private final ValidPathElementNode<?> path;
+	private final ValidExprNode<?> value;
+	private final boolean inlineConstants;
 	
-	protected final ValidPathExprNode path;
-	protected final ValidExprNode<?> value;
-	
-	public ValidAssignmentExprNode(SyntaxNode<?> syntax, FunctionState state, ValidPathExprNode path, ValidExprNode<?> value) {
+	private ValidAssignmentExprNode(SyntaxNode<?> syntax, FunctionState state, String name, ValidExprNode<?> filter, ValidPathElementNode<?> path, ValidExprNode<?> value, boolean inlineConstants) {
 		super(syntax, state);
+		this.name = name;
+		this.filter = filter;
 		this.path = path;
 		this.value = value;
+		this.inlineConstants = inlineConstants;
+	}
+	public ValidAssignmentExprNode(SyntaxNode<?> syntax, FunctionState state, String name, ValidExprNode<?> filter, ValidPathElementNode<?> path, ValidExprNode<?> value) {
+		this(syntax, state, name, filter, path, value, false);
 	}
 	
 	@Override
 	public String getName() {
-		return "assignment_expr";
+		return (inlineConstants ? "constant_inlining_" : "") + "assignment_expr:" + name;
 	}
 	
 	@Override
 	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, path.toTree(), value.toTree());
+		List<Tree<ValidNode>> children = new ArrayList<>();
+		if (filter != null)
+			children.add(filter.toTree());
+		if (path != null)
+			children.add(path.toTree());
+		children.add(value.toTree());
+		return new Tree<>(this, children);
 	}
 	
 	@Override
 	protected ValidAssignmentExprNode simplifyNonConstant() {
-		ValidPathExprNode simplifiedPath = path.simplify();
-		ValidExprNode<?> simplifiedValue = value.simplify();
-		
-		// A successfully parsed literal path guarantees that the path is parsable by Minecraft
-		// If non-parsable paths were inlined, the result may be an invalid datapack
-		PathInfo pathInfo = PathInfo.forAlreadyValidated(simplifiedPath);
-		if (pathInfo.path() != null && pathInfo.path().isLiteral())
-			return new ConstantLiteralPath(getSyntax(), getState(), simplifiedPath, simplifiedValue);
-		
-		return new ValidAssignmentExprNode(getSyntax(), getState(), simplifiedPath, simplifiedValue);
+		return new ValidAssignmentExprNode(getSyntax(), getState(), name,
+				filter == null ? null : filter.simplify(), path == null ? null : path.simplify(), value.simplify(), true);
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
 		value.compileTo(function);
-		path.compileTo(function);
-		function.printInternalFunction("stack/set_localvar");
+		
+		function.pushMacro();
+		function.getMacro().append("data modify storage hlmcl:data localvars.");
+		function.getMacro().append(name);
+		if (filter != null)
+			function.getMacro().appendArg(filter, inlineConstants);
+		if (path != null) {
+			if (path.requiresDot())
+				function.getMacro().append(".");
+			path.compileTo(function);
+		}
+		function.getMacro().append(" set from storage hlmcl:data stack[-1]");
+		function.popMacro();
 	}
 	
 	@Override

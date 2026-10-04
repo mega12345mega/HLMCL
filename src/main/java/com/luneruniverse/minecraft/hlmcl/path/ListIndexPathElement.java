@@ -1,19 +1,11 @@
 package com.luneruniverse.minecraft.hlmcl.path;
 
-import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.AbstractListTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.ByteArrayTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.IntArrayTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.LongArrayTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.NumberTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 
-public class ListIndexPathElement extends ListPathElement {
+public class ListIndexPathElement implements PathElement {
 	
 	private final int index;
 	
@@ -26,43 +18,56 @@ public class ListIndexPathElement extends ListPathElement {
 	}
 	
 	@Override
-	public boolean isLiteral() {
+	public PathTarget getTarget() {
+		return PathTarget.LIST;
+	}
+	
+	@Override
+	public boolean isValidArrayPath() {
 		return true;
 	}
 	
 	@Override
-	public Optional<Tag> get(Tag tag) {
+	public int set(Tag tag, Tag value) {
 		if (tag instanceof AbstractListTag listTag) {
 			int actualIndex = (index < 0 ? listTag.size() + index : index);
-			if (0 <= actualIndex && actualIndex < listTag.size())
-				return Optional.of(listTag.get(actualIndex));
-			return Optional.empty();
-		}
-		return Optional.empty();
-	}
-	
-	@Override
-	public void set(Tag tag, Tag value) {
-		if (tag instanceof AbstractListTag abstractListTag) {
-			int actualIndex = (index < 0 ? abstractListTag.size() + index : index);
-			if (0 <= actualIndex && actualIndex < abstractListTag.size()) {
-				switch (abstractListTag) {
-					case ListTag listTag -> listTag.set(actualIndex, value);
-					case ByteArrayTag byteArrayTag -> {
-						if (value instanceof NumberTag number)
-							byteArrayTag.set(actualIndex, new ByteTag(number.asByte()));
-					}
-					case IntArrayTag intArrayTag -> {
-						if (value instanceof NumberTag number)
-							intArrayTag.set(actualIndex, new IntTag(number.asInt()));
-					}
-					case LongArrayTag longArrayTag -> {
-						if (value instanceof NumberTag number)
-							longArrayTag.set(actualIndex, new LongTag(number.asLong()));
+			if (0 <= actualIndex && actualIndex < listTag.size()) {
+				if (!value.equals(listTag.get(actualIndex))) { // Minecraft quirk; should be castedValue.equals(...)
+					Tag castedValue = PathElement.copyAndCast(listTag, value);
+					if (castedValue != null) {
+						listTag.set(actualIndex, castedValue);
+						return 1;
 					}
 				}
 			}
 		}
+		return 0;
+	}
+	
+	@Override
+	public Stream<Tag> getOrCreate(Tag tag, PathTarget child) {
+		return get(tag);
+	}
+	
+	@Override
+	public Stream<Tag> get(Tag tag) {
+		if (tag instanceof AbstractListTag listTag) {
+			int actualIndex = (index < 0 ? listTag.size() + index : index);
+			if (0 <= actualIndex && actualIndex < listTag.size())
+				return Stream.of(listTag.get(actualIndex));
+			return Stream.empty();
+		}
+		return Stream.empty();
+	}
+	
+	@Override
+	public boolean requiresDot() {
+		return false;
+	}
+	
+	@Override
+	public String toString() {
+		return "[" + index + "]";
 	}
 	
 }

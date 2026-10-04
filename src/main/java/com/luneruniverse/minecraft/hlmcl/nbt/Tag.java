@@ -58,6 +58,10 @@ public abstract sealed class Tag permits NumberTag, StringTag, CollectionTag {
 		return (LongArrayTag) this;
 	}
 	
+	public CompoundTag asCompoundTag() {
+		return (CompoundTag) this;
+	}
+	
 	public abstract Tag copy();
 	
 	@Override

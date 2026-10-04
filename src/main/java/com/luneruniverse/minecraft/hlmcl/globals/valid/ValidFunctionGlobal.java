@@ -1,14 +1,10 @@
 package com.luneruniverse.minecraft.hlmcl.globals.valid;
 
-import java.util.List;
-
 import com.luneruniverse.minecraft.hlmcl.Identifier;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
-import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidConstantPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidSpecifyTypeExprNode;
@@ -69,8 +65,7 @@ public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 							" run return run " + argMissingFunction.getCallString() + paramInfo);
 					new ValidIsTypeExprNode(body.getSyntax(), body.getState(), param.type().asPrimitive(),
 							new ValidSpecifyTypeExprNode(body.getSyntax(), body.getState(), AnyType.INSTANCE,
-									new ValidReferenceExprNode(body.getSyntax(), body.getState(),
-											new ValidConstantPathExprNode(body.getSyntax(), body.getState(), List.of(), new StringTag(param.name())))))
+									new ValidReferenceExprNode(body.getSyntax(), body.getState(), param.name())))
 							.simplify().compileTo(setupArgsFunction);
 					setupArgsFunction.println("execute if predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run return run " +
 							argTypeIncorrectFunction.getCallString() + paramInfo);

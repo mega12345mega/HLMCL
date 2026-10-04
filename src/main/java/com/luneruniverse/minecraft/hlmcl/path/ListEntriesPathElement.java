@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl.path.v2;
+package com.luneruniverse.minecraft.hlmcl.path;
 
 import java.util.stream.Stream;
 
@@ -12,6 +12,11 @@ public class ListEntriesPathElement implements PathElement {
 	@Override
 	public PathTarget getTarget() {
 		return PathTarget.LIST;
+	}
+	
+	@Override
+	public boolean isValidArrayPath() {
+		return true;
 	}
 	
 	@Override

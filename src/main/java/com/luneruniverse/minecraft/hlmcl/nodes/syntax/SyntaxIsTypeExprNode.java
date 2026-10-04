@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
-import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class SyntaxIsTypeExprNode extends SyntaxExprNode<ValidIsTypeExprNode> {
 	
@@ -38,9 +37,8 @@ public class SyntaxIsTypeExprNode extends SyntaxExprNode<ValidIsTypeExprNode> {
 		if (expr == null)
 			return null;
 		
-		Type exprType = expr.getType();
-		if (!exprType.isSuperSetOf(type) && !type.isSuperSetOf(exprType)) {
-			problems.addProblem(getCtx(), "Type of argument is incompatible with '" + type.getTypeString() + "': " + exprType.getTypeString());
+		if (!type.isRelatedTo(expr.getType())) {
+			problems.addProblem(getCtx(), "Type of argument is unrelated to '" + type.getTypeString() + "': " + expr.getType().getTypeString());
 			return null;
 		}
 		

@@ -3,17 +3,20 @@ package com.luneruniverse.minecraft.hlmcl.output;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public class FunctionOutput implements CallableOutput {
 	
 	private final FunctionBundleOutput bundle;
 	private final String path;
 	private final StringBuilder builder;
+	private MacroOutput macro;
 	
 	public FunctionOutput(FunctionBundleOutput bundle, String path) {
 		this.bundle = bundle;
 		this.path = path;
 		this.builder = new StringBuilder();
+		this.macro = null;
 	}
 	
 	public FunctionBundleOutput getBundle() {
@@ -30,11 +33,58 @@ public class FunctionOutput implements CallableOutput {
 	}
 	
 	public void println(String line) {
+		if (macro != null)
+			throw new IllegalStateException("In macro mode");
+		
 		builder.append(line);
 		if (line.endsWith("\\"))
 			builder.append(" \\\n\n");
 		else
 			builder.append('\n');
+	}
+	
+	public void pushMacro() {
+		if (macro != null)
+			throw new IllegalStateException("Already in macro mode");
+		
+		macro = new MacroOutput();
+	}
+	
+	public MacroOutput getMacro() {
+		if (macro == null)
+			throw new IllegalStateException("Not in macro mode");
+		
+		return macro;
+	}
+	
+	public void popMacro() {
+		if (macro == null)
+			throw new IllegalStateException("Not in macro mode");
+		
+		MacroOutput macro = this.macro;
+		this.macro = null;
+		
+		for (Consumer<FunctionOutput> setup : macro.getExternalSetup())
+			setup.accept(this);
+		
+		if (macro.canInline()) {
+			for (Consumer<FunctionOutput> setup : macro.getInternalSetup())
+				setup.accept(this);
+			println(macro.getContents());
+			return;
+		}
+		
+		for (int i = macro.getNumArgs() - 1; i >= 0; i--) {
+			println("data modify storage hlmcl:data temp." + i + " set from storage hlmcl:data stack[-1]");
+			printPopStack();
+		}
+		
+		FunctionOutput helper = bundle.newHelper();
+		for (Consumer<FunctionOutput> setup : macro.getInternalSetup())
+			setup.accept(helper);
+		helper.println(macro.getContents());
+		
+		println(helper.getCallString() + " with storage hlmcl:data temp");
 	}
 	
 	public void printInternalFunction(String name, String... args) {
@@ -48,8 +98,8 @@ public class FunctionOutput implements CallableOutput {
 		}
 	}
 	
-	public void printHelperFunction(CallableOutput helper) {
-		println(helper.getCallString());
+	public void printHelperFunction(CallableOutput helper, String... args) {
+		println(helper.getCallString(args));
 	}
 	
 	public void printNot() {

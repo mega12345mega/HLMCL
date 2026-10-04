@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl.path.v2;
+package com.luneruniverse.minecraft.hlmcl.path;
 
 import java.util.stream.Stream;
 
@@ -27,6 +27,11 @@ public class RootCompoundFilterPathElement implements PathElement {
 	@Override
 	public PathTarget getTarget() {
 		return PathTarget.COMPOUND;
+	}
+	
+	@Override
+	public boolean isValidArrayPath() {
+		return false;
 	}
 	
 	@Override

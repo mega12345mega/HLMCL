@@ -1,4 +1,4 @@
-package com.luneruniverse.minecraft.hlmcl.path.v2;
+package com.luneruniverse.minecraft.hlmcl.path;
 
 import java.util.stream.Stream;
 
@@ -22,6 +22,11 @@ public class ConcatPathElement implements PathElement {
 	@Override
 	public PathTarget getTarget() {
 		return elements[0].getTarget();
+	}
+	
+	@Override
+	public boolean isValidArrayPath() {
+		return elements.length == 1 && elements[0].isValidArrayPath();
 	}
 	
 	@Override
