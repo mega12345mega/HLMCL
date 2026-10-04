@@ -1,9 +1,5 @@
 lexer grammar HLMCLLexer;
 
-@members {
-	int snbtDepth = 0;
-}
-
 WHITESPACE: [ \t\n\r] -> skip;
 COMMENT_LINE: '#' {_input.LA(1) != '#'}? (~[\n\r])* -> skip;
 COMMENT_BLOCK: '##' .*? '##' -> skip;
@@ -75,7 +71,7 @@ INTEGER_LITERAL: [+-]? [0-9]+ [BbSsIiLl]?;
 FLOAT_LITERAL: [+-]? [0-9]+ ([FfDd] | '.' [0-9]+ [FfDd]?);
 STRING_PARTIAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?;
 STRING_LITERAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '"';
-NBT_LITERAL: '~' -> pushMode(SNBT);
+START_SNBT: '`' -> pushMode(SNBT);
 
 // Other
 
@@ -87,38 +83,34 @@ COMMAND_EXPR: ('||' ~'|' .*? '||') | ('|||' ('\\'. | ~[|\\])* '|||');
 
 mode SNBT;
 
+END_SNBT: '`' -> popMode;
+
 SNBT_WHITESPACE: [ \t\n\r] -> skip;
 
-SNBT_INT: ('+' | '-')? ('0' | [1-9] [0-9]*) [BbSsLl]? {if (snbtDepth == 0) popMode();};
+SNBT_INT: ('+' | '-')? ('0' | [1-9] [0-9]*) [BbSsLl]?;
 
 SNBT_FLOAT:
-	(
-		('+' | '-')? ([0-9]+ '.' | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)?
-		| ('+' | '-')? ([0-9]+ '.'? | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)? [FfDd]
-	)
-	{if (snbtDepth == 0) popMode();}
+	('+' | '-')? ([0-9]+ '.' | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)?
+	| ('+' | '-')? ([0-9]+ '.'? | [0-9]* '.' [0-9]+) ([Ee] ('+' | '-')? [0-9]+)? [FfDd]
 	;
 
-SNBT_BOOL: ([Tt][Rr][Uu][Ee] | [Ff][Aa][Ll][Ss][Ee]) {if (snbtDepth == 0) popMode();};
+SNBT_BOOL: ([Tt][Rr][Uu][Ee] | [Ff][Aa][Ll][Ss][Ee]);
 
-SNBT_UNQUOTED_STRING_LITERAL: [0-9A-Za-z_\-.+]+ {if (snbtDepth == 0) popMode();};
+SNBT_UNQUOTED_STRING_LITERAL: [0-9A-Za-z_\-.+]+;
 SNBT_QUOTED_STRING_PARTIAL:
 	'"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
 	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
 	;
 SNBT_QUOTED_STRING_LITERAL:
-	(
-		'"' (~["\\\n\r] | '\\' ~[\n\r])* '"'
-		| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\''
-	)
-	{if (snbtDepth == 0) popMode();}
+	'"' (~["\\\n\r] | '\\' ~[\n\r])* '"'
+	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\''
 	;
 
-SNBT_OPEN_LIST: '[' ([BIL] ';')? {snbtDepth++;};
-SNBT_CLOSE_LIST: {snbtDepth > 0}? ']' {snbtDepth--; if (snbtDepth == 0) popMode();};
+SNBT_OPEN_LIST: '[' ([BIL] ';')?;
+SNBT_CLOSE_LIST: ']';
 
-SNBT_OPEN_COMPOUND: '{' {snbtDepth++;};
-SNBT_CLOSE_COMPOUND: {snbtDepth > 0}? '}' {snbtDepth--; if (snbtDepth == 0) popMode();};
+SNBT_OPEN_COMPOUND: '{';
+SNBT_CLOSE_COMPOUND: '}';
 
 SNBT_COMMA: ',';
 SNBT_COLON: ':';

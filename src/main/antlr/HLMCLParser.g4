@@ -62,12 +62,12 @@ pathElement:
 	| OPEN_SQUARE CLOSE_SQUARE # ListEntriesPathElement
 	;
 
-pathFilter: (exprCompound | NBT_LITERAL snbtCompound | OPEN_CURLY expr CLOSE_CURLY);
+pathFilter: (exprCompound | START_SNBT snbtCompound END_SNBT | OPEN_CURLY expr CLOSE_CURLY);
 
 exprCompound: OPEN_CURLY ((IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr (COMMA (IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE) COLON expr)*)? COMMA? CLOSE_CURLY;
 
 literal:
-	NBT_LITERAL snbt # NBT
+	START_SNBT snbt END_SNBT # NBT
 	| STRING_PARTIAL* STRING_LITERAL # String
 	| FLOAT_LITERAL # Float
 	| INTEGER_LITERAL # Integer
