@@ -56,7 +56,7 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 		ValidPathElementNode<?> path = (this.path == null ? null : this.path.validate(problems, state));
 		
 		if (!state.get().getVariables().has(name)) {
-			problems.addProblem(getCtx(), "Variable is not defined: " + name);
+			problems.addError(getCtx(), "Variable is not defined: " + name);
 			return null;
 		}
 		
@@ -74,7 +74,7 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 		Type endType = PathUtils.getEndType(varType, filter, path);
 		Type valueType = value.getType();
 		if (!endType.isSuperSetOf(valueType)) {
-			problems.addProblem(this.value.getCtx(), "Doesn't fit into type '" + endType.getTypeString() + "': " + valueType.getTypeString());
+			problems.addError(this.value.getCtx(), "Doesn't fit into type '" + endType.getTypeString() + "': " + valueType.getTypeString());
 			return null;
 		}
 		

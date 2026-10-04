@@ -50,9 +50,9 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		Type rightType = rightExpr.getType();
 		
 		if (leftType.isAny())
-			problems.addProblem(getCtx(), "Type of left operand is unknown");
+			problems.addError(getCtx(), "Type of left operand is unknown");
 		if (rightType.isAny())
-			problems.addProblem(getCtx(), "Type of right operand is unknown");
+			problems.addError(getCtx(), "Type of right operand is unknown");
 		if (leftType.isAny() || rightType.isAny())
 			return null;
 		
@@ -61,16 +61,16 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		
 		if (op == BinaryOperator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString())) {
 			if (leftPrimitiveType.isComplex())
-				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + leftPrimitiveType.getTypeString());
+				problems.addError(getCtx(), "Cannot concat complex type with string: " + leftPrimitiveType.getTypeString());
 			if (rightPrimitiveType.isComplex())
-				problems.addProblem(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
+				problems.addError(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
 			if (leftPrimitiveType.isComplex() || rightPrimitiveType.isComplex())
 				return null;
 			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
 		}
 		
 		if (leftPrimitiveType != rightPrimitiveType) {
-			problems.addProblem(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());
+			problems.addError(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());
 			return null;
 		}
 		
@@ -79,17 +79,17 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				if (!inputType.isNumber()) {
-					problems.addProblem(getCtx(), "Not a number type: " + inputType.getTypeString());
+					problems.addError(getCtx(), "Not a number type: " + inputType.getTypeString());
 					return null;
 				}
 				if (inputType.isBigNumber()) {
-					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
+					problems.addError(getCtx(), "Cannot accurately calculate with number type: " + inputType.getTypeString());
 					return null;
 				}
 			}
 			case AND, OR -> {
 				if (!inputType.isLikeBool()) {
-					problems.addProblem(getCtx(), "Not a boolean type: " + inputType.getTypeString());
+					problems.addError(getCtx(), "Not a boolean type: " + inputType.getTypeString());
 					return null;
 				}
 			}

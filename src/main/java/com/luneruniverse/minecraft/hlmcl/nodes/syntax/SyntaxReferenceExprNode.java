@@ -30,7 +30,7 @@ public class SyntaxReferenceExprNode extends SyntaxExprNode<ValidReferenceExprNo
 	@Override
 	public ValidReferenceExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		if (!state.get().getVariables().has(name)) {
-			problems.addProblem(getCtx(), "Variable is not defined: " + name);
+			problems.addError(getCtx(), "Variable is not defined: " + name);
 			return null;
 		}
 		

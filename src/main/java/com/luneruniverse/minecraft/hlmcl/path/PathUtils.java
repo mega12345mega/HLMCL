@@ -16,12 +16,12 @@ public class PathUtils {
 	public static boolean validate(ProblemList problems, ParserRuleContext ctx, String rootName, Type rootType, ValidExprNode<?> filter, ValidPathElementNode<?> path) {
 		if (filter != null) {
 			if (filter.getType().isAny() || filter.getType().asPrimitive() != PrimitiveType.COMPOUND) {
-				problems.addProblem(filter.getSyntax().getCtx(), "Not a compound: " + filter.getType().getTypeString());
+				problems.addError(filter.getSyntax().getCtx(), "Not a compound: " + filter.getType().getTypeString());
 				return false;
 			}
 			
 			if (!PrimitiveType.COMPOUND.isRelatedTo(rootType)) {
-				problems.addProblem(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'compound', but there is a filter");
+				problems.addError(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'compound', but there is a filter");
 				return false;
 			}
 		}
@@ -33,7 +33,7 @@ public class PathUtils {
 							&& !PrimitiveType.BLIST.isRelatedTo(rootType)
 							&& !PrimitiveType.ILIST.isRelatedTo(rootType)
 							&& !PrimitiveType.LLIST.isRelatedTo(rootType)) {
-						problems.addProblem(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'list', 'blist', 'ilist', and 'llist', but it is followed by a list-targeting path element");
+						problems.addError(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'list', 'blist', 'ilist', and 'llist', but it is followed by a list-targeting path element");
 						return false;
 					}
 					
@@ -41,14 +41,14 @@ public class PathUtils {
 							|| PrimitiveType.ILIST.isSuperSetOf(rootType)
 							|| PrimitiveType.LLIST.isSuperSetOf(rootType)) {
 						if (!path.isValidArrayPath()) {
-							problems.addProblem(ctx, "Type of " + rootName + " is '" + rootType.getTypeString() + "', but it is not followed by exactly [<index>] or []");
+							problems.addError(ctx, "Type of " + rootName + " is '" + rootType.getTypeString() + "', but it is not followed by exactly [<index>] or []");
 							return false;
 						}
 					}
 				}
 				case COMPOUND -> {
 					if (!PrimitiveType.COMPOUND.isRelatedTo(rootType)) {
-						problems.addProblem(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'compound', but it is followed by a compound-targeting path element");
+						problems.addError(ctx, "Type of " + rootName + " ('" + rootType.getTypeString() + "') is unrelated to 'compound', but it is followed by a compound-targeting path element");
 						return false;
 					}
 				}

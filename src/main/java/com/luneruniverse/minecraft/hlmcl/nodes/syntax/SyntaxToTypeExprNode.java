@@ -41,7 +41,7 @@ public class SyntaxToTypeExprNode extends SyntaxExprNode<ValidToTypeExprNode> {
 		Type exprType = expr.getType();
 		
 		if (exprType.isAny()) {
-			problems.addProblem(getCtx(), "Type of argument is unknown");
+			problems.addError(getCtx(), "Type of argument is unknown");
 			return null;
 		}
 		
@@ -56,7 +56,7 @@ public class SyntaxToTypeExprNode extends SyntaxExprNode<ValidToTypeExprNode> {
 		if (type == PrimitiveType.STRING && !inputType.isComplex())
 			return new ValidToTypeExprNode(this, state.get(), type, expr);
 		
-		problems.addProblem(getCtx(), "Cannot convert type to '" + type.getTypeString() + "': " + inputType.getTypeString());
+		problems.addError(getCtx(), "Cannot convert type to '" + type.getTypeString() + "': " + inputType.getTypeString());
 		return null;
 	}
 	

@@ -45,14 +45,14 @@ public class SyntaxExprPathElementNode extends SyntaxPathElementNode<ValidPathEl
 			return null;
 		
 		if (key.getType().isAny()) {
-			problems.addProblem(this.key.getCtx(), "Type of key is unknown");
+			problems.addError(this.key.getCtx(), "Type of key is unknown");
 			return null;
 		}
 		
 		switch (key.getType().asPrimitive()) {
 			case BYTE, SHORT, INT, LONG -> {
 				if (filter != null) {
-					problems.addProblem(getCtx(), "List index path elements cannot have a compound filter");
+					problems.addError(getCtx(), "List index path elements cannot have a compound filter");
 					return null;
 				}
 				
@@ -61,7 +61,7 @@ public class SyntaxExprPathElementNode extends SyntaxPathElementNode<ValidPathEl
 			case STRING -> {
 				if (filter != null) {
 					if (filter.getType().isAny() || filter.getType().asPrimitive() != PrimitiveType.COMPOUND) {
-						problems.addProblem(this.filter.getCtx(), "Not a compound: " + filter.getType().getTypeString());
+						problems.addError(this.filter.getCtx(), "Not a compound: " + filter.getType().getTypeString());
 						return null;
 					}
 				}
@@ -70,14 +70,14 @@ public class SyntaxExprPathElementNode extends SyntaxPathElementNode<ValidPathEl
 			}
 			case COMPOUND -> {
 				if (filter != null) {
-					problems.addProblem(getCtx(), "List filter path elements cannot have an additional compound filter");
+					problems.addError(getCtx(), "List filter path elements cannot have an additional compound filter");
 					return null;
 				}
 				
 				return new ValidListFilterPathElementNode(this, state.get(), key);
 			}
 			default -> {
-				problems.addProblem(this.key.getCtx(), "Not an int-like, string, or compound type: " + key.getType().getTypeString());
+				problems.addError(this.key.getCtx(), "Not an int-like, string, or compound type: " + key.getType().getTypeString());
 				return null;
 			}
 		}

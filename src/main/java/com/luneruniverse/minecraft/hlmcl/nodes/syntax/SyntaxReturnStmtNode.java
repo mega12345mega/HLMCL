@@ -58,7 +58,7 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 			case EXIT -> {
 				Type valueType = value.getType();
 				if (valueType.isAny() || valueType.asPrimitive() != PrimitiveType.INT) {
-					problems.addProblem(this.value.getCtx(), "Not an int: " + value.getType().getTypeString());
+					problems.addError(this.value.getCtx(), "Not an int: " + value.getType().getTypeString());
 					return null;
 				}
 			}
@@ -66,34 +66,34 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 				Type returnType = state.get().getGlobal().getReturnType();
 				if (returnType == null) {
 					if (value != null) {
-						problems.addProblem(this.value.getCtx(), "Void functions cannot return a value");
+						problems.addError(this.value.getCtx(), "Void functions cannot return a value");
 						return null;
 					}
 				} else {
 					if (value == null) {
-						problems.addProblem(getCtx(), "Missing return value for function with return type '" + returnType.getTypeString() + "'");
+						problems.addError(getCtx(), "Missing return value for function with return type '" + returnType.getTypeString() + "'");
 						return null;
 					}
 					if (!returnType.isSuperSetOf(value.getType())) {
-						problems.addProblem(this.value.getCtx(), "Doesn't fit into type '" + returnType.getTypeString() + "': " + value.getType().getTypeString());
+						problems.addError(this.value.getCtx(), "Doesn't fit into type '" + returnType.getTypeString() + "': " + value.getType().getTypeString());
 						return null;
 					}
 				}
 			}
 			case DONE, NEXT -> {
 				if (state.get().getLoopType() == LoopType.NONE) {
-					problems.addProblem(getCtx(), "Not allowed outside loop");
+					problems.addError(getCtx(), "Not allowed outside loop");
 					return null;
 				}
 			}
 			case REDO -> {
 				switch (state.get().getLoopType()) {
 					case NONE -> {
-						problems.addProblem(getCtx(), "Not allowed outside for loop");
+						problems.addError(getCtx(), "Not allowed outside for loop");
 						return null;
 					}
 					case WHILE -> {
-						problems.addProblem(getCtx(), "Not allowed inside while loop");
+						problems.addError(getCtx(), "Not allowed inside while loop");
 						return null;
 					}
 					case FOR -> {}

@@ -42,7 +42,7 @@ public class SyntaxUnaryExprNode extends SyntaxExprNode<ValidUnaryExprNode> {
 		Type exprType = expr.getType();
 		
 		if (exprType.isAny()) {
-			problems.addProblem(getCtx(), "Type of operand is unknown");
+			problems.addError(getCtx(), "Type of operand is unknown");
 			return null;
 		}
 		
@@ -51,17 +51,17 @@ public class SyntaxUnaryExprNode extends SyntaxExprNode<ValidUnaryExprNode> {
 		switch (op) {
 			case NEGATE -> {
 				if (!type.isNumber()) {
-					problems.addProblem(getCtx(), "Not a number type: " + type.getTypeString());
+					problems.addError(getCtx(), "Not a number type: " + type.getTypeString());
 					return null;
 				}
 				if (type.isBigNumber()) {
-					problems.addProblem(getCtx(), "Cannot accurately calculate with number type: " + type.getTypeString());
+					problems.addError(getCtx(), "Cannot accurately calculate with number type: " + type.getTypeString());
 					return null;
 				}
 			}
 			case NOT -> {
 				if (!type.isLikeBool()) {
-					problems.addProblem(getCtx(), "Not a boolean type: " + type.getTypeString());
+					problems.addError(getCtx(), "Not a boolean type: " + type.getTypeString());
 					return null;
 				}
 			}

@@ -46,7 +46,7 @@ public class SyntaxIfStmtNode extends SyntaxStmtNode<ValidIfStmtNode> {
 		
 		Type conditionType = condition.getType();
 		if (conditionType.isAny() || conditionType.asPrimitive() != PrimitiveType.BOOL) {
-			problems.addProblem(this.condition.getCtx(), "Not a bool: " + conditionType.getTypeString());
+			problems.addError(this.condition.getCtx(), "Not a bool: " + conditionType.getTypeString());
 			return null;
 		}
 		

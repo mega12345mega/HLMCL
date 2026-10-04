@@ -29,7 +29,7 @@ public class SyntaxRootElement extends SyntaxElement<ValidRootElement, GlobalLis
 		boolean valid = true;
 		for (SyntaxGlobal<?, ?> global : globals) {
 			if (!global.getGlobal().addToList(state)) {
-				problems.addProblem(global.getCtx(), "Duplicate global");
+				problems.addError(global.getCtx(), "Duplicate global");
 				valid = false;
 			}
 		}

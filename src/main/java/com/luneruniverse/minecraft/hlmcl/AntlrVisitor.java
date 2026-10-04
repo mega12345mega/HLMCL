@@ -195,7 +195,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		
 		Type type = Type.forTypeString(ctx.type.getText());
 		if (type == null) {
-			problems.addProblem(ctx.type, "Unknown type");
+			problems.addError(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
 		}
 		
@@ -218,7 +218,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			} else {
 				returnType = Type.forTypeString(returnTypeStr);
 				if (returnType == null) {
-					problems.addProblem(ctx.return_type, "Unknown type");
+					problems.addError(ctx.return_type, "Unknown type");
 					returnType = AnyType.INSTANCE;
 				}
 			}
@@ -230,7 +230,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		for (int i = (entrypoint ? 1 : 2); i < ctx.IDENTIFIER().size(); i += 2) {
 			Type paramType = Type.forTypeString(ctx.IDENTIFIER().get(i).getText());
 			if (paramType == null) {
-				problems.addProblem(ctx.IDENTIFIER().get(i).getSymbol(), "Unknown type");
+				problems.addError(ctx.IDENTIFIER().get(i).getSymbol(), "Unknown type");
 				paramType = AnyType.INSTANCE;
 			}
 			
@@ -244,7 +244,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			if (entrypoint)
 				tags.add(visitMcIdentifier(tag));
 			else
-				problems.addProblem(tag, "Only entrypoints can have function tags");
+				problems.addError(tag, "Only entrypoints can have function tags");
 		}
 		
 		SyntaxStmtNode<?> body = visitStmt(ctx.body);
@@ -317,7 +317,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxExprNode<?> value;
 		
 		if (type == null) {
-			problems.addProblem(ctx.type, "Unknown type");
+			problems.addError(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
 		}
 		
@@ -495,7 +495,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		Type type = Type.forTypeString(ctx.type.getText());
 		
 		if (type == null) {
-			problems.addProblem(ctx.type, "Unknown type");
+			problems.addError(ctx.type, "Unknown type");
 			return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(false));
 		}
 		
@@ -510,7 +510,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		Type type = Type.forTypeString(ctx.type.getText());
 		
 		if (type == null) {
-			problems.addProblem(ctx.type, "Unknown type");
+			problems.addError(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
 		}
 		
@@ -524,7 +524,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	public SyntaxExprNode<?> visitSpecifyTypeExpr(SpecifyTypeExprContext ctx) {
 		Type type = Type.forTypeString(ctx.type.getText());
 		if (type == null) {
-			problems.addProblem(ctx.type, "Unknown type");
+			problems.addError(ctx.type, "Unknown type");
 			type = AnyType.INSTANCE;
 		}
 		
@@ -577,7 +577,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				case "B", "b" -> type = PrimitiveType.BLIST;
 				case "I", "i" -> type = PrimitiveType.ILIST;
 				case "L", "l" -> type = PrimitiveType.LLIST;
-				default -> problems.addProblem(ctx.type, "Unknown array type");
+				default -> problems.addError(ctx.type, "Unknown array type");
 			}
 		}
 		
@@ -747,13 +747,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				case IntTag intTag -> newNumberTag.apply(asNumber.apply(intTag));
 				case LongTag longTag -> newNumberTag.apply(asNumber.apply(longTag));
 				default -> {
-					problems.addProblem(snbt, "Not an int-like number");
+					problems.addError(snbt, "Not an int-like number");
 					yield null;
 				}
 			};
 			
 			if (castedTag != null && tag.asNumberTag().asLong() != castedTag.asLong())
-				problems.addProblem(snbt, "Out of range of " + typeName);
+				problems.addError(snbt, "Out of range of " + typeName);
 			
 			if (castedTag == null)
 				array.add(newNumberTag.apply(asNumber.apply(new ByteTag())));
@@ -806,7 +806,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			try {
 				value = Byte.parseByte(str);
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Byte is out of range");
+				problems.addError(ctx, "Byte is out of range");
 				return new ByteTag();
 			}
 			return new ByteTag(value);
@@ -817,7 +817,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			try {
 				value = Short.parseShort(str);
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Short is out of range");
+				problems.addError(ctx, "Short is out of range");
 				return new ShortTag();
 			}
 			return new ShortTag(value);
@@ -828,7 +828,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			try {
 				value = Long.parseLong(str);
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Long is out of range");
+				problems.addError(ctx, "Long is out of range");
 				return new LongTag();
 			}
 			return new LongTag(value);
@@ -840,7 +840,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			try {
 				value = Integer.parseInt(str);
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Integer is out of range");
+				problems.addError(ctx, "Integer is out of range");
 				return new IntTag();
 			}
 			return new IntTag(value);
@@ -860,7 +860,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				if (!Float.isFinite(value))
 					throw new NumberFormatException();
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Float is out of range");
+				problems.addError(ctx, "Float is out of range");
 				return new FloatTag();
 			}
 			return new FloatTag(value);
@@ -874,7 +874,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				if (!Double.isFinite(value))
 					throw new NumberFormatException();
 			} catch (NumberFormatException e) {
-				problems.addProblem(ctx, "Double is out of range");
+				problems.addError(ctx, "Double is out of range");
 				return new DoubleTag();
 			}
 			return new DoubleTag(value);
@@ -939,7 +939,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			}
 			
 			if (i == chars.length - 1) {
-				problems.addProblem(
+				problems.addError(
 						token.getLine(),
 						token.getCharPositionInLine() + startOffset + i,
 						1,
@@ -970,7 +970,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					};
 					
 					if (i + numDigits >= chars.length) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								raw.length() - sequenceStartIndex - 1,
@@ -982,7 +982,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					try {
 						codePoint = HexFormat.fromHexDigits(raw.substring(sequenceStartIndex + 2, sequenceStartIndex + 2 + numDigits));
 					} catch (IllegalArgumentException e) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 2,
 								numDigits,
@@ -993,7 +993,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					i = sequenceStartIndex + 1 + numDigits;
 					
 					if (!Character.isValidCodePoint(codePoint)) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 2,
 								numDigits,
@@ -1005,7 +1005,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				}
 				case 'N' -> {
 					if (i == chars.length - 1) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								2,
@@ -1014,7 +1014,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					}
 					
 					if (chars[i + 1] != '{') {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								2,
@@ -1025,7 +1025,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					int closeCurlyIndex = raw.indexOf('}', i);
 					
 					if (closeCurlyIndex == -1) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								raw.length() - sequenceStartIndex - 1,
@@ -1034,7 +1034,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					}
 					
 					if (closeCurlyIndex == sequenceStartIndex + 3) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 								4,
@@ -1047,7 +1047,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					try {
 						builder.append(Character.toString(Character.codePointOf(raw.substring(sequenceStartIndex + 3, closeCurlyIndex))));
 					} catch (IllegalArgumentException e) {
-						problems.addProblem(
+						problems.addError(
 								token.getLine(),
 								token.getCharPositionInLine() + startOffset + sequenceStartIndex + 3,
 								closeCurlyIndex - sequenceStartIndex - 3,
@@ -1055,7 +1055,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 					}
 				}
 				default -> {
-					problems.addProblem(
+					problems.addError(
 							token.getLine(),
 							token.getCharPositionInLine() + startOffset + sequenceStartIndex,
 							2,

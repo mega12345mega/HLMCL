@@ -54,21 +54,21 @@ public class SyntaxListExprNode extends SyntaxExprNode<ValidListExprNode> {
 				case LIST -> {}
 				case BLIST -> {
 					if (entry.getType().isAny() || entry.getType().asPrimitive() != PrimitiveType.BYTE) {
-						problems.addProblem(syntaxEntry.getCtx(), "Not a byte: " + entry.getType().getTypeString());
+						problems.addError(syntaxEntry.getCtx(), "Not a byte: " + entry.getType().getTypeString());
 						valid = false;
 						continue entryLoop;
 					}
 				}
 				case ILIST -> {
 					if (entry.getType().isAny() || entry.getType().asPrimitive() != PrimitiveType.INT) {
-						problems.addProblem(syntaxEntry.getCtx(), "Not an int: " + entry.getType().getTypeString());
+						problems.addError(syntaxEntry.getCtx(), "Not an int: " + entry.getType().getTypeString());
 						valid = false;
 						continue entryLoop;
 					}
 				}
 				case LLIST -> {
 					if (entry.getType().isAny() || entry.getType().asPrimitive() != PrimitiveType.LONG) {
-						problems.addProblem(syntaxEntry.getCtx(), "Not a long: " + entry.getType().getTypeString());
+						problems.addError(syntaxEntry.getCtx(), "Not a long: " + entry.getType().getTypeString());
 						valid = false;
 						continue entryLoop;
 					}

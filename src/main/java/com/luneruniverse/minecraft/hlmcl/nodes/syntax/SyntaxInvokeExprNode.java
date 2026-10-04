@@ -43,7 +43,7 @@ public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
 		if (state.get().getGlobals().hasFunction(this.target)) {
 			target = state.get().getGlobals().getFunction(this.target);
 		} else {
-			problems.addProblem(getCtx(), "Function is not defined");
+			problems.addError(getCtx(), "Function is not defined");
 			target = null;
 			valid = false;
 		}
@@ -58,7 +58,7 @@ public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
 			} else if (target != null) {
 				Type paramType = target.getParams().get(i).type();
 				if (!paramType.isSuperSetOf(arg.getType())) {
-					problems.addProblem(arg.getSyntax().getCtx(), "Doesn't fit into type '" + paramType.getTypeString() + "': " + arg.getType().getTypeString());
+					problems.addError(arg.getSyntax().getCtx(), "Doesn't fit into type '" + paramType.getTypeString() + "': " + arg.getType().getTypeString());
 					valid = false;
 				}
 			}

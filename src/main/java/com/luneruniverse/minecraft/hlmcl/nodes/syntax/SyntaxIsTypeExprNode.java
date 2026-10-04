@@ -38,7 +38,7 @@ public class SyntaxIsTypeExprNode extends SyntaxExprNode<ValidIsTypeExprNode> {
 			return null;
 		
 		if (!type.isRelatedTo(expr.getType())) {
-			problems.addProblem(getCtx(), "Type of argument is unrelated to '" + type.getTypeString() + "': " + expr.getType().getTypeString());
+			problems.addError(getCtx(), "Type of argument is unrelated to '" + type.getTypeString() + "': " + expr.getType().getTypeString());
 			return null;
 		}
 		

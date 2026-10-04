@@ -101,12 +101,13 @@ public class HLMCL {
 		
 		HLMCL hlmcl = new HLMCL(code, options.build());
 		
-		if (!hlmcl.compile()) {
-			System.err.println(hlmcl.getNiceProblemsString());
-			return;
-		}
+		boolean compiled = hlmcl.compile();
 		
-		hlmcl.writeDatapack(directory, description);
+		if (!hlmcl.getProblems().isEmpty())
+			System.out.println(hlmcl.getProblems().toNiceString());
+		
+		if (compiled)
+			hlmcl.writeDatapack(directory, description);
 	}
 	
 	private final Code code;
@@ -125,18 +126,14 @@ public class HLMCL {
 		this.problems = new ProblemList(this.code);
 	}
 	
-	public boolean hasProblems() {
-		return !problems.isEmpty();
-	}
-	
-	public String getNiceProblemsString() {
-		return problems.toNiceString();
+	public ProblemList getProblems() {
+		return problems;
 	}
 	
 	public boolean antlrParse() {
 		if (rootCtx != null)
 			return true;
-		if (!problems.isEmpty())
+		if (problems.hasError())
 			return false;
 		
 		HLMCLLexer lexer = new HLMCLLexer(CharStreams.fromString(code.getCode()));
@@ -150,7 +147,7 @@ public class HLMCL {
 		
 		HLMCLParser.RootContext rootCtx = parser.root();
 		
-		if (!problems.isEmpty())
+		if (problems.hasError())
 			return false;
 		
 		this.rootCtx = rootCtx;
@@ -172,12 +169,12 @@ public class HLMCL {
 	public boolean hlmclParse() {
 		if (syntaxRoot != null)
 			return true;
-		if (!antlrParse() || !problems.isEmpty())
+		if (!antlrParse() || problems.hasError())
 			return false;
 		
 		SyntaxRootElement root = new AntlrVisitor(problems).visitRoot(rootCtx);
 		
-		if (!problems.isEmpty())
+		if (problems.hasError())
 			return false;
 		
 		syntaxRoot = root;
@@ -187,14 +184,14 @@ public class HLMCL {
 	public boolean validate() {
 		if (validRoot != null)
 			return true;
-		if (!hlmclParse() || !problems.isEmpty())
+		if (!hlmclParse() || problems.hasError())
 			return false;
 		
 		ValidRootElement root = syntaxRoot.validate(problems, new GlobalList());
-		if (root == null && problems.isEmpty())
-			problems.addProblem(rootCtx, "Failed to validate for an unknown reason");
+		if (root == null && !problems.hasError())
+			problems.addError(rootCtx, "Failed to validate for an unknown reason");
 		
-		if (!problems.isEmpty())
+		if (problems.hasError())
 			return false;
 		
 		validRoot = root;
@@ -204,7 +201,7 @@ public class HLMCL {
 	public boolean simplify() {
 		if (simplifiedRoot != null)
 			return true;
-		if (!validate() || !problems.isEmpty())
+		if (!validate() || problems.hasError())
 			return false;
 		
 		if (!options.simplify()) {
@@ -219,7 +216,7 @@ public class HLMCL {
 	public boolean compile() {
 		if (datapack != null)
 			return true;
-		if (!simplify() || !problems.isEmpty())
+		if (!simplify() || problems.hasError())
 			return false;
 		
 		datapack = new DatapackOutput(options.namespace());

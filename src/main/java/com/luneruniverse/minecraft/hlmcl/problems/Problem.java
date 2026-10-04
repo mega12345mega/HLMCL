@@ -5,22 +5,28 @@ import com.luneruniverse.minecraft.hlmcl.CodePosition;
 
 public class Problem {
 	
+	private final ProblemLevel level;
 	private final CodePosition startPos;
 	private final CodePosition endPos;
 	private final String msg;
 	private final Throwable cause;
 	
-	public Problem(CodePosition startPos, CodePosition endPos, String msg, Throwable cause) {
+	public Problem(ProblemLevel level, CodePosition startPos, CodePosition endPos, String msg, Throwable cause) {
 		if (startPos.index() >= endPos.index())
 			throw new IllegalArgumentException("Problem must cover at least 1 character");
 		
+		this.level = level;
 		this.startPos = startPos;
 		this.endPos = endPos;
 		this.msg = msg;
 		this.cause = cause;
 	}
-	public Problem(CodePosition startPos, CodePosition endPos, String msg) {
-		this(startPos, endPos, msg, null);
+	public Problem(ProblemLevel level, CodePosition startPos, CodePosition endPos, String msg) {
+		this(level, startPos, endPos, msg, null);
+	}
+	
+	public ProblemLevel getLevel() {
+		return level;
 	}
 	
 	public CodePosition getStartPos() {
@@ -41,6 +47,9 @@ public class Problem {
 	
 	public String toNiceString(Code code) {
 		StringBuilder output = new StringBuilder();
+		
+		output.append(level.toColoredString());
+		output.append(": ");
 		
 		output.append(msg);
 		output.append('\n');

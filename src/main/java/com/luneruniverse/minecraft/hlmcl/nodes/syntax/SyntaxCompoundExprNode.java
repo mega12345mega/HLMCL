@@ -50,7 +50,7 @@ public class SyntaxCompoundExprNode extends SyntaxExprNode<ValidCompoundExprNode
 			}
 			
 			if (key.getType().isAny() || key.getType().asPrimitive() != PrimitiveType.STRING) {
-				problems.addProblem(entry.getKey().getCtx(), "Not a string: " + key.getType().getTypeString());
+				problems.addError(entry.getKey().getCtx(), "Not a string: " + key.getType().getTypeString());
 				valid = false;
 				continue;
 			}
