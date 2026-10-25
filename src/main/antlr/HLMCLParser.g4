@@ -67,8 +67,8 @@ selector:
 	| mcSelector # McSelectorAlt
 	;
 mcSelector:
-	START_BLOCK_SELECTOR x_type=RELATIVE_BLOCK_COORD? x=expr y_type=RELATIVE_BLOCK_COORD? y=expr z_type=RELATIVE_BLOCK_COORD? z=expr (rootPathElement chainedPathElement*)? # BlockSelector
-	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) (rootPathElement chainedPathElement*)? # StorageSelector
+	START_BLOCK_SELECTOR x_type=RELATIVE_BLOCK_COORD? x=expr y_type=RELATIVE_BLOCK_COORD? y=expr z_type=RELATIVE_BLOCK_COORD? z=expr rootPathElement chainedPathElement* # BlockSelector
+	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) rootPathElement chainedPathElement* # StorageSelector
 	;
 
 rootPathElement:
@@ -114,4 +114,4 @@ snbtString:
 
 snbtCompound: SNBT_OPEN_COMPOUND (snbtString SNBT_COLON snbt (SNBT_COMMA snbtString SNBT_COLON snbt)* SNBT_COMMA?)? SNBT_CLOSE_COMPOUND;
 
-mcIdentifier: (namespace=IDENTIFIER COLON)? name=IDENTIFIER;
+mcIdentifier: (namespace=IDENTIFIER COLON)? IDENTIFIER (DIVIDE IDENTIFIER)*;

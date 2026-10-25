@@ -655,8 +655,6 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxExprNode<?> z = visitExpr(ctx.z);
 		
 		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement());
-		if (path == null)
-			path = new SyntaxRootFilterPathElementNode(ctx, new SyntaxLiteralExprNode<>(ctx, PrimitiveType.COMPOUND, new CompoundTag()));
 		
 		return new SyntaxBlockSelectorNode(ctx, xType, x, yType, y, zType, z, path);
 	}
@@ -680,8 +678,6 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			identifier = visitExpr(ctx.expr());
 		
 		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement());
-		if (path == null)
-			path = new SyntaxRootFilterPathElementNode(ctx, new SyntaxLiteralExprNode<>(ctx, PrimitiveType.COMPOUND, new CompoundTag()));
 		
 		return new SyntaxStorageSelectorNode(ctx, identifier, path);
 	}
@@ -931,7 +927,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public Identifier visitMcIdentifier(McIdentifierContext ctx) {
-		return new Identifier(ctx.namespace == null ? "minecraft" : ctx.namespace.getText(), ctx.name.getText());
+		String namespace = (ctx.namespace == null ? "minecraft" : ctx.namespace.getText());
+		String path = ctx.IDENTIFIER().stream().skip(ctx.namespace == null ? 0 : 1)
+				.map(TerminalNode::getText).reduce((a, b) -> a + "/" + b).get();
+		return new Identifier(namespace, path);
 	}
 	
 	private NumberTag parseIntLike(ParserRuleContext ctx, String str) {
