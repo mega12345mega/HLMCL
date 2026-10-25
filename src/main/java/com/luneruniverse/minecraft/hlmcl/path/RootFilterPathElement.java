@@ -8,11 +8,11 @@ import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 /**
  * Doesn't allow modifying; see MC-161555 and MC-268393
  */
-public class RootCompoundFilterPathElement implements PathElement {
+public class RootFilterPathElement implements PathElement {
 	
 	private final CompoundTag filter;
 	
-	public RootCompoundFilterPathElement(CompoundTag filter) {
+	public RootFilterPathElement(CompoundTag filter) {
 		this.filter = filter;
 	}
 	

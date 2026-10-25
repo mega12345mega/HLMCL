@@ -19,13 +19,21 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockSelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BoolSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainableExprAltContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainableExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedCompoundKeyPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedExprPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedListEntriesPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundKeyPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
@@ -53,24 +61,33 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McIdentifierContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorAltContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NextStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathFilterContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootCompoundKeyPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootExprPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootFilterPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootListEntriesPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtStringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StorageSelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
@@ -78,6 +95,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnquotedStringSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableGlobalContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableSelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
@@ -127,10 +145,14 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxReturnStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxRootFilterPathElementNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSelectorExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxUnaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxVariableSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxWhileStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
@@ -351,9 +373,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxAssignmentExprNode visitIncrementExpr(IncrementExprContext ctx) {
-		String name = ctx.IDENTIFIER().getText();
-		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
-		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
+		SyntaxSelectorNode<?> selector = visitSelector(ctx.selector());
 		
 		BinaryOperator op = switch (ctx.op.getType()) {
 			case HLMCLParser.INCREMENT -> BinaryOperator.ADD;
@@ -361,13 +381,9 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		};
 		
-		SyntaxExprNode<?> reference = new SyntaxReferenceExprNode(ctx, name);
-		if (filter != null || path != null)
-			reference = new SyntaxPathExprNode(ctx, reference, filter, path);
-		
 		SyntaxLiteralExprNode<?> one = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag(1));
 		
-		return new SyntaxAssignmentExprNode(ctx, name, filter, path, new SyntaxBinaryExprNode(ctx, op, reference, one));
+		return new SyntaxAssignmentExprNode(ctx, selector, new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector), one));
 	}
 	
 	@Override
@@ -437,9 +453,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxAssignmentExprNode visitAssignmentExpr(AssignmentExprContext ctx) {
-		String name = ctx.IDENTIFIER().getText();
-		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
-		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
+		SyntaxSelectorNode<?> selector = visitSelector(ctx.selector());
 		
 		SyntaxExprNode<?> right = visitExpr(ctx.expr());
 		SyntaxExprNode<?> value;
@@ -457,25 +471,36 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 			};
 			
-			SyntaxExprNode<?> reference = new SyntaxReferenceExprNode(ctx, name);
-			if (filter != null || path != null)
-				reference = new SyntaxPathExprNode(ctx, reference, filter, path);
-			value = new SyntaxBinaryExprNode(ctx, op, reference, right);
+			value = new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector), right);
 		}
 		
-		return new SyntaxAssignmentExprNode(ctx, name, filter, path, value);
+		return new SyntaxAssignmentExprNode(ctx, selector, value);
+	}
+	
+	@Override
+	public SyntaxExprNode<?> visitChainableExprAlt(ChainableExprAltContext ctx) {
+		return visitChainableExpr(ctx.chainableExpr());
+	}
+	
+	public SyntaxExprNode<?> visitChainableExpr(ChainableExprContext ctx) {
+		return (SyntaxExprNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxSelectorExprNode visitMcSelectorExpr(McSelectorExprContext ctx) {
+		return new SyntaxSelectorExprNode(ctx, visitMcSelector(ctx.mcSelector()));
 	}
 	
 	@Override
 	public SyntaxPathExprNode visitFilterExpr(FilterExprContext ctx) {
-		return new SyntaxPathExprNode(ctx, visitExpr(ctx.expr()),
-				visitPathFilter(ctx.pathFilter()), visitPathElements(ctx, ctx.pathElement()));
+		return new SyntaxPathExprNode(ctx, visitChainableExpr(ctx.chainableExpr()),
+				visitPathFilter(ctx.pathFilter()), visitPathElements(ctx, null, ctx.chainedPathElement()));
 	}
 	
 	@Override
 	public SyntaxExprNode<?> visitAtomExpr(AtomExprContext ctx) {
 		SyntaxExprNode<?> expr = visitAtom(ctx.atom());
-		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.pathElement());
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, null, ctx.chainedPathElement());
 		if (path == null)
 			return expr;
 		return new SyntaxPathExprNode(ctx, expr, null, path);
@@ -593,33 +618,112 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return visitLiteral(ctx.literal());
 	}
 	
-	private SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, List<PathElementContext> antlrElements) {
-		if (antlrElements.isEmpty()) {
+	public SyntaxSelectorNode<?> visitSelector(SelectorContext ctx) {
+		return (SyntaxSelectorNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxVariableSelectorNode visitVariableSelector(VariableSelectorContext ctx) {
+		String name = ctx.IDENTIFIER().getText();
+		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, null, ctx.chainedPathElement());
+		
+		return new SyntaxVariableSelectorNode(ctx, name, filter, path);
+	}
+	
+	@Override
+	public SyntaxSelectorNode<?> visitMcSelectorAlt(McSelectorAltContext ctx) {
+		return visitMcSelector(ctx.mcSelector());
+	}
+	
+	public SyntaxSelectorNode<?> visitMcSelector(McSelectorContext ctx) {
+		return (SyntaxSelectorNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public Object visitBlockSelector(BlockSelectorContext ctx) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	
+	@Override
+	public Object visitStorageSelector(StorageSelectorContext ctx) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	
+	public SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, RootPathElementContext rootElement, List<ChainedPathElementContext> chainedElements) {
+		int numElements = (rootElement == null ? 0 : 1) + chainedElements.size();
+		if (numElements == 0) {
 			return null;
-		} else if (antlrElements.size() == 1) {
-			return visitPathElement(antlrElements.get(0));
+		} else if (numElements == 1) {
+			if (rootElement != null)
+				return visitRootPathElement(rootElement);
+			return visitChainedPathElement(chainedElements.get(0));
 		} else {
-			List<SyntaxPathElementNode<?>> elements = new ArrayList<>();
-			for (PathElementContext element : antlrElements)
-				elements.add(visitPathElement(element));
+			List<SyntaxPathElementNode<?>> elements = new ArrayList<>(numElements);
+			if (rootElement != null)
+				elements.add(visitRootPathElement(rootElement));
+			for (ChainedPathElementContext element : chainedElements)
+				elements.add(visitChainedPathElement(element));
 			return new SyntaxConcatPathElementNode(ctx, elements);
 		}
 	}
 	
-	private SyntaxPathElementNode<?> visitPathElement(PathElementContext ctx) {
+	public SyntaxPathElementNode<?> visitRootPathElement(RootPathElementContext ctx) {
 		return (SyntaxPathElementNode<?>) ctx.accept(this);
 	}
 	
 	@Override
-	public SyntaxExprPathElementNode visitExprPathElement(ExprPathElementContext ctx) {
-		SyntaxExprNode<?> key;
-		if (ctx.IDENTIFIER() != null)
-			key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(ctx.IDENTIFIER().getText()));
-		else
-			key = visitExpr(ctx.expr());
-		
+	public SyntaxRootFilterPathElementNode visitRootFilterPathElement(RootFilterPathElementContext ctx) {
+		return new SyntaxRootFilterPathElementNode(ctx, visitPathFilter(ctx.pathFilter()));
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitRootCompoundKeyPathElement(RootCompoundKeyPathElementContext ctx) {
+		return visitCompoundKeyPathElement(ctx.compoundKeyPathElement());
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitRootExprPathElement(RootExprPathElementContext ctx) {
+		return visitExprPathElement(ctx.exprPathElement());
+	}
+	
+	@Override
+	public SyntaxListEntriesPathElementNode visitRootListEntriesPathElement(RootListEntriesPathElementContext ctx) {
+		return visitListEntriesPathElement(ctx.listEntriesPathElement());
+	}
+	
+	public SyntaxPathElementNode<?> visitChainedPathElement(ChainedPathElementContext ctx) {
+		return (SyntaxPathElementNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitChainedCompoundKeyPathElement(ChainedCompoundKeyPathElementContext ctx) {
+		return visitCompoundKeyPathElement(ctx.compoundKeyPathElement());
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitChainedExprPathElement(ChainedExprPathElementContext ctx) {
+		return visitExprPathElement(ctx.exprPathElement());
+	}
+	
+	@Override
+	public SyntaxListEntriesPathElementNode visitChainedListEntriesPathElement(ChainedListEntriesPathElementContext ctx) {
+		return visitListEntriesPathElement(ctx.listEntriesPathElement());
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitCompoundKeyPathElement(CompoundKeyPathElementContext ctx) {
+		SyntaxExprNode<?> key = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(ctx.IDENTIFIER().getText()));
 		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
-		
+		return new SyntaxExprPathElementNode(ctx, key, filter);
+	}
+	
+	@Override
+	public SyntaxExprPathElementNode visitExprPathElement(ExprPathElementContext ctx) {
+		SyntaxExprNode<?> key = visitExpr(ctx.expr());
+		SyntaxExprNode<?> filter = (ctx.pathFilter() == null ? null : visitPathFilter(ctx.pathFilter()));
 		return new SyntaxExprPathElementNode(ctx, key, filter);
 	}
 	

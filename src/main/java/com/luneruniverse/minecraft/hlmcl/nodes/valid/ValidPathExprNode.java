@@ -1,8 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
@@ -82,15 +82,13 @@ public class ValidPathExprNode extends ValidExprNode<Tag> {
 	
 	@Override
 	public List<ValidSideEffectExprNode<?>> getSideEffects() {
-		Stream<ValidSideEffectExprNode<?>> sideEffects;
-		if (filter == null)
-			sideEffects = path.getSideEffects().stream();
-		else if (path == null)
-			sideEffects = filter.getSideEffects().stream();
-		else
-			sideEffects = Stream.concat(filter.getSideEffects().stream(), path.getSideEffects().stream());
-		
-		return Stream.concat(expr.getSideEffects().stream(), sideEffects).toList();
+		List<ValidSideEffectExprNode<?>> output = new ArrayList<>();
+		output.addAll(expr.getSideEffects());
+		if (filter != null)
+			output.addAll(filter.getSideEffects());
+		if (path != null)
+			output.addAll(path.getSideEffects());
+		return output;
 	}
 	
 	@Override

@@ -32,16 +32,21 @@ stmt:
 	;
 
 expr:
-	op=(INCREMENT | DECREMENT) IDENTIFIER pathFilter? pathElement* # IncrementExpr
+	op=(INCREMENT | DECREMENT) selector # IncrementExpr
 	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
 	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
 	| left=expr (((EQUALS | NOT | LESS_THAN | GREATER_THAN) EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
-	| IDENTIFIER pathFilter? pathElement* op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
-	| expr pathFilter pathElement* # FilterExpr
-	| atom pathElement* # AtomExpr
+	| selector op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
+	| chainableExpr # ChainableExprAlt
+	;
+
+chainableExpr:
+	mcSelector # McSelectorExpr
+	| chainableExpr pathFilter chainedPathElement* # FilterExpr
+	| atom chainedPathElement* # AtomExpr
 	;
 
 atom:
@@ -57,10 +62,29 @@ atom:
 	| literal # LiteralExpr
 	;
 
-pathElement:
-	(PERIOD IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE) pathFilter? # ExprPathElement
-	| OPEN_SQUARE CLOSE_SQUARE # ListEntriesPathElement
+selector:
+	IDENTIFIER pathFilter? chainedPathElement* # VariableSelector
+	| mcSelector # McSelectorAlt
 	;
+mcSelector:
+	START_BLOCK_SELECTOR RELATIVE_BLOCK_POS? expr RELATIVE_BLOCK_POS? expr RELATIVE_BLOCK_POS? expr (rootPathElement chainedPathElement*)? # BlockSelector
+	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) (rootPathElement chainedPathElement*)? # StorageSelector
+	;
+
+rootPathElement:
+	pathFilter # RootFilterPathElement
+	| compoundKeyPathElement # RootCompoundKeyPathElement
+	| exprPathElement # RootExprPathElement
+	| listEntriesPathElement # RootListEntriesPathElement
+	;
+chainedPathElement:
+	PERIOD compoundKeyPathElement # ChainedCompoundKeyPathElement
+	| exprPathElement # ChainedExprPathElement
+	| listEntriesPathElement # ChainedListEntriesPathElement
+	;
+compoundKeyPathElement: IDENTIFIER pathFilter?;
+exprPathElement: OPEN_SQUARE expr CLOSE_SQUARE pathFilter?;
+listEntriesPathElement: OPEN_SQUARE CLOSE_SQUARE;
 
 pathFilter: (exprCompound | START_SNBT snbtCompound END_SNBT | OPEN_CURLY expr CLOSE_CURLY);
 
