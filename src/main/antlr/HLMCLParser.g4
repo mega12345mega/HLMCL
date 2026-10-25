@@ -67,7 +67,7 @@ selector:
 	| mcSelector # McSelectorAlt
 	;
 mcSelector:
-	START_BLOCK_SELECTOR RELATIVE_BLOCK_POS? expr RELATIVE_BLOCK_POS? expr RELATIVE_BLOCK_POS? expr (rootPathElement chainedPathElement*)? # BlockSelector
+	START_BLOCK_SELECTOR x_type=RELATIVE_BLOCK_COORD? x=expr y_type=RELATIVE_BLOCK_COORD? y=expr z_type=RELATIVE_BLOCK_COORD? z=expr (rootPathElement chainedPathElement*)? # BlockSelector
 	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) (rootPathElement chainedPathElement*)? # StorageSelector
 	;
 

@@ -120,10 +120,12 @@ import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
+import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBinaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBlockSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxBlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCompoundExprNode;
@@ -642,9 +644,31 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public Object visitBlockSelector(BlockSelectorContext ctx) {
-		// TODO Auto-generated method stub
-		return null;
+	public SyntaxBlockSelectorNode visitBlockSelector(BlockSelectorContext ctx) {
+		BlockCoordType xType = visitBlockCoordType(ctx.x_type);
+		SyntaxExprNode<?> x = visitExpr(ctx.x);
+		
+		BlockCoordType yType = visitBlockCoordType(ctx.y_type);
+		SyntaxExprNode<?> y = visitExpr(ctx.y);
+		
+		BlockCoordType zType = visitBlockCoordType(ctx.z_type);
+		SyntaxExprNode<?> z = visitExpr(ctx.z);
+		
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement());
+		if (path == null)
+			path = new SyntaxRootFilterPathElementNode(ctx, new SyntaxLiteralExprNode<>(ctx, PrimitiveType.COMPOUND, new CompoundTag()));
+		
+		return new SyntaxBlockSelectorNode(ctx, xType, x, yType, y, zType, z, path);
+	}
+	
+	private BlockCoordType visitBlockCoordType(Token token) {
+		if (token == null)
+			return BlockCoordType.ABSOLUTE;
+		return switch (token.getText()) {
+			case "~" -> BlockCoordType.RELATIVE_WORLD;
+			case "^" -> BlockCoordType.RELATIVE_LOCAL;
+			default -> throw new AssertionError("Unknown BlockCoordType: " + token.getText());
+		};
 	}
 	
 	@Override
