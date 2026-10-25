@@ -37,6 +37,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundKeyPathElementConte
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
@@ -131,6 +132,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxCompoundExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxConcatPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxDeclarationStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxEntitySelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxExprStmtNode;
@@ -667,6 +669,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			case "^" -> BlockCoordType.RELATIVE_LOCAL;
 			default -> throw new AssertionError("Unknown BlockCoordType: " + token.getText());
 		};
+	}
+	
+	@Override
+	public SyntaxEntitySelectorNode visitEntitySelector(EntitySelectorContext ctx) {
+		return new SyntaxEntitySelectorNode(ctx, visitExpr(ctx.expr()), visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement()));
 	}
 	
 	@Override
