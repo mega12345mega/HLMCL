@@ -1,0 +1,73 @@
+package com.luneruniverse.minecraft.hlmcl.nodes.valid.expr;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
+
+public abstract class ValidExprNode<T extends Tag> extends ValidNode {
+	
+	private Type type;
+	private Optional<T> constant;
+	
+	public ValidExprNode(SyntaxNode<?> syntax, FunctionState state) {
+		super(syntax, state);
+	}
+	
+	@Override
+	public ValidExprNode<T> simplify() {
+		if (isConstant()) {
+			return new ValidConstantExprNode<>(
+					getSyntax(),
+					getState(),
+					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
+					getType(),
+					getConstant());
+		}
+		
+		return simplifyNonConstant();
+	}
+	protected abstract ValidExprNode<T> simplifyNonConstant();
+	
+	@Override
+	public boolean hasSideEffects() {
+		return !getSideEffects().isEmpty();
+	}
+	public abstract List<ValidSideEffectExprNode<?>> getSideEffects();
+	
+	public Type getType() {
+		if (type == null)
+			type = calcType();
+		
+		return type;
+	}
+	
+	public boolean isConstant() {
+		if (constant == null)
+			constant = Optional.ofNullable(calcConstant());
+		
+		return constant.isPresent();
+	}
+	
+	public T getConstant() {
+		if (constant == null)
+			constant = Optional.ofNullable(calcConstant());
+		
+		return constant.orElseThrow(AssertionError::new);
+	}
+	
+	public T getConstantOrNull() {
+		if (constant == null)
+			constant = Optional.ofNullable(calcConstant());
+		
+		return constant.orElse(null);
+	}
+	
+	protected abstract Type calcType();
+	protected abstract T calcConstant();
+	
+}

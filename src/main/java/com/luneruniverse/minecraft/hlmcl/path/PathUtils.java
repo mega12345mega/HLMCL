@@ -4,8 +4,8 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidPathElementNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;

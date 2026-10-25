@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidSideEffectExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 
 public class MacroOutput {
 	

@@ -28,7 +28,7 @@ import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 
 public class Util {
 	
