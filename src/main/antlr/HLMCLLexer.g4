@@ -79,8 +79,14 @@ FALSE: 'false';
 TRUE: 'true';
 INTEGER_LITERAL: [+-]? [0-9]+ [BbSsIiLl]?;
 FLOAT_LITERAL: [+-]? [0-9]+ ([FfDd] | '.' [0-9]+ [FfDd]?);
-STRING_PARTIAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?;
-STRING_LITERAL: '"' (~["\\\n\r] | '\\' ~[\n\r])* '"';
+STRING_PARTIAL:
+	'"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
+	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
+	;
+STRING_LITERAL:
+	'"' (~["\\\n\r] | '\\' ~[\n\r])* '"'
+	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\''
+	;
 START_SNBT: '`' -> pushMode(SNBT);
 
 // Other
