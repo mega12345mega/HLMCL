@@ -25,6 +25,11 @@ public class ConcatPathElement implements PathElement {
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return elements.length == 1 && elements[0].isRootFilter();
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return elements.length == 1 && elements[0].isValidArrayPath();
 	}

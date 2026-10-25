@@ -76,6 +76,11 @@ public class ValidCompoundKeyPathElementNode extends ValidPathElementNode<Compou
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return false;
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return false;
 	}

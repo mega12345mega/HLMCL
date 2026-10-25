@@ -60,6 +60,7 @@ public abstract class ValidPathElementNode<E extends PathElement> extends ValidN
 	protected abstract E calcConstant();
 	
 	public abstract PathTarget getTarget();
+	public abstract boolean isRootFilter();
 	public abstract boolean isValidArrayPath();
 	public abstract boolean requiresDot();
 	

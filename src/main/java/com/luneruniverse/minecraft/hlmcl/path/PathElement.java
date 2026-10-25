@@ -40,6 +40,7 @@ public interface PathElement {
 	}
 	
 	public PathTarget getTarget();
+	public boolean isRootFilter();
 	public boolean isValidArrayPath();
 	/// Returns:
 	/// * The number of changes made

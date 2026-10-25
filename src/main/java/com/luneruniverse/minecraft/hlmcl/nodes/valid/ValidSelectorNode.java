@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
+import com.luneruniverse.minecraft.hlmcl.path.RootFilterPathElement;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -23,6 +24,10 @@ public abstract class ValidSelectorNode extends ValidNode {
 	}
 	public abstract List<ValidSideEffectExprNode<?>> getSideEffects();
 	
+	/**
+	 * @see RootFilterPathElement
+	 */
+	public abstract boolean rootBugApplies();
 	public abstract Type getEndType();
 	public abstract Tag getDefaultEndValue();
 	public abstract Tag getValue();

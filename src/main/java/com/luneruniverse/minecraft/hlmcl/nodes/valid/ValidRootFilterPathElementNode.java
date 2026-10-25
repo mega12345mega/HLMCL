@@ -62,6 +62,11 @@ public class ValidRootFilterPathElementNode extends ValidPathElementNode<RootFil
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return true;
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return false;
 	}

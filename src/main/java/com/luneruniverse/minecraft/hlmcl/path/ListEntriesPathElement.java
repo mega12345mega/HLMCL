@@ -15,6 +15,11 @@ public class ListEntriesPathElement implements PathElement {
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return false;
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return true;
 	}

@@ -59,6 +59,11 @@ public class ValidConstantPathElementNode<E extends PathElement> extends ValidPa
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return value.isRootFilter();
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return value.isValidArrayPath();
 	}

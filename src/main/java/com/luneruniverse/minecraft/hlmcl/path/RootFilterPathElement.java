@@ -30,6 +30,11 @@ public class RootFilterPathElement implements PathElement {
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return true;
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return false;
 	}

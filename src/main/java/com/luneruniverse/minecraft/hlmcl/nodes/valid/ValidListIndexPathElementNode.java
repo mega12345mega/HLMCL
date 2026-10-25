@@ -59,6 +59,11 @@ public class ValidListIndexPathElementNode extends ValidPathElementNode<ListInde
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return false;
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return true;
 	}

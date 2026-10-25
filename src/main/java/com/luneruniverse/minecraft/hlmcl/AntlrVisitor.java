@@ -150,6 +150,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStmtNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxStorageSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxUnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxVariableSelectorNode;
@@ -647,9 +648,18 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public Object visitStorageSelector(StorageSelectorContext ctx) {
-		// TODO Auto-generated method stub
-		return null;
+	public SyntaxStorageSelectorNode visitStorageSelector(StorageSelectorContext ctx) {
+		SyntaxExprNode<?> identifier;
+		if (ctx.mcIdentifier() != null)
+			identifier = new SyntaxLiteralExprNode<>(ctx.mcIdentifier(), PrimitiveType.STRING, new StringTag(visitMcIdentifier(ctx.mcIdentifier()).toString()));
+		else
+			identifier = visitExpr(ctx.expr());
+		
+		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement());
+		if (path == null)
+			path = new SyntaxRootFilterPathElementNode(ctx, new SyntaxLiteralExprNode<>(ctx, PrimitiveType.COMPOUND, new CompoundTag()));
+		
+		return new SyntaxStorageSelectorNode(ctx, identifier, path);
 	}
 	
 	public SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, RootPathElementContext rootElement, List<ChainedPathElementContext> chainedElements) {

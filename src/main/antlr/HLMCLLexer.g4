@@ -69,7 +69,7 @@ START_BLOCK_SELECTOR: '@block';
 RELATIVE_BLOCK_POS: '~' | '^';
 
 START_ENTITY_SELECTOR: '@entity';
-ENTITY_SELECTOR: '@' ~[ \t\n\r]+; // TODO entity selectors can have spaces!
+// ENTITY_SELECTOR: '@' ~[ \t\n\r]+; // TODO entity selectors can have spaces!
 
 START_STORAGE_SELECTOR: '@storage';
 

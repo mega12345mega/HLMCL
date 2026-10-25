@@ -77,6 +77,11 @@ public class ValidVariableSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
+	public boolean rootBugApplies() {
+		return false;
+	}
+	
+	@Override
 	public Type getEndType() {
 		return PathUtils.getEndType(getState().getVariables().get(name).getType(), filter, path);
 	}

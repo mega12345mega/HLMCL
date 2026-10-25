@@ -67,6 +67,11 @@ public class ValidConcatPathElementNode extends ValidPathElementNode<ConcatPathE
 	}
 	
 	@Override
+	public boolean isRootFilter() {
+		return elements.size() == 1 && elements.getFirst().isRootFilter();
+	}
+	
+	@Override
 	public boolean isValidArrayPath() {
 		return elements.size() == 1 && elements.getFirst().isValidArrayPath();
 	}

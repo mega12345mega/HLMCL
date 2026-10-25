@@ -6,6 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidSelectorNode;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemLevel;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
@@ -46,6 +47,9 @@ public class SyntaxAssignmentExprNode extends SyntaxExprNode<ValidAssignmentExpr
 			problems.addError(this.value.getCtx(), "Doesn't fit into type '" + endType.getTypeString() + "': " + valueType.getTypeString());
 			return null;
 		}
+		
+		if (selector.rootBugApplies())
+			problems.addProblem(ProblemLevel.WARNING, getCtx(), "Minecraft doesn't support modifying the root (see MC-161555 and MC-268393)");
 		
 		selector.setValue(state, value.getConstantOrNull());
 		
