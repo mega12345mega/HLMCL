@@ -49,7 +49,7 @@ public class ValidCompoundKeyPathElementNode extends ValidPathElementNode<Compou
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.getMacro().appendEscapedStringArg(key, inlineConstants);
+		function.getMacro().appendQuotedStringArg(key, inlineConstants);
 		
 		if (filter != null)
 			function.getMacro().appendArg(filter, inlineConstants);

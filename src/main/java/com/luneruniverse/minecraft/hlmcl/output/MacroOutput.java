@@ -5,21 +5,33 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
 public class MacroOutput {
 	
+	private final boolean createString;
 	private final List<Consumer<FunctionOutput>> externalSetup;
 	private final List<Consumer<FunctionOutput>> internalSetup;
 	private final StringBuilder builder;
 	private int numArgs;
 	
-	public MacroOutput() {
+	public MacroOutput(boolean createString) {
+		this.createString = createString;
+		
 		externalSetup = new ArrayList<>();
 		internalSetup = new ArrayList<>();
 		builder = new StringBuilder();
 		numArgs = 0;
+		
+		if (createString)
+			builder.append("data modify storage hlmcl:data stack append value \"");
+	}
+	
+	public boolean isCreateString() {
+		return createString;
 	}
 	
 	public void addExternalSetup(Consumer<FunctionOutput> setup) {
@@ -31,7 +43,24 @@ public class MacroOutput {
 	}
 	
 	public void append(String str) {
-		builder.append(str);
+		if (createString)
+			str = StringTag.escape(str);
+		
+		if (!str.contains("$(")) {
+			builder.append(str);
+			return;
+		}
+		
+		if (numArgs == 0)
+			builder.insert(0, '$');
+		
+		builder.append("$(");
+		builder.append(numArgs);
+		builder.append(')');
+		
+		String snbt = StringTag.quoteIfRequired(str);
+		externalSetup.add(function -> function.println("data modify storage hlmcl:data stack append value " + snbt));
+		numArgs++;
 	}
 	
 	public void appendArg(ValidExprNode<?> arg) {
@@ -42,14 +71,26 @@ public class MacroOutput {
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(arg::compileTo);
+		externalSetup.add(function -> {
+			arg.compileTo(function);
+			if (createString) {
+				if (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+					function.printInternalFunction("stack/complex_to_string");
+					function.printInternalFunction("stack/escape");
+				} else if (arg.getType().asPrimitive() == PrimitiveType.STRING) {
+					function.printInternalFunction("stack/escape");
+				}
+			}
+		});
 		numArgs++;
 	}
 	
-	public void appendEscapedStringArg(ValidExprNode<?> arg) {
+	public void appendQuotedStringArg(ValidExprNode<?> arg) {
 		if (numArgs == 0)
 			builder.insert(0, '$');
 		
+		if (createString)
+			builder.append('\\');
 		builder.append("$(");
 		builder.append(numArgs);
 		builder.append(')');
@@ -58,15 +99,19 @@ public class MacroOutput {
 		builder.append(numArgs + 1);
 		builder.append(')');
 		
+		if (createString)
+			builder.append('\\');
 		builder.append("$(");
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(helper -> {
-			arg.compileTo(helper);
-			helper.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
-			helper.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[0]");
-			helper.println("data modify storage hlmcl:data stack append from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
+		externalSetup.add(function -> {
+			arg.compileTo(function);
+			function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
+			function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[0]");
+			function.println("data modify storage hlmcl:data stack append from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
+			if (createString)
+				function.printInternalFunction("stack/escape");
 		});
 		numArgs += 2;
 	}
@@ -88,13 +133,13 @@ public class MacroOutput {
 		}
 	}
 	
-	public void appendEscapedStringArg(ValidExprNode<?> arg, boolean inlineConstants) {
+	public void appendQuotedStringArg(ValidExprNode<?> arg, boolean inlineConstants) {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
 			append(arg.getConstant().asStringTag().toString());
 		} else {
-			appendEscapedStringArg(arg);
+			appendQuotedStringArg(arg);
 		}
 	}
 	
@@ -103,6 +148,8 @@ public class MacroOutput {
 	}
 	
 	public String getContents() {
+		if (createString)
+			return builder.toString() + "\"";
 		return builder.toString();
 	}
 	

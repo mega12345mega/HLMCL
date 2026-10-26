@@ -43,11 +43,14 @@ public class FunctionOutput implements CallableOutput {
 			builder.append('\n');
 	}
 	
-	public void pushMacro() {
+	public void pushMacro(boolean createString) {
 		if (macro != null)
 			throw new IllegalStateException("Already in macro mode");
 		
-		macro = new MacroOutput();
+		macro = new MacroOutput(createString);
+	}
+	public void pushMacro() {
+		pushMacro(false);
 	}
 	
 	public MacroOutput getMacro() {
@@ -80,8 +83,10 @@ public class FunctionOutput implements CallableOutput {
 		}
 		
 		FunctionOutput helper = bundle.newHelper();
+		
 		for (Consumer<FunctionOutput> setup : macro.getInternalSetup())
 			setup.accept(helper);
+		
 		helper.println(macro.getContents());
 		
 		println(helper.getCallString() + " with storage hlmcl:data temp");

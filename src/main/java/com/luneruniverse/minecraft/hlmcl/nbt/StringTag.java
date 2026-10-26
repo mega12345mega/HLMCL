@@ -50,6 +50,14 @@ public final class StringTag extends Tag {
 		return builder.toString();
 	}
 	
+	/**
+	 * Matches hlmcl:internal/stack/escape
+	 */
+	public static String escape(String str) {
+		String output = quote("'" + str);
+		return output.substring(2, output.length() - 1);
+	}
+	
 	private String value;
 	
 	public StringTag(String value) {
