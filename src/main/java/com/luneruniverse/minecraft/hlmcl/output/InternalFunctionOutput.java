@@ -13,6 +13,16 @@ import java.util.regex.Pattern;
 
 public class InternalFunctionOutput implements CallableOutput {
 	
+	private static String resolveFunction(String base, String function) {
+		if (function.startsWith("./"))
+			return base.substring(0, base.lastIndexOf("/") + 1) + function.substring(2);
+		
+		if (function.startsWith("/"))
+			return function.substring(1);
+		
+		return base + "/" + function;
+	}
+	
 	public static InternalFunctionOutput load(String path) throws IOException {
 		String initialContents;
 		try (InputStream in = InternalFunctionOutput.class.getClassLoader().getResourceAsStream(
@@ -33,7 +43,7 @@ public class InternalFunctionOutput implements CallableOutput {
 				
 				switch (parts[1]) {
 					case "inline" -> inline = Boolean.parseBoolean(parts[2]);
-					case "include" -> includes.add(path + "/" + parts[2]);
+					case "include" -> includes.add(resolveFunction(path, parts[2]));
 					default -> throw new RuntimeException("Unknown instruction: " + parts[1]);
 				}
 			}
@@ -45,7 +55,7 @@ public class InternalFunctionOutput implements CallableOutput {
 			
 			i.set(replacePattern.matcher(line).replaceAll(match -> {
 				String value = match.group(1);
-				return "hlmcl:internal/" + path + "/" + value;
+				return "hlmcl:internal/" + resolveFunction(path, value);
 			}));
 		}
 		

@@ -57,25 +57,38 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 			return;
 		}
 		
-		PrimitiveType inputType = leftExpr.getType().asPrimitive();
-		
 		if (op == BinaryOperator.ADD) {
-			boolean leftString = inputType.isLikeString();
-			boolean rightString = rightExpr.getType().asPrimitive().isLikeString();
+			boolean leftString = !leftExpr.getType().isAny() && leftExpr.getType().asPrimitive().isLikeString();
+			boolean rightString = !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString();
 			
 			if (leftString && rightString) {
 				function.printInternalFunction("stack/concat");
 				return;
 			} else if (leftString) {
-				function.printInternalFunction("stack/concat_string_number");
+				if (rightExpr.getType().isAny() || rightExpr.getType().asPrimitive() == PrimitiveType.LIST || rightExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+					function.printInternalFunction("stack/complex_to_string");
+					function.printInternalFunction("stack/concat");
+					return;
+				}
+				function.printInternalFunction("stack/concat_string_basic");
 				return;
 			} else if (rightString) {
-				function.printInternalFunction("stack/concat_number_string");
+				if (leftExpr.getType().isAny() || leftExpr.getType().asPrimitive() == PrimitiveType.LIST || leftExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+					function.println("data modify storage hlmcl:data stack append from storage hlmcl:data stack[-2]");
+					function.printInternalFunction("stack/complex_to_string");
+					function.println("data modify storage hlmcl:data stack[-3] set from storage hlmcl:data stack[-1]");
+					function.printPopStack();
+					function.printInternalFunction("stack/concat");
+					return;
+				}
+				function.printInternalFunction("stack/concat_basic_string");
 				return;
 			}
 		}
 		
+		PrimitiveType inputType = leftExpr.getType().asPrimitive();
 		PrimitiveType outputType = getType().asPrimitive();
+		
 		String setter;
 		if (outputType == PrimitiveType.FLOAT)
 			setter = "data modify storage hlmcl:data stack[-2] set compute default float ";
@@ -123,13 +136,13 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	public Type calcType() {
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				PrimitiveType leftPrimitiveType = leftExpr.getType().asPrimitive();
-				PrimitiveType rightPrimitiveType = rightExpr.getType().asPrimitive();
-				
-				if (op == BinaryOperator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString()))
+				if (op == BinaryOperator.ADD && (
+						!leftExpr.getType().isAny() && leftExpr.getType().asPrimitive() == PrimitiveType.STRING
+						|| !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString())) {
 					yield PrimitiveType.STRING;
+				}
 				
-				yield leftPrimitiveType;
+				yield leftExpr.getType();
 			}
 			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
 		};
@@ -145,19 +158,19 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				PrimitiveType inputType = leftExpr.getType().asPrimitive();
-				
 				if (op == BinaryOperator.ADD) {
-					boolean leftString = inputType.isLikeString();
-					boolean rightString = rightExpr.getType().asPrimitive().isLikeString();
+					boolean leftString = !leftExpr.getType().isAny() && leftExpr.getType().asPrimitive().isLikeString();
+					boolean rightString = !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString();
 					
 					if (leftString && rightString)
 						yield new StringTag(leftTag.asStringTag().getValue() + rightTag.asStringTag().getValue());
 					if (leftString)
-						yield new StringTag(leftTag.asStringTag().getValue() + Util.toMacroString(rightTag));
+						yield new StringTag(leftTag.asStringTag().getValue() + Util.castToString(rightExpr.getType(), rightTag));
 					if (rightString)
-						yield new StringTag(Util.toMacroString(leftTag) + rightTag.asStringTag().getValue());
+						yield new StringTag(Util.castToString(leftExpr.getType(), leftTag) + rightTag.asStringTag().getValue());
 				}
+				
+				PrimitiveType inputType = leftExpr.getType().asPrimitive();
 				
 				if (inputType.isLikeInt()) {
 					try {

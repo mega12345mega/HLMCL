@@ -39,6 +39,9 @@ public class SyntaxToTypeExprNode extends SyntaxExprNode<ValidToTypeExprNode> {
 		if (expr == null)
 			return null;
 		
+		if (type == PrimitiveType.STRING)
+			return new ValidToTypeExprNode(this, state.get(), type, expr);
+		
 		Type exprType = expr.getType();
 		
 		if (exprType.isAny()) {
@@ -46,18 +49,15 @@ public class SyntaxToTypeExprNode extends SyntaxExprNode<ValidToTypeExprNode> {
 			return null;
 		}
 		
-		PrimitiveType inputType = exprType.asPrimitive();
+		PrimitiveType exprPrimitiveType = exprType.asPrimitive();
 		
-		if (type == inputType)
+		if (type == exprPrimitiveType)
 			return new ValidToTypeExprNode(this, state.get(), type, expr);
 		
-		if (type.isNumber() && inputType.isNumber())
+		if (type.isNumber() && exprPrimitiveType.isNumber())
 			return new ValidToTypeExprNode(this, state.get(), type, expr);
 		
-		if (type == PrimitiveType.STRING && !inputType.isComplex())
-			return new ValidToTypeExprNode(this, state.get(), type, expr);
-		
-		problems.addError(getCtx(), "Cannot convert type to '" + type.getTypeString() + "': " + inputType.getTypeString());
+		problems.addError(getCtx(), "Cannot convert type to '" + type.getTypeString() + "': " + exprPrimitiveType.getTypeString());
 		return null;
 	}
 	

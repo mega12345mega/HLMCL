@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.expr;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
@@ -45,7 +46,7 @@ public class ValidConstantExprNode<T extends Tag> extends ValidExprNode<T> {
 			function.printPopStack();
 		}
 		
-		function.println("data modify storage hlmcl:data stack append value " + value);
+		function.println("data modify storage hlmcl:data stack append value " + value.toString(SNBTForm.MINIMIZED));
 	}
 	
 	@Override

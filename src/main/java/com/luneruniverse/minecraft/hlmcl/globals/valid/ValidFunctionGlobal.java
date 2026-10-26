@@ -63,6 +63,10 @@ public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 					String paramInfo = " {entrypoint:\"" + entryFunction.getIdentifier() + "\",type:\"" + param.type().getTypeString() + "\",arg:\"" + param.name() + "\"}";
 					setupArgsFunction.println("execute unless data storage hlmcl:data localvars." + param.name() +
 							" run return run " + argMissingFunction.getCallString() + paramInfo);
+					
+					if (param.type().isAny())
+						continue;
+					
 					new ValidIsTypeExprNode(body.getSyntax(), body.getState(), param.type().asPrimitive(),
 							new ValidSpecifyTypeExprNode(body.getSyntax(), body.getState(), AnyType.INSTANCE,
 									new ValidReferenceExprNode(body.getSyntax(), body.getState(), param.name())))

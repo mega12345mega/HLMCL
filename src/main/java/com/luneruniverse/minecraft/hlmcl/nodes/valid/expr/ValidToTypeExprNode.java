@@ -45,29 +45,34 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag> {
 	public void compileTo(FunctionOutput function) {
 		expr.compileTo(function);
 		
-		PrimitiveType inputType = expr.getType().asPrimitive();
+		Type exprType = expr.getType();
 		
-		if (type == inputType)
+		if (type == PrimitiveType.STRING) {
+			if (exprType.isAny() || exprType.asPrimitive() == PrimitiveType.LIST || exprType.asPrimitive() == PrimitiveType.COMPOUND)
+				function.printInternalFunction("stack/complex_to_string");
+			else if (exprType.asPrimitive() != PrimitiveType.STRING)
+				function.printInternalFunction("stack/basic_to_string");
+			return;
+		}
+		
+		PrimitiveType exprPrimitiveType = exprType.asPrimitive();
+		
+		if (type == exprPrimitiveType)
 			return;
 		
-		if (type.isNumber() && inputType.isNumber()) {
+		if (type.isNumber() && exprPrimitiveType.isNumber()) {
 			if (type == PrimitiveType.FLOAT) {
 				function.println("data modify storage hlmcl:data stack[-1] set compute default float {type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}");
-			} else if (type == PrimitiveType.DOUBLE && (inputType == PrimitiveType.FLOAT || inputType == PrimitiveType.LONG)) {
+			} else if (type == PrimitiveType.DOUBLE && (exprPrimitiveType == PrimitiveType.FLOAT || exprPrimitiveType == PrimitiveType.LONG)) {
 				function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance set from storage hlmcl:data stack[-1]");
 				function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] fall_distance");
-			} else if (type == PrimitiveType.LONG && inputType.isLikeFloat()) {
+			} else if (type == PrimitiveType.LONG && exprPrimitiveType.isLikeFloat()) {
 				function.println("data modify storage hlmcl:data long_array[0] set from storage hlmcl:data stack[-1]");
 				function.println("data modify storage hlmcl:data stack[-1] set from storage hlmcl:data long_array[0]");
 			} else {
 				// Uses compute so floats get truncated rather than floored
 				function.println("execute store result storage hlmcl:data stack[-1] " + type.getNumberTypeString() + " 1 run compute default integer {type:storage,storage:\"hlmcl:data\",path:\"stack[-1]\"}");
 			}
-			return;
-		}
-		
-		if (type == PrimitiveType.STRING && !inputType.isComplex()) {
-			function.printInternalFunction("stack/to_string");
 			return;
 		}
 		
@@ -89,27 +94,29 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag> {
 		if (!expr.isConstant())
 			return null;
 		
-		PrimitiveType inputType = expr.getType().asPrimitive();
-		Tag inputTag = expr.getConstant();
+		Type exprType = expr.getType();
+		Tag tag = expr.getConstant();
 		
-		if (type == inputType)
-			return inputTag;
+		if (type == PrimitiveType.STRING)
+			return new StringTag(Util.castToString(exprType, tag));
 		
-		if (type.isNumber() && inputType.isNumber()) {
+		PrimitiveType exprPrimitiveType = exprType.asPrimitive();
+		
+		if (type == exprPrimitiveType)
+			return tag;
+		
+		if (type.isNumber() && exprPrimitiveType.isNumber()) {
 			if (type == PrimitiveType.LONG)
-				return new LongTag(inputTag.asNumberTag().asLong());
+				return new LongTag(tag.asNumberTag().asLong());
 			else if (type == PrimitiveType.DOUBLE)
-				return new DoubleTag(inputTag.asNumberTag().asDouble());
+				return new DoubleTag(tag.asNumberTag().asDouble());
 			else if (type.isLikeInt())
-				return type.newIntTag(inputTag.asNumberTag().asInt());
+				return type.newIntTag(tag.asNumberTag().asInt());
 			else if (type.isLikeFloat())
-				return type.newFloatTag(inputTag.asNumberTag().asFloat());
+				return type.newFloatTag(tag.asNumberTag().asFloat());
 			else
 				throw new AssertionError();
 		}
-		
-		if (type == PrimitiveType.STRING && !inputType.isComplex())
-			return new StringTag(Util.toMacroString(inputTag));
 		
 		throw new AssertionError();
 	}

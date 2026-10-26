@@ -47,7 +47,7 @@ public final class IntTag extends NumberTag {
 	}
 	
 	@Override
-	public String toString() {
+	public String toString(SNBTForm form) {
 		return Integer.toString(value);
 	}
 	

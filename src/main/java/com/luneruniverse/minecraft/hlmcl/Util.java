@@ -21,14 +21,19 @@ import java.util.Locale;
 import java.util.Optional;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.DoubleTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.FloatTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
 import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
+import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class Util {
 	
@@ -49,8 +54,20 @@ public class Util {
 			case FloatTag floatTag -> DECIMAL_FORMAT.format(floatTag.getValue());
 			case DoubleTag doubleTag -> DECIMAL_FORMAT.format(doubleTag.getValue());
 			case StringTag stringTag -> stringTag.getValue();
+			
+			// These can only be safely used in a macro if they are going to be interpreted as NBT
+			// Thus minimization will not affect the result
+			case ListTag listTag -> listTag.toString(SNBTForm.MINIMIZED);
+			case CompoundTag compoundTag -> compoundTag.toString(SNBTForm.MINIMIZED);
+			
 			default -> tag.toString();
 		};
+	}
+	
+	public static String castToString(Type type, Tag tag) {
+		if (type.isAny() || type.asPrimitive() == PrimitiveType.LIST || type.asPrimitive() == PrimitiveType.COMPOUND)
+			return tag.toString(SNBTForm.TEXT);
+		return Util.toMacroString(tag);
 	}
 	
 	public static <T> T processResourceFolder(String folder, IOFunction<Path, T> processor) throws IOException {

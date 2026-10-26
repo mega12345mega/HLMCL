@@ -54,7 +54,7 @@ public final class ByteTag extends NumberTag {
 	}
 	
 	@Override
-	public String toString() {
+	public String toString(SNBTForm form) {
 		return value + "b";
 	}
 	

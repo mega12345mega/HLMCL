@@ -65,11 +65,11 @@ public final class CompoundTag extends CollectionTag {
 	}
 	
 	@Override
-	public String toString() {
+	public String toString(SNBTForm form) {
 		return "{" + asStream()
 				.sorted(Map.Entry.comparingByKey())
-				.map(entry -> StringTag.quoteIfRequired(entry.getKey()) + ":" + entry.getValue())
-				.reduce((a, b) -> a + "," + b).orElse("") + "}";
+				.map(entry -> StringTag.quoteIfRequired(entry.getKey()) + ":" + form.getSpace() + entry.getValue().toString(form))
+				.reduce((a, b) -> a + "," + form.getSpace() + b).orElse("") + "}";
 	}
 	
 }

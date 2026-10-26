@@ -47,7 +47,7 @@ public final class LongTag extends NumberTag {
 	}
 	
 	@Override
-	public String toString() {
+	public String toString(SNBTForm form) {
 		return value + "L";
 	}
 	

@@ -71,6 +71,9 @@ public abstract sealed class Tag permits NumberTag, StringTag, CollectionTag {
 	public abstract boolean equals(Object obj);
 	
 	@Override
-	public abstract String toString();
+	public String toString() {
+		return toString(SNBTForm.NORMAL);
+	}
+	public abstract String toString(SNBTForm form);
 	
 }

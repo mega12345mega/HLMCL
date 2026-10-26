@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.path;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 
@@ -102,7 +103,7 @@ public class CompoundKeyPathElement implements PathElement {
 	
 	@Override
 	public String toString() {
-		return (requiresQuotesForName(key) ? StringTag.quote(key) : key) + (filter == null ? "" : filter.toString());
+		return (requiresQuotesForName(key) ? StringTag.quote(key) : key) + (filter == null ? "" : filter.toString(SNBTForm.MINIMIZED));
 	}
 	
 }

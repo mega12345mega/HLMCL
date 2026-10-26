@@ -78,8 +78,8 @@ public final class ListTag extends AbstractListTag {
 	}
 	
 	@Override
-	public String toString() {
-		return "[" + asStream().map(Tag::toString).reduce((a, b) -> a + "," + b).orElse("") + "]";
+	public String toString(SNBTForm form) {
+		return "[" + asStream().map(tag -> tag.toString(form)).reduce((a, b) -> a + "," + form.getSpace() + b).orElse("") + "]";
 	}
 	
 }

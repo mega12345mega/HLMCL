@@ -50,6 +50,12 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		Type leftType = leftExpr.getType();
 		Type rightType = rightExpr.getType();
 		
+		if (op == BinaryOperator.ADD && (
+				!leftType.isAny() && leftType.asPrimitive() == PrimitiveType.STRING
+				|| !rightType.isAny() && rightType.asPrimitive().isLikeString())) {
+			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
+		}
+		
 		if (leftType.isAny())
 			problems.addError(getCtx(), "Type of left operand is unknown");
 		if (rightType.isAny())
@@ -59,16 +65,6 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		
 		PrimitiveType leftPrimitiveType = leftType.asPrimitive();
 		PrimitiveType rightPrimitiveType = rightType.asPrimitive();
-		
-		if (op == BinaryOperator.ADD && (leftPrimitiveType.isLikeString() || rightPrimitiveType.isLikeString())) {
-			if (leftPrimitiveType.isComplex())
-				problems.addError(getCtx(), "Cannot concat complex type with string: " + leftPrimitiveType.getTypeString());
-			if (rightPrimitiveType.isComplex())
-				problems.addError(getCtx(), "Cannot concat complex type with string: " + rightPrimitiveType.getTypeString());
-			if (leftPrimitiveType.isComplex() || rightPrimitiveType.isComplex())
-				return null;
-			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
-		}
 		
 		if (leftPrimitiveType != rightPrimitiveType) {
 			problems.addError(getCtx(), "Mismatched types: " + leftPrimitiveType.getTypeString() + " != " + rightPrimitiveType.getTypeString());

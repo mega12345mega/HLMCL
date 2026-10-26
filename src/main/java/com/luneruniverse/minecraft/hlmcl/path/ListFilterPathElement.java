@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import com.luneruniverse.minecraft.hlmcl.nbt.AbstractListTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
+import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 
 public class ListFilterPathElement implements PathElement {
@@ -91,7 +92,7 @@ public class ListFilterPathElement implements PathElement {
 	
 	@Override
 	public String toString() {
-		return "[" + filter + "]";
+		return "[" + filter.toString(SNBTForm.MINIMIZED) + "]";
 	}
 	
 }

@@ -47,7 +47,7 @@ public final class FloatTag extends NumberTag {
 	}
 	
 	@Override
-	public String toString() {
+	public String toString(SNBTForm form) {
 		return value + "f";
 	}
 	

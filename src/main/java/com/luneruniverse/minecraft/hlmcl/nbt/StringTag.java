@@ -83,8 +83,8 @@ public final class StringTag extends Tag {
 	}
 	
 	@Override
-	public String toString() {
-		return quote(value);
+	public String toString(SNBTForm form) {
+		return form == SNBTForm.MINIMIZED ? quoteIfRequired(value) : quote(value);
 	}
 	
 }

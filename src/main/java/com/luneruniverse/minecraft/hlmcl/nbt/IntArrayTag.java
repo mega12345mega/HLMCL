@@ -78,8 +78,16 @@ public final class IntArrayTag extends AbstractListTag {
 	}
 	
 	@Override
-	public String toString() {
-		return "[I;" + asStream().map(Tag::toString).reduce((a, b) -> a + "," + b).orElse("") + "]";
+	public String toString(SNBTForm form) {
+		StringBuilder output = new StringBuilder("[I;");
+		for (IntTag tag : list) {
+			if (output.length() > 3)
+				output.append(',');
+			output.append(form.getSpace());
+			output.append(tag.toString(form));
+		}
+		output.append("]");
+		return output.toString();
 	}
 	
 }
