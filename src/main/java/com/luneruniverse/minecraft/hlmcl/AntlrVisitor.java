@@ -37,7 +37,9 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundKeyPathElementConte
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorStringExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
@@ -73,6 +75,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathFilterContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RawEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
@@ -129,6 +132,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxAssignmentExprN
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCompoundExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxEntitySelectorStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxIsTypeExprNode;
@@ -150,6 +154,8 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxEntitySelec
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxStorageSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxVariableSelectorNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxRawSelectorArgNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxBlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxExprStmtNode;
@@ -483,6 +489,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
+	public SyntaxEntitySelectorStringExprNode visitEntitySelectorStringExpr(EntitySelectorStringExprContext ctx) {
+		return new SyntaxEntitySelectorStringExprNode(ctx, ctx.ENTITY_SELECTOR().getText(),
+				ctx.entitySelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitEntitySelectorArg).toList());
+	}
+	
+	@Override
 	public SyntaxExprNode<?> visitChainableExprAlt(ChainableExprAltContext ctx) {
 		return visitChainableExpr(ctx.chainableExpr());
 	}
@@ -687,6 +699,15 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxPathElementNode<?> path = visitPathElements(ctx, ctx.rootPathElement(), ctx.chainedPathElement());
 		
 		return new SyntaxStorageSelectorNode(ctx, identifier, path);
+	}
+	
+	public SyntaxSelectorArgNode<?> visitEntitySelectorArg(EntitySelectorArgContext ctx) {
+		return (SyntaxSelectorArgNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxRawSelectorArgNode visitRawEntitySelectorArg(RawEntitySelectorArgContext ctx) {
+		return new SyntaxRawSelectorArgNode(ctx, ctx.expr().size() == 1 ? null : visitExpr(ctx.expr().getFirst()), ctx.NOT() != null, visitExpr(ctx.expr().getLast()));
 	}
 	
 	public SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, RootPathElementContext rootElement, List<ChainedPathElementContext> chainedElements) {

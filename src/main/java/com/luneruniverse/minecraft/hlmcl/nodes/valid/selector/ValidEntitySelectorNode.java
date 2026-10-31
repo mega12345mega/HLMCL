@@ -53,7 +53,7 @@ public class ValidEntitySelectorNode extends ValidSelectorNode {
 	@Override
 	public void compileTo(FunctionOutput function) {
 		function.getMacro().append("entity ");
-		function.getMacro().appendArg(target, inlineConstants);
+		function.getMacro().appendArg(target, inlineConstants); // TODO inline entire macro if possible to prevent converting NBT to SNBT
 		function.getMacro().append(" ");
 		path.compileTo(function);
 	}

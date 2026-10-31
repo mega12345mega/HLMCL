@@ -40,6 +40,7 @@ expr:
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
 	| selector op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
+	| ENTITY_SELECTOR (OPEN_SQUARE (entitySelectorArg (COMMA entitySelectorArg)* COMMA?)? CLOSE_SQUARE)? # EntitySelectorStringExpr
 	| chainableExpr # ChainableExprAlt
 	;
 
@@ -70,6 +71,10 @@ mcSelector:
 	START_BLOCK_SELECTOR x_type=RELATIVE_BLOCK_COORD? x=expr y_type=RELATIVE_BLOCK_COORD? y=expr z_type=RELATIVE_BLOCK_COORD? z=expr rootPathElement chainedPathElement* # BlockSelector
 	| START_ENTITY_SELECTOR expr rootPathElement chainedPathElement* # EntitySelector
 	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) rootPathElement chainedPathElement* # StorageSelector
+	;
+
+entitySelectorArg:
+	OPEN_SQUARE expr CLOSE_SQUARE (NOT? EQUALS expr)? # RawEntitySelectorArg
 	;
 
 rootPathElement:
