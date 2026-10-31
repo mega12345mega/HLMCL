@@ -40,14 +40,16 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		if (args.isEmpty()) {
-			function.println("data modify storage hlmcl:data stack append value " + StringTag.quoteIfRequired(selector));
-			return;
-		}
-		
 		function.pushMacro(true);
+		compileToInlineMacro(function);
+		function.popMacro();
+	}
+	
+	public void compileToInlineMacro(FunctionOutput function) {
 		function.getMacro().append(selector);
-		function.getMacro().append("[");
+		
+		if (!args.isEmpty())
+			function.getMacro().append("[");
 		
 		for (int i = 0; i < args.size(); i++) {
 			if (i != 0)
@@ -55,8 +57,8 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 			args.get(i).compileTo(function);
 		}
 		
-		function.getMacro().append("]");
-		function.popMacro();
+		if (!args.isEmpty())
+			function.getMacro().append("]");
 	}
 	
 	@Override
