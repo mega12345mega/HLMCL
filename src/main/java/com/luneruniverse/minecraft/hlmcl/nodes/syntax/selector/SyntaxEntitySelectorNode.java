@@ -6,9 +6,11 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidEntitySelectorStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidEntitySelectorNode;
+import com.luneruniverse.minecraft.hlmcl.problems.ProblemLevel;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
@@ -44,8 +46,13 @@ public class SyntaxEntitySelectorNode extends SyntaxSelectorNode<ValidEntitySele
 			return null;
 		
 		if (target.getType().isAny() || target.getType().asPrimitive() != PrimitiveType.STRING) {
-			problems.addError(target.getSyntax().getCtx(), "Not a string: " + target.getType().getTypeString());
+			problems.addError(this.target.getCtx(), "Not a string: " + target.getType().getTypeString());
 			return null;
+		}
+		
+		if (target instanceof ValidEntitySelectorStringExprNode entitySelectorStringExpr) {
+			if (!entitySelectorStringExpr.mayHaveLimit1())
+				problems.addProblem(ProblemLevel.WARNING, this.target.getCtx(), "This must select at most 1 entity");
 		}
 		
 		if (path == null)

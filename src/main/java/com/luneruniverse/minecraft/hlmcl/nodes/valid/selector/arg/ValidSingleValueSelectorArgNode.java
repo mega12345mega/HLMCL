@@ -6,6 +6,7 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
+import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.SelectorArgValueType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
@@ -81,6 +82,17 @@ public class ValidSingleValueSelectorArgNode extends ValidSelectorArgNode {
 			return start + value.getConstant().toString(SNBTForm.MINIMIZED);
 		
 		return start + Util.toMacroString(value.getConstant());
+	}
+	
+	@Override
+	public EntitySelectorLimit getEntityLimit() {
+		if (!name.equals("limit"))
+			return EntitySelectorLimit.NO_SET;
+		
+		if (!value.isConstant())
+			return EntitySelectorLimit.MAY_SET;
+		
+		return value.getConstant().asNumberTag().asLong() == 1 ? EntitySelectorLimit.SET_1 : EntitySelectorLimit.SET_NOT_1;
 	}
 	
 }

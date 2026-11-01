@@ -93,4 +93,25 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 		return new StringTag(builder.toString());
 	}
 	
+	public boolean mayHaveLimit1() {
+		boolean may = false;
+		
+		for (ValidSelectorArgNode arg : args) {
+			switch (arg.getEntityLimit()) {
+				case SET_1 -> {return true;}
+				case SET_NOT_1 -> {return false;}
+				case MAY_SET -> may = true;
+				case NO_SET -> {}
+			}
+		}
+		
+		if (may)
+			return true;
+		
+		if (List.of("@n", "@p", "@r", "@s").contains(selector))
+			return true;
+		
+		return false;
+	}
+	
 }

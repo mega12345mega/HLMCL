@@ -50,8 +50,6 @@ public class SyntaxEntitySelectorStringExprNode extends SyntaxExprNode<ValidEnti
 			return null;
 		
 		return new ValidEntitySelectorStringExprNode(this, state.get(), selector, args);
-		
-		// TODO require limit=1 for /data
 	}
 	
 }

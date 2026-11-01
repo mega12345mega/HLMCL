@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
+import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -76,6 +77,39 @@ public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
 			return Util.toMacroString(value.getConstant());
 		
 		return name.getConstant().asStringTag().getValue() + (not ? "=!" : "=") + Util.toMacroString(value.getConstant());
+	}
+	
+	@Override
+	public EntitySelectorLimit getEntityLimit() {
+		if (not)
+			return EntitySelectorLimit.NO_SET;
+		
+		if (name == null) {
+			if (!value.isConstant())
+				return EntitySelectorLimit.MAY_SET;
+			
+			return ValidConstantSelectorArgNode.getEntityLimit(value.getConstant().asStringTag().getValue());
+		}
+		
+		if (!name.isConstant()) {
+			if (!value.isConstant())
+				return EntitySelectorLimit.MAY_SET;
+			
+			return switch (ValidConstantSelectorArgNode.getEntityLimit("limit=" + Util.toMacroString(value.getConstant()))) {
+				case SET_1 -> EntitySelectorLimit.MAY_SET;
+				case SET_NOT_1 -> EntitySelectorLimit.NO_SET;
+				case MAY_SET -> EntitySelectorLimit.MAY_SET;
+				case NO_SET -> EntitySelectorLimit.NO_SET;
+			};
+		}
+		
+		if (!name.getConstant().asStringTag().getValue().equals("limit"))
+			return EntitySelectorLimit.NO_SET;
+		
+		if (!value.isConstant())
+			return EntitySelectorLimit.MAY_SET;
+		
+		return ValidConstantSelectorArgNode.getEntityLimit("limit=" + Util.toMacroString(value.getConstant()));
 	}
 	
 }

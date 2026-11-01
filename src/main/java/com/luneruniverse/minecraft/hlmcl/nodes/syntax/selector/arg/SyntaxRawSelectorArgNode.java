@@ -53,6 +53,11 @@ public class SyntaxRawSelectorArgNode extends SyntaxSelectorArgNode<ValidRawSele
 		if (value == null)
 			return null;
 		
+		if (name == null && (value.getType().isAny() || value.getType().asPrimitive() != PrimitiveType.STRING)) {
+			problems.addError(this.value.getCtx(), "Not a string: " + value.getType().getTypeString());
+			return null;
+		}
+		
 		return new ValidRawSelectorArgNode(this, state.get(), name, not, value);
 	}
 	

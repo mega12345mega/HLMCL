@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
@@ -73,6 +74,11 @@ public class ValidMapValueSelectorArgNode extends ValidSelectorArgNode {
 		builder.append('}');
 		
 		return builder.toString();
+	}
+	
+	@Override
+	public EntitySelectorLimit getEntityLimit() {
+		return EntitySelectorLimit.NO_SET;
 	}
 	
 }

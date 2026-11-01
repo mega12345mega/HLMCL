@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -122,6 +123,11 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 		}
 		
 		return builder.toString();
+	}
+	
+	@Override
+	public EntitySelectorLimit getEntityLimit() {
+		return EntitySelectorLimit.NO_SET;
 	}
 	
 }

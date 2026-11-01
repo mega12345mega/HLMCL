@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -60,6 +61,11 @@ public class ValidAdvancementCriterionSelectorArgNode extends ValidSelectorArgNo
 			return null;
 		
 		return criterion.getConstant().asStringTag().getValue() + "=" + (value.getConstant().asByteTag().asBoolean() ? "true" : "false");
+	}
+	
+	@Override
+	public EntitySelectorLimit getEntityLimit() {
+		return EntitySelectorLimit.NO_SET;
 	}
 	
 }
