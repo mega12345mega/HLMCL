@@ -8,10 +8,14 @@ public final class StringTag extends Tag {
 	private static final Pattern UNQUOTED_PATTERN = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
 	private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
 	
+	public static boolean isQuoteRequired(String str) {
+		return str.equalsIgnoreCase("true") || str.equalsIgnoreCase("false") || !UNQUOTED_PATTERN.matcher(str).matches();
+	}
+	
 	public static String quoteIfRequired(String str) {
-		if (!str.equalsIgnoreCase("true") && !str.equalsIgnoreCase("false") && UNQUOTED_PATTERN.matcher(str).matches())
-			return str;
-		return quote(str);
+		if (isQuoteRequired(str))
+			return quote(str);
+		return str;
 	}
 	
 	public static String quote(String str) {

@@ -75,6 +75,11 @@ mcSelector:
 
 entitySelectorArg:
 	OPEN_SQUARE expr CLOSE_SQUARE (NOT? EQUALS expr)? # RawEntitySelectorArg
+	| {List.of("x", "y", "z", "dx", "dy", "dz", "limit", "sort", "predicate").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS expr # SingleValueEntitySelectorArg
+	| {List.of("tag", "team").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr? # SingleValueEntitySelectorArg2
+	| {List.of("gamemode", "name", "type", "nbt").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr # SingleValueEntitySelectorArg3
+	| {List.of("distance", "level", "x_rotation", "y_rotation").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr) # RangeValueEntitySelectorArg
+	// TODO scores, advancements
 	;
 
 rootPathElement:

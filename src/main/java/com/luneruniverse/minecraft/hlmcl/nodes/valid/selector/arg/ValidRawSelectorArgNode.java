@@ -51,10 +51,12 @@ public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
 	public void compileTo(FunctionOutput function) {
 		if (name != null) {
 			function.getMacro().appendArg(name, inlineConstants);
+			
 			function.getMacro().append("=");
 			if (not)
 				function.getMacro().append("!");
 		}
+		
 		function.getMacro().appendArg(value, inlineConstants);
 	}
 	

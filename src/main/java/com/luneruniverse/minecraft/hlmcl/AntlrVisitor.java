@@ -75,6 +75,7 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathFilterContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RangeValueEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RawEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
@@ -86,6 +87,9 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootFilterPathElementContex
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootListEntriesPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SelectorContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg2Context;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg3Context;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtCompoundContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtStringContext;
@@ -154,8 +158,10 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxEntitySelec
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxStorageSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxVariableSelectorNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxRangeValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxRawSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSelectorArgNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSingleValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxBlockStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxDeclarationStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxExprStmtNode;
@@ -708,6 +714,34 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public SyntaxRawSelectorArgNode visitRawEntitySelectorArg(RawEntitySelectorArgContext ctx) {
 		return new SyntaxRawSelectorArgNode(ctx, ctx.expr().size() == 1 ? null : visitExpr(ctx.expr().getFirst()), ctx.NOT() != null, visitExpr(ctx.expr().getLast()));
+	}
+	
+	@Override
+	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg(SingleValueEntitySelectorArgContext ctx) {
+		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), false, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg2(SingleValueEntitySelectorArg2Context ctx) {
+		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), ctx.NOT() != null, ctx.expr() == null ? null : visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg3(SingleValueEntitySelectorArg3Context ctx) {
+		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), ctx.NOT() != null, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxSelectorArgNode<?> visitRangeValueEntitySelectorArg(RangeValueEntitySelectorArgContext ctx) {
+		String name = ctx.IDENTIFIER().getText();
+		
+		if (ctx.PERIOD().isEmpty())
+			return new SyntaxSingleValueSelectorArgNode(ctx, name, false, visitExpr(ctx.expr(0)));
+		
+		SyntaxExprNode<?> min = (ctx.min == null ? null : visitExpr(ctx.min));
+		SyntaxExprNode<?> max = (ctx.max == null ? null : visitExpr(ctx.max));
+		
+		return new SyntaxRangeValueSelectorArgNode(ctx, name, min, max);
 	}
 	
 	public SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, RootPathElementContext rootElement, List<ChainedPathElementContext> chainedElements) {
