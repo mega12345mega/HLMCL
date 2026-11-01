@@ -39,8 +39,8 @@ public class SyntaxRawSelectorArgNode extends SyntaxSelectorArgNode<ValidRawSele
 	
 	@Override
 	public ValidRawSelectorArgNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		ValidExprNode<?> value = this.value.validate(problems, state);
 		ValidExprNode<?> name = (this.name == null ? null : this.name.validate(problems, state));
+		ValidExprNode<?> value = this.value.validate(problems, state);
 		
 		if (this.name != null && name == null)
 			return null;

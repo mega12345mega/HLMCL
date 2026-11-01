@@ -15,6 +15,9 @@ import org.antlr.v4.runtime.tree.RuleNode;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementCriterionSelectorArgContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementSelectorArgContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementsEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
@@ -86,6 +89,8 @@ import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootExprPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootFilterPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootListEntriesPathElementContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootPathElementContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ScoreSelectorArgContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ScoresEntitySelectorArgContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SelectorContext;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg2Context;
 import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg3Context;
@@ -158,8 +163,12 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxEntitySelec
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxStorageSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxVariableSelectorNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxAdvancementCriterionSelectorArgNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxAdvancementSelectorArgNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxMapValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxRangeValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxRawSelectorArgNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxScoreSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSingleValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxBlockStmtNode;
@@ -742,6 +751,64 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxExprNode<?> max = (ctx.max == null ? null : visitExpr(ctx.max));
 		
 		return new SyntaxRangeValueSelectorArgNode(ctx, name, min, max);
+	}
+	
+	@Override
+	public SyntaxMapValueSelectorArgNode visitScoresEntitySelectorArg(ScoresEntitySelectorArgContext ctx) {
+		return new SyntaxMapValueSelectorArgNode(ctx, "scores",
+				ctx.scoreSelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitScoreSelectorArg).toList());
+	}
+	
+	@Override
+	public SyntaxMapValueSelectorArgNode visitAdvancementsEntitySelectorArg(AdvancementsEntitySelectorArgContext ctx) {
+		return new SyntaxMapValueSelectorArgNode(ctx, "advancements",
+				ctx.advancementSelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitAdvancementSelectorArg).toList());
+	}
+	
+	@Override
+	public SyntaxScoreSelectorArgNode visitScoreSelectorArg(ScoreSelectorArgContext ctx) {
+		SyntaxExprNode<?> name;
+		if (ctx.IDENTIFIER() != null)
+			name = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(ctx.IDENTIFIER().getText()));
+		else
+			name = visitExpr(ctx.expr(0));
+		
+		SyntaxExprNode<?> min = (ctx.min == null ? null : visitExpr(ctx.min));
+		boolean range = !ctx.PERIOD().isEmpty();
+		SyntaxExprNode<?> max = (ctx.max == null ? null : visitExpr(ctx.max));
+		
+		return new SyntaxScoreSelectorArgNode(ctx, name, min, range, max);
+	}
+	
+	@Override
+	public SyntaxAdvancementSelectorArgNode visitAdvancementSelectorArg(AdvancementSelectorArgContext ctx) {
+		SyntaxExprNode<?> name;
+		if (ctx.mcIdentifier() != null)
+			name = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(visitMcIdentifier(ctx.mcIdentifier()).toString()));
+		else
+			name = visitExpr(ctx.expr(0));
+		
+		if (ctx.OPEN_CURLY() == null) {
+			SyntaxExprNode<?> boolValue = visitExpr(ctx.expr().getLast());
+			return new SyntaxAdvancementSelectorArgNode(ctx, name, boolValue);
+		} else {
+			List<SyntaxSelectorArgNode<?>> criterionValue = ctx.advancementCriterionSelectorArg().stream()
+					.<SyntaxSelectorArgNode<?>>map(this::visitAdvancementCriterionSelectorArg).toList();
+			return new SyntaxAdvancementSelectorArgNode(ctx, name, criterionValue);
+		}
+	}
+	
+	@Override
+	public SyntaxAdvancementCriterionSelectorArgNode visitAdvancementCriterionSelectorArg(AdvancementCriterionSelectorArgContext ctx) {
+		SyntaxExprNode<?> criterion;
+		if (ctx.IDENTIFIER() != null)
+			criterion = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(ctx.IDENTIFIER().getText()));
+		else
+			criterion = visitExpr(ctx.expr(0));
+		
+		SyntaxExprNode<?> value = visitExpr(ctx.value);
+		
+		return new SyntaxAdvancementCriterionSelectorArgNode(ctx, criterion, value);
 	}
 	
 	public SyntaxPathElementNode<?> visitPathElements(ParserRuleContext ctx, RootPathElementContext rootElement, List<ChainedPathElementContext> chainedElements) {

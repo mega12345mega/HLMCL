@@ -85,6 +85,22 @@ public class MacroOutput {
 		numArgs++;
 	}
 	
+	public void appendBooleanArg(ValidExprNode<?> arg) {
+		if (numArgs == 0)
+			builder.insert(0, '$');
+		
+		builder.append("$(");
+		builder.append(numArgs);
+		builder.append(')');
+		
+		externalSetup.add(function -> {
+			arg.compileTo(function);
+			function.println("execute if predicate {type:\"int_value_check\",value:{type:\"storage\",storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run data modify storage hlmcl:data stack[-1] set value \"false\"");
+			function.println("execute if predicate {type:\"int_value_check\",value:{type:\"storage\",storage:\"hlmcl:data\",path:\"stack[-1]\"},test:1} run data modify storage hlmcl:data stack[-1] set value \"true\"");
+		});
+		numArgs++;
+	}
+	
 	public void appendQuotedStringArg(ValidExprNode<?> arg) {
 		if (numArgs == 0)
 			builder.insert(0, '$');
@@ -130,6 +146,16 @@ public class MacroOutput {
 			append(Util.toMacroString(arg.getConstant()));
 		} else {
 			appendArg(arg);
+		}
+	}
+	
+	public void appendBooleanArg(ValidExprNode<?> arg, boolean inlineConstants) {
+		if (inlineConstants && arg.isConstant()) {
+			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
+				appendSideEffect(sideEffect);
+			append(arg.getConstant().asByteTag().asBoolean() ? "true" : "false");
+		} else {
+			appendBooleanArg(arg);
 		}
 	}
 	

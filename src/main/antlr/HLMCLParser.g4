@@ -79,8 +79,14 @@ entitySelectorArg:
 	| {List.of("tag", "team").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr? # SingleValueEntitySelectorArg2
 	| {List.of("gamemode", "name", "type", "nbt").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr # SingleValueEntitySelectorArg3
 	| {List.of("distance", "level", "x_rotation", "y_rotation").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr) # RangeValueEntitySelectorArg
-	// TODO scores, advancements
+	| {_input.LT(1).getText().equals("scores")}? IDENTIFIER EQUALS OPEN_CURLY (scoreSelectorArg (COMMA scoreSelectorArg)* COMMA?)? CLOSE_CURLY # ScoresEntitySelectorArg
+	| {_input.LT(1).getText().equals("advancements")}? IDENTIFIER EQUALS OPEN_CURLY (advancementSelectorArg (COMMA advancementSelectorArg)* COMMA?)? CLOSE_CURLY # AdvancementsEntitySelectorArg
 	;
+
+scoreSelectorArg: (IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE) EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr);
+
+advancementSelectorArg: (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) EQUALS (expr | OPEN_CURLY (advancementCriterionSelectorArg (COMMA advancementCriterionSelectorArg)* COMMA?)? CLOSE_CURLY);
+advancementCriterionSelectorArg: (IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE) EQUALS value=expr;
 
 rootPathElement:
 	pathFilter # RootFilterPathElement
