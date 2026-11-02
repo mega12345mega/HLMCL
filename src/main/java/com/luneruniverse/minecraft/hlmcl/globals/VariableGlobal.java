@@ -1,43 +1,38 @@
 package com.luneruniverse.minecraft.hlmcl.globals;
 
-import com.luneruniverse.minecraft.hlmcl.types.Type;
+import com.luneruniverse.minecraft.hlmcl.state.Variable;
 
 public class VariableGlobal extends Global {
 	
-	private final String name;
-	private final VariablePersistence persistence;
-	private final Type type;
+	private final Variable variable;
 	
-	public VariableGlobal(String name, VariablePersistence persistence, Type type) {
-		this.name = name;
-		this.persistence = persistence;
-		this.type = type;
+	public VariableGlobal(Variable variable) {
+		if (!variable.isGlobal())
+			throw new IllegalArgumentException("variable must be global");
+		
+		this.variable = variable;
 	}
 	
 	@Override
 	public String getName() {
-		return name;
+		return variable.getName();
 	}
 	
 	@Override
 	public String toString() {
-		return persistence + " " + type.getTypeString() + " " + name;
+		return variable.getGlobalPersistence() + " " + variable.getType().getTypeString() + " " + variable.getName();
 	}
 	
 	@Override
 	public boolean addToList(GlobalList list) {
-		if (list.hasVariable(name))
+		if (list.hasVariable(variable.getName()))
 			return false;
 		list.addVariable(this);
 		return true;
 	}
 	
-	public VariablePersistence getPersistence() {
-		return persistence;
-	}
-	
-	public Type getType() {
-		return type;
+	public Variable getVariable() {
+		return variable;
 	}
 	
 }

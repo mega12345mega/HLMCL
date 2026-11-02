@@ -37,7 +37,7 @@ public class ValidReferenceExprNode extends ValidExprNode<Tag> {
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data localvars." + name);
+		function.println("data modify storage hlmcl:data stack append from storage hlmcl:data " + getState().getVariables().get(name).getPath());
 	}
 	
 	@Override

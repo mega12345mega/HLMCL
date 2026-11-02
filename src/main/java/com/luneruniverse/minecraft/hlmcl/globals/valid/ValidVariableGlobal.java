@@ -6,6 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.globals.VariablePersistence;
 import com.luneruniverse.minecraft.hlmcl.globals.syntax.SyntaxGlobal;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.state.Variable;
 
 public class ValidVariableGlobal extends ValidGlobal<VariableGlobal> {
 	
@@ -25,11 +26,12 @@ public class ValidVariableGlobal extends ValidGlobal<VariableGlobal> {
 	
 	@Override
 	public void compileTo(DatapackOutput datapack) {
-		String path = getGlobal().getPersistence() + "." + getGlobal().getName();
-		String set = "data modify storage hlmcl:data globals." + path + " set value "
-				+ (getGlobal().getType().isAny() ? new IntTag() : getGlobal().getType().asPrimitive().newDefaultTag());
-		datapack.getFunctionBundle("-init").getEntry().println(getGlobal().getPersistence() == VariablePersistence.RUNTIME
-				? set : "execute unless data storage hlmcl:data globals." + path + " run " + set);
+		Variable variable = getGlobal().getVariable();
+		
+		String set = "data modify storage hlmcl:data " + variable.getPath() + " set value "
+				+ (variable.getType().isAny() ? new IntTag() : variable.getType().asPrimitive().newDefaultTag());
+		datapack.getFunctionBundle("-init").getEntry().println(variable.getGlobalPersistence() == VariablePersistence.RUNTIME
+				? set : "execute unless data storage hlmcl:data " + variable.getPath() + " run " + set);
 	}
 	
 }

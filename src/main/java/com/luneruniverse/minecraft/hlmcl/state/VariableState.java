@@ -13,7 +13,9 @@ public class VariableState implements UpdatableState<VariableState, VariableUpda
 		this(new UpdateList<>());
 	}
 	
-	public VariableState add(String name, Variable variable, Tag value) {
+	public VariableState add(Variable variable, Tag value) {
+		String name = variable.getName();
+		
 		if (has(name))
 			throw new IllegalArgumentException("Variable already exists: " + name);
 		

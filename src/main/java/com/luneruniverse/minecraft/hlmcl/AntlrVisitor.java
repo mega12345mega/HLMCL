@@ -181,6 +181,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxReturnStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxWhileStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.state.Variable;
 import com.luneruniverse.minecraft.hlmcl.types.AnyType;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -249,7 +250,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		
 		String name = ctx.name.getText();
 		
-		return new SyntaxVariableGlobal(ctx, new VariableGlobal(name, persistence, type));
+		return new SyntaxVariableGlobal(ctx, new VariableGlobal(Variable.ofGlobal(ctx, persistence, type, name)));
 	}
 	
 	@Override

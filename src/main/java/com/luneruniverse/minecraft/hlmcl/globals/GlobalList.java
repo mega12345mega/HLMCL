@@ -1,5 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.globals;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -31,6 +33,10 @@ public class GlobalList {
 		return variables.containsKey(name);
 	}
 	
+	public Collection<VariableGlobal> getVariables() {
+		return Collections.unmodifiableCollection(variables.values());
+	}
+	
 	public void addFunction(FunctionGlobal function) {
 		if (functions.containsKey(function.getName()))
 			throw new IllegalArgumentException("Function already exists: " + function.getName());
@@ -47,6 +53,10 @@ public class GlobalList {
 	
 	public boolean hasFunction(String name) {
 		return functions.containsKey(name);
+	}
+	
+	public Collection<FunctionGlobal> getFunctions() {
+		return Collections.unmodifiableCollection(functions.values());
 	}
 	
 }

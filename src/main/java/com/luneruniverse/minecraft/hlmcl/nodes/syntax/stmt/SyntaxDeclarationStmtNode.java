@@ -40,7 +40,7 @@ public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationSt
 	public ValidDeclarationStmtNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		boolean duplicate = state.get().getVariables().has(name);
 		if (duplicate)
-			problems.addError(getCtx(), "Duplicate local variable");
+			problems.addError(getCtx(), "Duplicate variable");
 		
 		ValidExprNode<?> value = this.value.validate(problems, state);
 		if (value == null)
@@ -56,7 +56,7 @@ public class SyntaxDeclarationStmtNode extends SyntaxStmtNode<ValidDeclarationSt
 			return null;
 		
 		state.update(FunctionState::updateVariables,
-				variables -> variables.add(name, new Variable(getCtx(), type), value.getConstantOrNull()));
+				variables -> variables.add(Variable.ofLocal(getCtx(), type, name), value.getConstantOrNull()));
 		
 		return new ValidDeclarationStmtNode(this, state.get(), type, name, value);
 	}

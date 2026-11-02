@@ -6,6 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
+import com.luneruniverse.minecraft.hlmcl.globals.VariableGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.valid.ValidFunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt.SyntaxStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidStmtNode;
@@ -31,8 +32,24 @@ public class SyntaxFunctionGlobal extends SyntaxGlobal<ValidFunctionGlobal, Func
 	@Override
 	public ValidFunctionGlobal validate(ProblemList problems, GlobalList state) {
 		Pointer<FunctionState> functionState = new Pointer<>(new FunctionState(state, getGlobal()));
-		for (FunctionGlobal.Param param : getGlobal().getParams())
-			functionState.update(FunctionState::updateVariables, variables -> variables.add(param.name(), new Variable(getCtx(), param.type()), null));
+		
+		for (VariableGlobal globalVar : state.getVariables())
+			functionState.update(FunctionState::updateVariables, variables -> variables.add(globalVar.getVariable(), null));
+		
+		boolean valid = true;
+		
+		for (FunctionGlobal.Param param : getGlobal().getParams()) {
+			if (state.hasVariable(param.name())) {
+				problems.addError(getCtx(), "Parameter '" + param.name() + "' conflicts with global variable '" + state.getVariable(param.name()) + "'");
+				valid = false;
+				continue;
+			}
+			
+			functionState.update(FunctionState::updateVariables, variables -> variables.add(Variable.ofLocal(getCtx(), param.type(), param.name()), null));
+		}
+		
+		if (!valid)
+			return null;
 		
 		ValidStmtNode body = this.body.validate(problems, functionState);
 		if (body == null)

@@ -59,8 +59,8 @@ public class ValidVariableSelectorNode extends ValidSelectorNode {
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.getMacro().append("storage hlmcl:data localvars.");
-		function.getMacro().append(name);
+		function.getMacro().append("storage hlmcl:data ");
+		function.getMacro().append(getState().getVariables().get(name).getPath());
 		if (filter != null)
 			function.getMacro().appendArg(filter, inlineConstants);
 		if (path != null) {
