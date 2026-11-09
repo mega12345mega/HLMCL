@@ -43,14 +43,17 @@ public class FunctionOutput implements CallableOutput {
 			builder.append('\n');
 	}
 	
-	public void pushMacro(boolean createString) {
+	public void pushRawMacro() {
 		if (macro != null)
 			throw new IllegalStateException("Already in macro mode");
 		
-		macro = new MacroOutput(createString);
+		macro = MacroOutput.newRawOutput();
 	}
-	public void pushMacro() {
-		pushMacro(false);
+	public void pushStringMacro(boolean singleQuoted) {
+		if (macro != null)
+			throw new IllegalStateException("Already in macro mode");
+		
+		macro = MacroOutput.newStringOutput(singleQuoted);
 	}
 	
 	public MacroOutput getMacro() {

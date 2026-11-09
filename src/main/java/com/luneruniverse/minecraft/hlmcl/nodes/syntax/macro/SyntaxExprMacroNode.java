@@ -45,8 +45,10 @@ public class SyntaxExprMacroNode extends SyntaxMacroNode<ValidExprMacroNode> {
 		
 		if (type == ExprMacroType.UNSAFE_RAW && expr.isConstant()) {
 			String constant = Util.toMacroString(expr.getConstant());
-			if (!StringTag.escape(constant, QuoteType.DOUBLE).equals(constant)) {
-				problems.addError(this.expr.getCtx(), "Unsafe raw macros must not contain characters that need escaping during double-quoted concatentation, but this does: " + constant);
+			boolean singleQuoted = state.get().isStringSingleQuoted();
+			if (!StringTag.escape(constant, singleQuoted ? QuoteType.SINGLE : QuoteType.DOUBLE).equals(constant)) {
+				String quoteType = (singleQuoted ? "single-quoted" : "double-quoted");
+				problems.addError(this.expr.getCtx(), "Unsafe raw macros within " + quoteType + " string literals must not contain characters that need escaping during " + quoteType + " concatentation, but this does: " + constant);
 				return null;
 			}
 		}

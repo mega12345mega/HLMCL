@@ -42,6 +42,18 @@ public class FunctionState implements UpdatableState<FunctionState, FunctionUpda
 		return LoopType.NONE;
 	}
 	
+	public FunctionState setStringQuoteType(boolean singleQuoted) {
+		return update(new StringQuoteTypeFunctionUpdate(singleQuoted));
+	}
+	
+	public boolean isStringSingleQuoted() {
+		for (FunctionUpdate update : updates.getUpdates().reversed()) {
+			if (update instanceof StringQuoteTypeFunctionUpdate stringQuoteType)
+				return stringQuoteType.singleQuoted();
+		}
+		return false;
+	}
+	
 	public FunctionState updateVariables(UnaryOperator<VariableState> updater) {
 		return new FunctionState(globals, global, updates, updater.apply(variables));
 	}

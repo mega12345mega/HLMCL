@@ -39,7 +39,7 @@ public class ValidSelectorExprNode extends ValidExprNode<Tag> {
 	public void compileTo(FunctionOutput function) {
 		function.println("data modify storage hlmcl:data stack append value " + selector.getDefaultEndValue());
 		
-		function.pushMacro();
+		function.pushRawMacro();
 		function.getMacro().append("data modify storage hlmcl:data stack[-1] set from ");
 		selector.compileTo(function);
 		function.popMacro();

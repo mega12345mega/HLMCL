@@ -77,7 +77,7 @@ public abstract class ValidMacroNode extends ValidNode {
 	}
 	
 	private String calcConstant() {
-		MacroOutput macro = new MacroOutput(false);
+		MacroOutput macro = MacroOutput.newRawOutput();
 		compileTo(macro, true);
 		if (macro.canInline())
 			return macro.getContents();

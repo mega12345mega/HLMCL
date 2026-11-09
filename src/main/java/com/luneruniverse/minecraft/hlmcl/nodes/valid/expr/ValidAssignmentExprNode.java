@@ -39,7 +39,7 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag> {
 	public void compileTo(FunctionOutput function) {
 		value.compileTo(function);
 		
-		function.pushMacro();
+		function.pushRawMacro();
 		function.getMacro().append("data modify ");
 		selector.compileTo(function);
 		function.getMacro().append(" set from storage hlmcl:data stack[-1]");

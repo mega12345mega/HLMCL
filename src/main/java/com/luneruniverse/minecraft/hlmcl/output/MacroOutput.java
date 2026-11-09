@@ -13,7 +13,15 @@ import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 
 public class MacroOutput {
 	
+	public static MacroOutput newRawOutput() {
+		return new MacroOutput(false, false);
+	}
+	public static MacroOutput newStringOutput(boolean singleQuoted) {
+		return new MacroOutput(true, singleQuoted);
+	}
+	
 	private final boolean createString;
+	private final boolean singleQuotedString;
 	private final List<Consumer<FunctionOutput>> externalSetup;
 	private final List<Consumer<FunctionOutput>> internalSetup;
 	private final StringBuilder inlineBuilder;
@@ -21,8 +29,9 @@ public class MacroOutput {
 	private int numInlinableArgs; // Tracks '$(', which can be inlined only if the entire macro is inlined
 	private int numArgs;
 	
-	public MacroOutput(boolean createString) {
+	private MacroOutput(boolean createString, boolean singleQuotedString) {
 		this.createString = createString;
+		this.singleQuotedString = singleQuotedString;
 		
 		externalSetup = new ArrayList<>();
 		internalSetup = new ArrayList<>();
@@ -32,14 +41,15 @@ public class MacroOutput {
 		numArgs = 0;
 		
 		if (createString) {
-			String opening = "data modify storage hlmcl:data stack append value \"";
+			String opening = "data modify storage hlmcl:data stack append value " + (singleQuotedString ? "'" : "\"");
 			inlineBuilder.append(opening);
 			builder.append(opening);
 		}
 	}
 	
-	public boolean isCreateString() {
-		return createString;
+	private void escapeForString(FunctionOutput function) {
+		if (createString)
+			function.printInternalFunction("stack/escape" + (singleQuotedString ? "_single_quoted" : "_double_quoted"));
 	}
 	
 	public void addExternalSetup(Consumer<FunctionOutput> setup) {
@@ -52,7 +62,7 @@ public class MacroOutput {
 	
 	public void append(String str) {
 		if (createString)
-			str = StringTag.escape(str, QuoteType.DOUBLE);
+			str = StringTag.escape(str, singleQuotedString ? QuoteType.SINGLE : QuoteType.DOUBLE);
 		
 		inlineBuilder.append(str);
 		
@@ -81,9 +91,9 @@ public class MacroOutput {
 			if (createString) {
 				if (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND) {
 					function.printInternalFunction("stack/complex_to_string");
-					function.printInternalFunction("stack/escape");
+					escapeForString(function);
 				} else if (arg.getType().asPrimitive() == PrimitiveType.STRING) {
-					function.printInternalFunction("stack/escape");
+					escapeForString(function);
 				}
 			}
 		});
@@ -144,8 +154,7 @@ public class MacroOutput {
 			function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
 			function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[0]");
 			function.println("data modify storage hlmcl:data stack append from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
-			if (createString)
-				function.printInternalFunction("stack/escape");
+			escapeForString(function);
 		});
 		numArgs += 2;
 	}
@@ -194,12 +203,11 @@ public class MacroOutput {
 				function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
 				function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
 			} else if (type.getQuoteType() == QuoteType.DOUBLE) {
-				function.printInternalFunction("stack/escape");
+				function.printInternalFunction("stack/escape_double_quoted");
 			} else {
 				function.printInternalFunction("stack/escape_single_quoted");
 			}
-			if (createString)
-				function.printInternalFunction("stack/escape");
+			escapeForString(function);
 		});
 		numArgs++;
 	}
@@ -272,7 +280,7 @@ public class MacroOutput {
 	public String getContents() {
 		StringBuilder contents = (numInlinableArgs < numArgs ? builder : inlineBuilder);
 		if (createString)
-			return contents.toString() + "\"";
+			return contents.toString() + (singleQuotedString ? "'" : "\"");
 		return contents.toString();
 	}
 	

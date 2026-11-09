@@ -63,7 +63,7 @@ public class ValidPathExprNode extends ValidExprNode<Tag> {
 		
 		function.println("data modify storage hlmcl:data stack append value " + PathUtils.getDefaultEndValue(expr.getType(), filter, path));
 		
-		function.pushMacro();
+		function.pushRawMacro();
 		function.getMacro().append("data modify storage hlmcl:data stack[-1] set from storage hlmcl:data ");
 		if (filter == null) {
 			function.getMacro().append("stack[-2]");

@@ -14,16 +14,18 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class ValidStringExprNode extends ValidExprNode<StringTag> {
 	
+	private final boolean singleQuoted;
 	private final ValidMacroNode macro;
 	
-	public ValidStringExprNode(SyntaxNode<?> syntax, FunctionState state, ValidMacroNode macro) {
+	public ValidStringExprNode(SyntaxNode<?> syntax, FunctionState state, boolean singleQuoted, ValidMacroNode macro) {
 		super(syntax, state);
+		this.singleQuoted = singleQuoted;
 		this.macro = macro;
 	}
 	
 	@Override
 	public String getName() {
-		return "string_expr";
+		return "string_expr:" + (singleQuoted ? "single_quoted" : "double_quoted");
 	}
 	
 	@Override
@@ -33,12 +35,12 @@ public class ValidStringExprNode extends ValidExprNode<StringTag> {
 	
 	@Override
 	protected ValidStringExprNode simplifyNonConstant() {
-		return new ValidStringExprNode(getSyntax(), getState(), macro.simplify());
+		return new ValidStringExprNode(getSyntax(), getState(), singleQuoted, macro.simplify());
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.pushMacro(true);
+		function.pushStringMacro(singleQuoted);
 		macro.compileTo(function);
 		function.popMacro();
 	}

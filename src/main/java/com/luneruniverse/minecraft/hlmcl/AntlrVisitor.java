@@ -852,6 +852,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxStringExprNode visitString(StringContext ctx) {
+		boolean singleQuoted = ctx.START_STRING(0).getText().equals("'");
+		
 		List<SyntaxMacroNode<?>> pieces = new ArrayList<>();
 		
 		for (ParseTree child : ctx.children) {
@@ -868,8 +870,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		}
 		
 		if (pieces.size() == 1)
-			return new SyntaxStringExprNode(ctx, pieces.get(0));
-		return new SyntaxStringExprNode(ctx, new SyntaxConcatMacroNode(ctx, pieces));
+			return new SyntaxStringExprNode(ctx, singleQuoted, pieces.get(0));
+		return new SyntaxStringExprNode(ctx, singleQuoted, new SyntaxConcatMacroNode(ctx, pieces));
 	}
 	
 	@Override

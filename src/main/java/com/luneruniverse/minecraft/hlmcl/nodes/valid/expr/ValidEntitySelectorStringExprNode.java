@@ -40,7 +40,7 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.pushMacro(true);
+		function.pushStringMacro(true);
 		compileToInlineMacro(function);
 		function.popMacro();
 	}
