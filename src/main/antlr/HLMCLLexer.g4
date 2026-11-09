@@ -1,5 +1,15 @@
 lexer grammar HLMCLLexer;
 
+tokens {
+	// MODE: STRING
+	START_STRING,
+	STRING_CHARS,
+	STRING_PAREN_MACRO,
+	STRING_SQUARE_MACRO,
+	END_PARTIAL_STRING,
+	END_STRING
+}
+
 WHITESPACE: [ \t\n\r] -> skip;
 COMMENT_LINE: '#' {_input.LA(1) != '#'}? (~[\n\r])* -> skip;
 COMMENT_BLOCK: '##' .*? '##' -> skip;
@@ -49,11 +59,11 @@ EQUALS: '=';
 LESS_THAN: '<';
 GREATER_THAN: '>';
 
-OPEN_PAREN: '(';
-CLOSE_PAREN: ')';
+OPEN_PAREN: '(' -> pushMode(DEFAULT_MODE);
+CLOSE_PAREN: ')' -> popMode;
 
-OPEN_SQUARE: '[';
-CLOSE_SQUARE: ']';
+OPEN_SQUARE: '[' -> pushMode(DEFAULT_MODE);
+CLOSE_SQUARE: ']' -> popMode;
 
 OPEN_CURLY: '{';
 CLOSE_CURLY: '}';
@@ -79,14 +89,8 @@ FALSE: 'false';
 TRUE: 'true';
 INTEGER_LITERAL: [+-]? [0-9]+ [BbSsIiLl]?;
 FLOAT_LITERAL: [+-]? [0-9]+ ([FfDd] | '.' [0-9]+ [FfDd]?);
-STRING_PARTIAL:
-	'"' (~["\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
-	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\\'? {_input.LA(1) == '\n' || _input.LA(1) == '\r'}?
-	;
-STRING_LITERAL:
-	'"' (~["\\\n\r] | '\\' ~[\n\r])* '"'
-	| '\'' (~['\\\n\r] | '\\' ~[\n\r])* '\''
-	;
+START_STRING_DQ: '"' -> type(START_STRING), pushMode(STRING_DQ);
+START_STRING_SQ: '\'' -> type(START_STRING), pushMode(STRING_SQ);
 START_SNBT: '`' -> pushMode(SNBT);
 
 // Other
@@ -94,6 +98,27 @@ START_SNBT: '`' -> pushMode(SNBT);
 IDENTIFIER: [a-zA-Z_] [a-zA-Z_0-9]*;
 COMMAND_STMT: '|' ~[|\n\r] (~[\n\r])*;
 COMMAND_EXPR: ('||' ~'|' .*? '||') | ('|||' ('\\'. | ~[|\\])* '|||');
+
+// MODE: STRING
+
+mode STRING_DQ;
+STRING_DQ_CHARS: (~[\\"$%\n\r] | STRING_ESCAPE)+ -> type(STRING_CHARS);
+STRING_DQ_PAREN_MACRO: STRING_PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
+STRING_DQ_SQUARE_MACRO: STRING_SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+END_PARTIAL_STRING_DQ: END_PARTIAL_STRING -> type(END_PARTIAL_STRING), popMode;
+END_STRING_DQ: '"' -> type(END_STRING), popMode;
+
+mode STRING_SQ;
+STRING_SQ_CHARS: (~[\\'$%\n\r] | STRING_ESCAPE)+ -> type(STRING_CHARS);
+STRING_SQ_PAREN_MACRO: STRING_PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
+STRING_SQ_SQUARE_MACRO: STRING_SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+END_PARTIAL_STRING_SQ: END_PARTIAL_STRING -> type(END_PARTIAL_STRING), popMode;
+END_STRING_SQ: '\'' -> type(END_STRING), popMode;
+
+fragment STRING_ESCAPE: '\\' ~[\n\r] | [$%] {"([!*\"'".indexOf(_input.LA(1)) == -1}? | [$%] {"!*\"'".indexOf(_input.LA(1)) != -1 && "([".indexOf(_input.LA(2)) == -1}?;
+fragment STRING_PAREN_MACRO: [$%] [!*"']? '(';
+fragment STRING_SQUARE_MACRO: [$%] [!*"']? '[';
+fragment END_PARTIAL_STRING: '\\'? [\n\r];
 
 // MODE: SNBT
 

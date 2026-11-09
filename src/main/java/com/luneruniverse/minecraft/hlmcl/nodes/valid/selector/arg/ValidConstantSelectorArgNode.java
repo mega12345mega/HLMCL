@@ -7,7 +7,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -49,13 +49,13 @@ public class ValidConstantSelectorArgNode extends ValidSelectorArgNode {
 	private final String value;
 	
 	public ValidConstantSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, String value) {
-		super(syntax, state);
+		super(syntax, state, false);
 		this.sideEffects = sideEffects;
 		this.value = value;
 	}
 	
 	@Override
-	public String getName() {
+	public String getDefaultName() {
 		return "constant_selector_arg:" + value;
 	}
 	
@@ -65,26 +65,21 @@ public class ValidConstantSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public ValidSelectorArgNode simplifyNonConstant() {
+	protected ValidSelectorArgNode simplifyNonConstant() {
 		throw new AssertionError();
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
 		for (ValidSideEffectExprNode<?> sideEffect : sideEffects)
-			function.getMacro().appendSideEffect(sideEffect);
+			macro.appendSideEffect(sideEffect);
 		
-		function.getMacro().append(value);
+		macro.append(value);
 	}
 	
 	@Override
 	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return sideEffects;
-	}
-	
-	@Override
-	protected String calcConstant() {
-		return value;
 	}
 	
 	@Override

@@ -9,28 +9,26 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidAdvancementCriterionSelectorArgNode extends ValidSelectorArgNode {
 	
 	private final ValidExprNode<?> criterion;
 	private final ValidExprNode<?> value;
-	private final boolean inlineConstants;
 	
 	private ValidAdvancementCriterionSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> criterion, ValidExprNode<?> value, boolean inlineConstants) {
-		super(syntax, state);
+		super(syntax, state, inlineConstants);
 		this.criterion = criterion;
 		this.value = value;
-		this.inlineConstants = inlineConstants;
 	}
 	public ValidAdvancementCriterionSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> criterion, ValidExprNode<?> value) {
 		this(syntax, state, criterion, value, false);
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "advancement_criterion_selector_arg";
+	public String getDefaultName() {
+		return "advancement_criterion_selector_arg";
 	}
 	
 	@Override
@@ -39,28 +37,20 @@ public class ValidAdvancementCriterionSelectorArgNode extends ValidSelectorArgNo
 	}
 	
 	@Override
-	public ValidAdvancementCriterionSelectorArgNode simplifyNonConstant() {
+	protected ValidAdvancementCriterionSelectorArgNode simplifyNonConstant() {
 		return new ValidAdvancementCriterionSelectorArgNode(getSyntax(), getState(), criterion.simplify(), value.simplify(), true);
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
-		function.getMacro().appendArg(criterion, inlineConstants);
-		function.getMacro().append("=");
-		function.getMacro().appendBooleanArg(value, inlineConstants);
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
+		macro.appendArg(criterion, inlineConstants);
+		macro.append("=");
+		macro.appendBooleanArg(value, inlineConstants);
 	}
 	
 	@Override
 	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return Stream.concat(criterion.getSideEffects().stream(), value.getSideEffects().stream()).toList();
-	}
-	
-	@Override
-	protected String calcConstant() {
-		if (!(criterion.isConstant() && value.isConstant()))
-			return null;
-		
-		return criterion.getConstant().asStringTag().getValue() + "=" + (value.getConstant().asByteTag().asBoolean() ? "true" : "false");
 	}
 	
 	@Override

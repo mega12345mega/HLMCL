@@ -10,7 +10,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
@@ -18,22 +18,20 @@ public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
 	private final ValidExprNode<?> name;
 	private final boolean not;
 	private final ValidExprNode<?> value;
-	private final boolean inlineConstants;
 	
 	private ValidRawSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name, boolean not, ValidExprNode<?> value, boolean inlineConstants) {
-		super(syntax, state);
+		super(syntax, state, inlineConstants);
 		this.name = name;
 		this.not = not;
 		this.value = value;
-		this.inlineConstants = inlineConstants;
 	}
 	public ValidRawSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name, boolean not, ValidExprNode<?> value) {
 		this(syntax, state, name, not, value, false);
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "raw_selector_arg:" + (not ? "!=" : "=");
+	public String getDefaultName() {
+		return "raw_selector_arg:" + (not ? "!=" : "=");
 	}
 	
 	@Override
@@ -44,21 +42,21 @@ public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public ValidRawSelectorArgNode simplifyNonConstant() {
+	protected ValidRawSelectorArgNode simplifyNonConstant() {
 		return new ValidRawSelectorArgNode(getSyntax(), getState(), name == null ? null : name.simplify(), not, value.simplify(), true);
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
 		if (name != null) {
-			function.getMacro().appendArg(name, inlineConstants);
+			macro.appendArg(name, inlineConstants);
 			
-			function.getMacro().append("=");
+			macro.append("=");
 			if (not)
-				function.getMacro().append("!");
+				macro.append("!");
 		}
 		
-		function.getMacro().appendArg(value, inlineConstants);
+		macro.appendArg(value, inlineConstants);
 	}
 	
 	@Override
@@ -66,17 +64,6 @@ public class ValidRawSelectorArgNode extends ValidSelectorArgNode {
 		if (name == null)
 			return value.getSideEffects();
 		return Stream.concat(name.getSideEffects().stream(), value.getSideEffects().stream()).toList();
-	}
-	
-	@Override
-	protected String calcConstant() {
-		if (!((name == null || name.isConstant()) && value.isConstant()))
-			return null;
-		
-		if (name == null)
-			return Util.toMacroString(value.getConstant());
-		
-		return name.getConstant().asStringTag().getValue() + (not ? "=!" : "=") + Util.toMacroString(value.getConstant());
 	}
 	
 	@Override

@@ -3,6 +3,8 @@ package com.luneruniverse.minecraft.hlmcl.nbt;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 
+import com.luneruniverse.minecraft.hlmcl.output.QuoteType;
+
 public final class StringTag extends Tag {
 	
 	private static final Pattern UNQUOTED_PATTERN = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
@@ -12,21 +14,23 @@ public final class StringTag extends Tag {
 		return str.equalsIgnoreCase("true") || str.equalsIgnoreCase("false") || !UNQUOTED_PATTERN.matcher(str).matches();
 	}
 	
-	public static String quoteIfRequired(String str) {
+	public static String quoteIfRequired(String str, QuoteType quoteType) {
 		if (isQuoteRequired(str))
-			return quote(str);
+			return quote(str, quoteType);
 		return str;
 	}
+	public static String quoteIfRequired(String str) {
+		return quoteIfRequired(str, QuoteType.ANY);
+	}
 	
-	public static String quote(String str) {
+	public static String quote(String str, QuoteType quoteType) {
 		StringBuilder builder = new StringBuilder(" ");
-		char quote = 0;
 		
 		for (char c : str.toCharArray()) {
-			if (quote == 0 && (c == '"' || c == '\'')) {
-				quote = (c == '"' ? '\'' : '"');
+			if (quoteType == QuoteType.ANY && (c == '"' || c == '\'')) {
+				quoteType = (c == '"' ? QuoteType.SINGLE : QuoteType.DOUBLE);
 				builder.append(c);
-			} else if (quote != 0 && c == quote) {
+			} else if (quoteType != QuoteType.ANY && c == quoteType.getDefaultQuote()) {
 				builder.append('\\');
 				builder.append(c);
 			} else {
@@ -46,20 +50,18 @@ public final class StringTag extends Tag {
 			}
 		}
 		
-		if (quote == 0)
-			quote = '"';
-		builder.setCharAt(0, quote);
-		builder.append(quote);
+		builder.setCharAt(0, quoteType.getDefaultQuote());
+		builder.append(quoteType.getDefaultQuote());
 		
 		return builder.toString();
 	}
+	public static String quote(String str) {
+		return quote(str, QuoteType.ANY);
+	}
 	
-	/**
-	 * Matches hlmcl:internal/stack/escape
-	 */
-	public static String escape(String str) {
-		String output = quote("'" + str);
-		return output.substring(2, output.length() - 1);
+	public static String escape(String str, QuoteType quoteType) {
+		String output = quote(str, quoteType);
+		return output.substring(1, output.length() - 1);
 	}
 	
 	private String value;

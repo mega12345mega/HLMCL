@@ -14,102 +14,7 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.RuleNode;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AddExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementCriterionSelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementSelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AdvancementsEntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AndExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AssignmentExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.AtomExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockSelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BlockStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BoolSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.BooleanContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainableExprAltContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainableExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedCompoundKeyPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedExprPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedListEntriesPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ChainedPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CommandStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ComparisonExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundKeyPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.CompoundSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DeclarationStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.DoneStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.EntitySelectorStringExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExitStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprCompoundContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ExprStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FilterExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FloatSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ForStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.FunctionGlobalContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.GlobalContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IfStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IncrementExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IntegerContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.InvokeExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.IsTypeExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListEntriesPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ListSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.LiteralExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McIdentifierContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorAltContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.McSelectorExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.MultiplyExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NextStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.NoOpStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.OrExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ParenExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.PathFilterContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.QuotedStringSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RangeValueEntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RawEntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RedoStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReferenceExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ReturnStmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootCompoundKeyPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootExprPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootFilterPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootListEntriesPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.RootPathElementContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ScoreSelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ScoresEntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg2Context;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArg3Context;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SingleValueEntitySelectorArgContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtCompoundContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SnbtStringContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.SpecifyTypeExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StmtContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StorageSelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.StringSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.ToTypeExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnaryExprContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.UnquotedStringSNBTContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableGlobalContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.VariableSelectorContext;
-import com.luneruniverse.minecraft.hlmcl.HLMCLParser.WhileStmtContext;
+import com.luneruniverse.minecraft.hlmcl.HLMCLParser.*;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.globals.VariableGlobal;
@@ -135,6 +40,7 @@ import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
+import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxAssignmentExprNode;
@@ -151,8 +57,13 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxPathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxSpecifyTypeExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxUnaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxConcatMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxExprMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxLiteralMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxConcatPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxExprPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxListEntriesPathElementNode;
@@ -647,7 +558,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxLiteralExprNode<?> visitLiteralExpr(LiteralExprContext ctx) {
+	public SyntaxExprNode<?> visitLiteralExpr(LiteralExprContext ctx) {
 		return visitLiteral(ctx.literal());
 	}
 	
@@ -929,8 +840,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return new SyntaxCompoundExprNode(ctx, entries);
 	}
 	
-	public SyntaxLiteralExprNode<?> visitLiteral(LiteralContext ctx) {
-		return (SyntaxLiteralExprNode<?>) ctx.accept(this);
+	public SyntaxExprNode<?> visitLiteral(LiteralContext ctx) {
+		return (SyntaxExprNode<?>) ctx.accept(this);
 	}
 	
 	@Override
@@ -940,8 +851,25 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxLiteralExprNode<?> visitString(StringContext ctx) {
-		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.STRING, new StringTag(concatString(ctx.STRING_PARTIAL(), ctx.STRING_LITERAL())));
+	public SyntaxStringExprNode visitString(StringContext ctx) {
+		List<SyntaxMacroNode<?>> pieces = new ArrayList<>();
+		
+		for (ParseTree child : ctx.children) {
+			switch (child) {
+				case StringPieceContext piece -> pieces.add(visitStringPiece(piece));
+				case TerminalNode terminalNode -> {
+					if (terminalNode.getSymbol().getType() == HLMCLParser.END_PARTIAL_STRING) {
+						if (!terminalNode.getText().startsWith("\\"))
+							pieces.add(new SyntaxLiteralMacroNode(ctx, "\n"));
+					}
+				}
+				default -> {}
+			}
+		}
+		
+		if (pieces.size() == 1)
+			return new SyntaxStringExprNode(ctx, pieces.get(0));
+		return new SyntaxStringExprNode(ctx, new SyntaxConcatMacroNode(ctx, pieces));
 	}
 	
 	@Override
@@ -959,6 +887,28 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public SyntaxLiteralExprNode<?> visitBoolean(BooleanContext ctx) {
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.BOOL, new ByteTag(ctx.value.getType() == HLMCLParser.TRUE));
+	}
+	
+	public SyntaxMacroNode<?> visitStringPiece(StringPieceContext ctx) {
+		return (SyntaxMacroNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitCharsStringPiece(CharsStringPieceContext ctx) {
+		return new SyntaxLiteralMacroNode(ctx, unescapeString(ctx.STRING_CHARS().getSymbol(), 0, ctx.STRING_CHARS().getText(), true));
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitDirectMacroStringPiece(DirectMacroStringPieceContext ctx) {
+		String start = ctx.STRING_PAREN_MACRO().getText();
+		ExprMacroType type = ExprMacroType.parsePrefix(start.substring(0, start.length() - 1), true, problems, ctx);
+		return new SyntaxExprMacroNode(ctx, type, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitReferenceMacroStringPiece(ReferenceMacroStringPieceContext ctx) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 	public Tag visitSNBT(SnbtContext ctx) {
@@ -1044,7 +994,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public String visitQuotedStringSNBT(QuotedStringSNBTContext ctx) {
-		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL());
+		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL(), false);
 	}
 	
 	@Override
@@ -1148,7 +1098,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		}
 	}
 	
-	private String concatString(List<TerminalNode> partials, TerminalNode literal) {
+	private String concatString(List<TerminalNode> partials, TerminalNode literal, boolean allowMacroEscape) {
 		StringBuilder builder = new StringBuilder();
 		
 		for (TerminalNode stringPartial : partials) {
@@ -1159,14 +1109,14 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				trailingBackslashes++;
 			
 			if (trailingBackslashes % 2 == 1) {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1)));
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1), allowMacroEscape));
 			} else {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1)));
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1), allowMacroEscape));
 				builder.append('\n');
 			}
 		}
 		
-		builder.append(unescapeString(literal.getSymbol(), 1, removeSurroundingQuotes(literal.getText())));
+		builder.append(unescapeString(literal.getSymbol(), 1, removeSurroundingQuotes(literal.getText()), allowMacroEscape));
 		
 		return builder.toString();
 	}
@@ -1193,7 +1143,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return builder.toString();
 	}
 	
-	private String unescapeString(Token token, int startOffset, String raw) {
+	private String unescapeString(Token token, int startOffset, String raw, boolean allowMacroEscape) {
 		char[] chars = raw.toCharArray();
 		StringBuilder builder = new StringBuilder();
 		
@@ -1217,6 +1167,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			int sequenceStartIndex = i;
 			i++;
 			c = chars[i];
+			
+			if (allowMacroEscape) {
+				if (c == '$' || c == '%') {
+					builder.append(c);
+					continue;
+				}
+			}
 			
 			switch (c) {
 				case '\\' -> builder.append('\\');

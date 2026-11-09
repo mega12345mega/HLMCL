@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
@@ -17,14 +17,12 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 	private final ValidExprNode<?> name;
 	private final ValidExprNode<?> boolValue;
 	private final List<ValidSelectorArgNode> criterionValue;
-	private final boolean inlineConstants;
 	
 	private ValidAdvancementSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name, ValidExprNode<?> boolValue, List<ValidSelectorArgNode> criterionValue, boolean inlineConstants) {
-		super(syntax, state);
+		super(syntax, state, inlineConstants);
 		this.name = name;
 		this.boolValue = boolValue;
 		this.criterionValue = criterionValue;
-		this.inlineConstants = inlineConstants;
 	}
 	public ValidAdvancementSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name, ValidExprNode<?> boolValue) {
 		this(syntax, state, name, boolValue, null, false);
@@ -34,8 +32,8 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "advancement_selector_arg";
+	public String getDefaultName() {
+		return "advancement_selector_arg";
 	}
 	
 	@Override
@@ -52,7 +50,7 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public ValidAdvancementSelectorArgNode simplifyNonConstant() {
+	protected ValidAdvancementSelectorArgNode simplifyNonConstant() {
 		return new ValidAdvancementSelectorArgNode(
 				getSyntax(), getState(),
 				name.simplify(),
@@ -62,23 +60,23 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
-		function.getMacro().appendArg(name, inlineConstants);
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
+		macro.appendArg(name, inlineConstants);
 		
-		function.getMacro().append("=");
+		macro.append("=");
 		
 		if (boolValue != null) {
-			function.getMacro().appendBooleanArg(boolValue, inlineConstants);
+			macro.appendBooleanArg(boolValue, inlineConstants);
 		} else {
-			function.getMacro().append("{");
+			macro.append("{");
 			
 			for (int i = 0; i < criterionValue.size(); i++) {
 				if (i != 0)
-					function.getMacro().append(",");
-				criterionValue.get(i).compileTo(function);
+					macro.append(",");
+				criterionValue.get(i).compileTo(macro, calcConstant);
 			}
 			
-			function.getMacro().append("}");
+			macro.append("}");
 		}
 	}
 	
@@ -93,36 +91,6 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 				output.addAll(arg.getSideEffects());
 		}
 		return output;
-	}
-	
-	@Override
-	protected String calcConstant() {
-		if (!(name.isConstant() && (boolValue == null || boolValue.isConstant())
-				&& (criterionValue == null || criterionValue.stream().allMatch(ValidSelectorArgNode::isConstant)))) {
-			return null;
-		}
-		
-		StringBuilder builder = new StringBuilder();
-		
-		builder.append(name.getConstant().asStringTag().getValue());
-		
-		builder.append('=');
-		
-		if (boolValue != null) {
-			builder.append(boolValue.getConstant().asByteTag().asBoolean() ? "true" : "false");
-		} else {
-			builder.append('{');
-			
-			for (int i = 0; i < criterionValue.size(); i++) {
-				if (i != 0)
-					builder.append(',');
-				builder.append(criterionValue.get(i).getConstant());
-			}
-			
-			builder.append('}');
-		}
-		
-		return builder.toString();
 	}
 	
 	@Override

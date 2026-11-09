@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
@@ -19,16 +18,14 @@ public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
 	private final ValidExprNode<?> min;
 	private final boolean range;
 	private final ValidExprNode<?> max;
-	private final boolean inlineConstants;
 	
 	private ValidScoreSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name,
 			ValidExprNode<?> min, boolean range, ValidExprNode<?> max, boolean inlineConstants) {
-		super(syntax, state);
+		super(syntax, state, inlineConstants);
 		this.name = name;
 		this.min = min;
 		this.range = range;
 		this.max = max;
-		this.inlineConstants = inlineConstants;
 	}
 	public ValidScoreSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> name,
 			ValidExprNode<?> min, boolean range, ValidExprNode<?> max) {
@@ -36,9 +33,8 @@ public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "score_selector_arg:"
-				+ (range ? (min == null ? "max" : (max == null ? "min" : "bounded")) : "exact");
+	public String getDefaultName() {
+		return "score_selector_arg:" + (range ? (min == null ? "max" : (max == null ? "min" : "bounded")) : "exact");
 	}
 	
 	@Override
@@ -53,25 +49,25 @@ public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public ValidScoreSelectorArgNode simplifyNonConstant() {
+	protected ValidScoreSelectorArgNode simplifyNonConstant() {
 		return new ValidScoreSelectorArgNode(getSyntax(), getState(), name.simplify(),
 				min == null ? null : min.simplify(), range, max == null ? null : max.simplify(), true);
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
-		function.getMacro().appendArg(name, inlineConstants);
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
+		macro.appendArg(name, inlineConstants);
 		
-		function.getMacro().append("=");
+		macro.append("=");
 		
 		if (min != null)
-			function.getMacro().appendArg(min, inlineConstants);
+			macro.appendArg(min, inlineConstants);
 		
 		if (range)
-			function.getMacro().append("..");
+			macro.append("..");
 		
 		if (max != null)
-			function.getMacro().appendArg(max, inlineConstants);
+			macro.appendArg(max, inlineConstants);
 	}
 	
 	@Override
@@ -83,15 +79,6 @@ public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
 		if (max != null)
 			output.addAll(max.getSideEffects());
 		return output;
-	}
-	
-	@Override
-	protected String calcConstant() {
-		if (!(name.isConstant() && (min == null || min.isConstant()) && (max == null || max.isConstant())))
-			return null;
-		
-		return name.getConstant().asStringTag().getValue() + "=" + (min == null ? "" : Util.toMacroString(min.getConstant()))
-				+ (range ? ".." : "") + (max == null ? "" : Util.toMacroString(max.getConstant()));
 	}
 	
 	@Override

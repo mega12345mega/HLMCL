@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
+import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -15,7 +16,9 @@ public class MacroOutput {
 	private final boolean createString;
 	private final List<Consumer<FunctionOutput>> externalSetup;
 	private final List<Consumer<FunctionOutput>> internalSetup;
+	private final StringBuilder inlineBuilder;
 	private final StringBuilder builder;
+	private int numInlinableArgs; // Tracks '$(', which can be inlined only if the entire macro is inlined
 	private int numArgs;
 	
 	public MacroOutput(boolean createString) {
@@ -23,11 +26,16 @@ public class MacroOutput {
 		
 		externalSetup = new ArrayList<>();
 		internalSetup = new ArrayList<>();
-		builder = new StringBuilder();
+		inlineBuilder = new StringBuilder();
+		builder = new StringBuilder("$");
+		numInlinableArgs = 0;
 		numArgs = 0;
 		
-		if (createString)
-			builder.append("data modify storage hlmcl:data stack append value \"");
+		if (createString) {
+			String opening = "data modify storage hlmcl:data stack append value \"";
+			inlineBuilder.append(opening);
+			builder.append(opening);
+		}
 	}
 	
 	public boolean isCreateString() {
@@ -44,15 +52,14 @@ public class MacroOutput {
 	
 	public void append(String str) {
 		if (createString)
-			str = StringTag.escape(str);
+			str = StringTag.escape(str, QuoteType.DOUBLE);
+		
+		inlineBuilder.append(str);
 		
 		if (!str.contains("$(")) {
 			builder.append(str);
 			return;
 		}
-		
-		if (numArgs == 0)
-			builder.insert(0, '$');
 		
 		builder.append("$(");
 		builder.append(numArgs);
@@ -60,13 +67,11 @@ public class MacroOutput {
 		
 		String snbt = StringTag.quoteIfRequired(str);
 		externalSetup.add(function -> function.println("data modify storage hlmcl:data stack append value " + snbt));
+		numInlinableArgs++;
 		numArgs++;
 	}
 	
 	public void appendArg(ValidExprNode<?> arg) {
-		if (numArgs == 0)
-			builder.insert(0, '$');
-		
 		builder.append("$(");
 		builder.append(numArgs);
 		builder.append(')');
@@ -85,10 +90,16 @@ public class MacroOutput {
 		numArgs++;
 	}
 	
-	public void appendBooleanArg(ValidExprNode<?> arg) {
-		if (numArgs == 0)
-			builder.insert(0, '$');
+	public void appendUnsafeArg(ValidExprNode<?> arg) {
+		builder.append("$(");
+		builder.append(numArgs);
+		builder.append(')');
 		
+		externalSetup.add(arg::compileTo);
+		numArgs++;
+	}
+	
+	public void appendBooleanArg(ValidExprNode<?> arg) {
 		builder.append("$(");
 		builder.append(numArgs);
 		builder.append(')');
@@ -102,8 +113,13 @@ public class MacroOutput {
 	}
 	
 	public void appendQuotedStringArg(ValidExprNode<?> arg) {
-		if (numArgs == 0)
-			builder.insert(0, '$');
+		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND);
+		if (!complex && arg.getType().asPrimitive() != PrimitiveType.STRING) {
+			append("\"");
+			appendArg(arg);
+			append("\"");
+			return;
+		}
 		
 		if (createString)
 			builder.append('\\');
@@ -123,6 +139,8 @@ public class MacroOutput {
 		
 		externalSetup.add(function -> {
 			arg.compileTo(function);
+			if (complex)
+				function.printInternalFunction("stack/complex_to_string");
 			function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
 			function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[0]");
 			function.println("data modify storage hlmcl:data stack append from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
@@ -130,6 +148,60 @@ public class MacroOutput {
 				function.printInternalFunction("stack/escape");
 		});
 		numArgs += 2;
+	}
+	
+	public void appendExprMacroArg(ValidExprNode<?> arg, ExprMacroType type) {
+		if (type == ExprMacroType.RAW) {
+			appendArg(arg);
+			return;
+		}
+		if (type == ExprMacroType.UNSAFE_RAW) {
+			appendUnsafeArg(arg);
+			return;
+		}
+		if (type == ExprMacroType.QUOTE_ANY) {
+			appendQuotedStringArg(arg);
+			return;
+		}
+		
+		String quote = String.valueOf(type.getQuoteType().getDefaultQuote());
+		
+		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND);
+		if (!complex && arg.getType().asPrimitive() != PrimitiveType.STRING) {
+			if (type.hasQuotes())
+				append(quote);
+			appendArg(arg);
+			if (type.hasQuotes())
+				append(quote);
+			return;
+		}
+		
+		if (type.hasQuotes())
+			append(quote);
+		
+		builder.append("$(");
+		builder.append(numArgs);
+		builder.append(')');
+		
+		if (type.hasQuotes())
+			append(quote);
+		
+		externalSetup.add(function -> {
+			arg.compileTo(function);
+			if (complex)
+				function.printInternalFunction("stack/complex_to_string");
+			if (type.getQuoteType() == QuoteType.ANY) {
+				function.println("data modify entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text set value {storage:\"hlmcl:data\",nbt:\"stack[-1]\",plain:true}");
+				function.println("data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_display,nbt={Tags:[\"hlmcl:temp\"]},sort=nearest,limit=1] text.extra[1]");
+			} else if (type.getQuoteType() == QuoteType.DOUBLE) {
+				function.printInternalFunction("stack/escape");
+			} else {
+				function.printInternalFunction("stack/escape_single_quoted");
+			}
+			if (createString)
+				function.printInternalFunction("stack/escape");
+		});
+		numArgs++;
 	}
 	
 	public void appendSideEffect(ValidSideEffectExprNode<?> sideEffect) {
@@ -149,6 +221,16 @@ public class MacroOutput {
 		}
 	}
 	
+	public void appendUnsafeArg(ValidExprNode<?> arg, boolean inlineConstants) {
+		if (inlineConstants && arg.isConstant()) {
+			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
+				appendSideEffect(sideEffect);
+			append(Util.toMacroString(arg.getConstant()));
+		} else {
+			appendUnsafeArg(arg);
+		}
+	}
+	
 	public void appendBooleanArg(ValidExprNode<?> arg, boolean inlineConstants) {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
@@ -163,20 +245,35 @@ public class MacroOutput {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
-			append(arg.getConstant().asStringTag().toString());
+			append(StringTag.quote(Util.toMacroString(arg.getConstant())));
 		} else {
 			appendQuotedStringArg(arg);
 		}
 	}
 	
+	public void appendExprMacroArg(ValidExprNode<?> arg, ExprMacroType type, boolean inlineConstants) {
+		if (inlineConstants && arg.isConstant()) {
+			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
+				appendSideEffect(sideEffect);
+			switch (type) {
+				case RAW, UNSAFE_RAW -> append(Util.toMacroString(arg.getConstant()));
+				case ESCAPE_ANY, ESCAPE_DQ, ESCAPE_SQ -> append(StringTag.escape(Util.toMacroString(arg.getConstant()), type.getQuoteType()));
+				case QUOTE_ANY, QUOTE_DQ, QUOTE_SQ -> append(StringTag.quote(Util.toMacroString(arg.getConstant()), type.getQuoteType()));
+			}
+		} else {
+			appendExprMacroArg(arg, type);
+		}
+	}
+	
 	public boolean canInline() {
-		return numArgs == 0;
+		return numInlinableArgs == numArgs;
 	}
 	
 	public String getContents() {
+		StringBuilder contents = (numInlinableArgs < numArgs ? builder : inlineBuilder);
 		if (createString)
-			return builder.toString() + "\"";
-		return builder.toString();
+			return contents.toString() + "\"";
+		return contents.toString();
 	}
 	
 	public List<Consumer<FunctionOutput>> getExternalSetup() {

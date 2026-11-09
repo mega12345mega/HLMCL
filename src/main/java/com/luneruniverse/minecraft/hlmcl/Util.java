@@ -57,6 +57,7 @@ public class Util {
 			
 			// These can only be safely used in a macro if they are going to be interpreted as NBT
 			// Thus minimization will not affect the result
+			// TODO consider changing to SNBTForm.TEXT - does this make everything consistent?
 			case ListTag listTag -> listTag.toString(SNBTForm.MINIMIZED);
 			case CompoundTag compoundTag -> compoundTag.toString(SNBTForm.MINIMIZED);
 			

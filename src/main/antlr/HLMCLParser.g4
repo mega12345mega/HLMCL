@@ -109,10 +109,16 @@ exprCompound: OPEN_CURLY ((IDENTIFIER | literal | OPEN_SQUARE expr CLOSE_SQUARE)
 
 literal:
 	START_SNBT snbt END_SNBT # NBT
-	| STRING_PARTIAL* STRING_LITERAL # String
+	| (START_STRING stringPiece* END_PARTIAL_STRING)* START_STRING stringPiece* END_STRING # String
 	| FLOAT_LITERAL # Float
 	| INTEGER_LITERAL # Integer
 	| value=(FALSE | TRUE) # Boolean
+	;
+
+stringPiece:
+	STRING_CHARS # CharsStringPiece
+	| STRING_PAREN_MACRO expr CLOSE_PAREN # DirectMacroStringPiece
+	| STRING_SQUARE_MACRO IDENTIFIER COLON expr CLOSE_SQUARE # ReferenceMacroStringPiece
 	;
 
 snbt:

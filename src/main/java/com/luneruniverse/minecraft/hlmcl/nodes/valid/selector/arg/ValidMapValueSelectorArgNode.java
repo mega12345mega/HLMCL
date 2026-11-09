@@ -7,7 +7,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
-import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
+import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ValidMapValueSelectorArgNode extends ValidSelectorArgNode {
@@ -16,13 +16,13 @@ public class ValidMapValueSelectorArgNode extends ValidSelectorArgNode {
 	private final List<ValidSelectorArgNode> args;
 	
 	public ValidMapValueSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, String name, List<ValidSelectorArgNode> args) {
-		super(syntax, state);
+		super(syntax, state, false);
 		this.name = name;
 		this.args = args;
 	}
 	
 	@Override
-	public String getName() {
+	public String getDefaultName() {
 		return "map_value_selector_arg:" + name;
 	}
 	
@@ -32,48 +32,28 @@ public class ValidMapValueSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public ValidMapValueSelectorArgNode simplifyNonConstant() {
+	protected ValidMapValueSelectorArgNode simplifyNonConstant() {
 		return new ValidMapValueSelectorArgNode(getSyntax(), getState(), name, args.stream().map(ValidSelectorArgNode::simplify).toList());
 	}
 	
 	@Override
-	public void compileTo(FunctionOutput function) {
-		function.getMacro().append(name);
+	public void compileTo(MacroOutput macro, boolean inlineConstants, boolean calcConstant) {
+		macro.append(name);
 		
-		function.getMacro().append("={");
+		macro.append("={");
 		
 		for (int i = 0; i < args.size(); i++) {
 			if (i != 0)
-				function.getMacro().append(",");
-			args.get(i).compileTo(function);
+				macro.append(",");
+			args.get(i).compileTo(macro, calcConstant);
 		}
 		
-		function.getMacro().append("}");
+		macro.append("}");
 	}
 	
 	@Override
 	public List<ValidSideEffectExprNode<?>> getSideEffects() {
 		return args.stream().flatMap(arg -> arg.getSideEffects().stream()).toList();
-	}
-	
-	@Override
-	protected String calcConstant() {
-		if (!args.stream().allMatch(ValidSelectorArgNode::isConstant))
-			return null;
-		
-		StringBuilder builder = new StringBuilder(name);
-		
-		builder.append("={");
-		
-		for (int i = 0; i < args.size(); i++) {
-			if (i != 0)
-				builder.append(',');
-			builder.append(args.get(i).getConstant());
-		}
-		
-		builder.append('}');
-		
-		return builder.toString();
 	}
 	
 	@Override
