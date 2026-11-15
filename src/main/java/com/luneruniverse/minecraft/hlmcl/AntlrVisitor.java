@@ -42,6 +42,12 @@ import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.InterpretTextReferenceMacroType;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.PlainTextReferenceMacroType;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.PredicateReferenceMacroType;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ProviderReferenceMacroType;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ReferenceMacroType;
+import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.TextReferenceMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxBinaryExprNode;
@@ -62,6 +68,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxUnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxConcatMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxExprMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxExprReferenceMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxLiteralMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxConcatPathElementNode;
@@ -909,8 +916,22 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxMacroNode<?> visitReferenceMacroStringPiece(ReferenceMacroStringPieceContext ctx) {
-		// TODO Auto-generated method stub
-		return null;
+		String start = ctx.STRING_SQUARE_MACRO().getText();
+		ExprMacroType escapeType = ExprMacroType.parsePrefix(start.substring(0, start.length() - 1), true, problems, ctx);
+		
+		ReferenceMacroType refType = switch (ctx.IDENTIFIER().getText()) {
+			case "text" -> TextReferenceMacroType.INSTANCE;
+			case "ptext" -> PlainTextReferenceMacroType.INSTANCE;
+			case "itext" -> InterpretTextReferenceMacroType.INSTANCE;
+			case "provider" -> ProviderReferenceMacroType.INSTANCE;
+			case "predicate" -> PredicateReferenceMacroType.INSTANCE;
+			default -> {
+				problems.addError(ctx.IDENTIFIER().getSymbol(), "Invalid reference type; expected 'text', 'ptext', 'itext', 'provider', or 'predicate'");
+				yield TextReferenceMacroType.INSTANCE;
+			}
+		};
+		
+		return new SyntaxExprReferenceMacroNode(ctx, escapeType, refType, visitExpr(ctx.expr()));
 	}
 	
 	public Tag visitSNBT(SnbtContext ctx) {

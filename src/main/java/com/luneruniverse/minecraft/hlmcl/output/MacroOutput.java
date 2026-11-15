@@ -2,7 +2,9 @@ package com.luneruniverse.minecraft.hlmcl.output;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
@@ -23,11 +25,15 @@ public class MacroOutput {
 	private final boolean createString;
 	private final boolean singleQuotedString;
 	private final List<Consumer<FunctionOutput>> externalSetup;
-	private final List<Consumer<FunctionOutput>> internalSetup;
-	private final StringBuilder inlineBuilder;
-	private final StringBuilder builder;
+	private final List<BiConsumer<FunctionOutput, MacroOutput>> internalSetup;
+	private final List<Consumer<FunctionOutput>> cleanup;
+	private final StringOutput inlineBuilder;
+	private final StringOutput builder;
 	private int numInlinableArgs; // Tracks '$(', which can be inlined only if the entire macro is inlined
 	private int numArgs;
+	private boolean hasExternalStackReferences;
+	private int numInternalStackReferences;
+	private int stackSizeIncrease;
 	
 	private MacroOutput(boolean createString, boolean singleQuotedString) {
 		this.createString = createString;
@@ -35,15 +41,26 @@ public class MacroOutput {
 		
 		externalSetup = new ArrayList<>();
 		internalSetup = new ArrayList<>();
-		inlineBuilder = new StringBuilder();
-		builder = new StringBuilder("$");
+		cleanup = new ArrayList<>();
+		inlineBuilder = new StringOutput();
+		builder = new StringOutput("$");
 		numInlinableArgs = 0;
 		numArgs = 0;
+		hasExternalStackReferences = false;
+		numInternalStackReferences = 0;
+		stackSizeIncrease = 0;
 		
 		if (createString) {
-			String opening = "data modify storage hlmcl:data stack append value " + (singleQuotedString ? "'" : "\"");
+			String quote = (singleQuotedString ? "'" : "\"");
+			
+			String opening = "data modify storage hlmcl:data stack append value " + quote;
 			inlineBuilder.append(opening);
 			builder.append(opening);
+			
+			inlineBuilder.appendSuffix(quote);
+			builder.appendSuffix(quote);
+			
+			stackSizeIncrease++;
 		}
 	}
 	
@@ -56,8 +73,19 @@ public class MacroOutput {
 		externalSetup.add(setup);
 	}
 	
-	public void addInternalSetup(Consumer<FunctionOutput> setup) {
+	public void addInternalSetup(BiConsumer<FunctionOutput, MacroOutput> setup) {
 		internalSetup.add(setup);
+	}
+	
+	public void addCleanup(Consumer<FunctionOutput> cleanup) {
+		this.cleanup.add(cleanup);
+	}
+	
+	public void addStackSizeIncrease(int amount) {
+		stackSizeIncrease += amount;
+	}
+	public void addStackSizeIncrease() {
+		stackSizeIncrease++;
 	}
 	
 	public void append(String str) {
@@ -212,6 +240,24 @@ public class MacroOutput {
 		numArgs++;
 	}
 	
+	public void appendStackReference(int index) {
+		Supplier<String> insertion = () -> "stack[" + (index - numInternalStackReferences) + "]";
+		inlineBuilder.append(insertion);
+		builder.append(insertion);
+		hasExternalStackReferences = true;
+	}
+	
+	public void appendStackReference(ValidExprNode<?> arg) {
+		int currentNumStackReferences = numInternalStackReferences;
+		Supplier<String> insertion = () -> "stack[" + (currentNumStackReferences - numInternalStackReferences) + "]";
+		inlineBuilder.append(insertion);
+		builder.append(insertion);
+		numInternalStackReferences++;
+		
+		externalSetup.add(arg::compileTo);
+		cleanup.add(function -> function.println("data remove storage hlmcl:data stack[" + (-1 - stackSizeIncrease) + "]"));
+	}
+	
 	public void appendSideEffect(ValidSideEffectExprNode<?> sideEffect) {
 		externalSetup.add(function -> {
 			sideEffect.compileTo(function);
@@ -277,23 +323,40 @@ public class MacroOutput {
 		return numInlinableArgs == numArgs;
 	}
 	
+	public boolean isConstant() {
+		return numInlinableArgs == numArgs && !hasExternalStackReferences && numInternalStackReferences == 0;
+	}
+	
 	public String getContents() {
-		StringBuilder contents = (numInlinableArgs < numArgs ? builder : inlineBuilder);
-		if (createString)
-			return contents.toString() + (singleQuotedString ? "'" : "\"");
-		return contents.toString();
+		return (numInlinableArgs < numArgs ? builder : inlineBuilder).toString();
 	}
 	
 	public List<Consumer<FunctionOutput>> getExternalSetup() {
 		return externalSetup;
 	}
 	
-	public List<Consumer<FunctionOutput>> getInternalSetup() {
+	public List<BiConsumer<FunctionOutput, MacroOutput>> getInternalSetup() {
 		return internalSetup;
+	}
+	
+	public List<Consumer<FunctionOutput>> getCleanup() {
+		return cleanup;
 	}
 	
 	public int getNumArgs() {
 		return numArgs;
+	}
+	
+	public boolean hasExternalStackReferences() {
+		return hasExternalStackReferences;
+	}
+	
+	public int getNumInternalStackReferences() {
+		return numInternalStackReferences;
+	}
+	
+	public int getStackSizeIncrease() {
+		return stackSizeIncrease;
 	}
 	
 }

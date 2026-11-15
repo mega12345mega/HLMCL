@@ -24,7 +24,7 @@ public class ValidExprMacroNode extends ValidMacroNode {
 	
 	@Override
 	public String getDefaultName() {
-		return "expr_macro_node:" + type;
+		return "expr_macro:" + type;
 	}
 	
 	@Override

@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.output;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class FunctionOutput implements CallableOutput {
@@ -74,9 +75,14 @@ public class FunctionOutput implements CallableOutput {
 			setup.accept(this);
 		
 		if (macro.canInline()) {
-			for (Consumer<FunctionOutput> setup : macro.getInternalSetup())
-				setup.accept(this);
+			for (BiConsumer<FunctionOutput, MacroOutput> setup : macro.getInternalSetup())
+				setup.accept(this, macro);
+			
 			println(macro.getContents());
+			
+			for (Consumer<FunctionOutput> cleanup : macro.getCleanup())
+				cleanup.accept(this);
+			
 			return;
 		}
 		
@@ -87,12 +93,15 @@ public class FunctionOutput implements CallableOutput {
 		
 		FunctionOutput helper = bundle.newHelper();
 		
-		for (Consumer<FunctionOutput> setup : macro.getInternalSetup())
-			setup.accept(helper);
+		for (BiConsumer<FunctionOutput, MacroOutput> setup : macro.getInternalSetup())
+			setup.accept(helper, macro);
 		
 		helper.println(macro.getContents());
 		
 		println(helper.getCallString() + " with storage hlmcl:data temp");
+		
+		for (Consumer<FunctionOutput> cleanup : macro.getCleanup())
+			cleanup.accept(this);
 	}
 	
 	public void printInternalFunction(String name, String... args) {
