@@ -931,7 +931,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			}
 		};
 		
-		return new SyntaxExprReferenceMacroNode(ctx, escapeType, refType, visitExpr(ctx.expr()));
+		return new SyntaxExprReferenceMacroNode(ctx, false, escapeType, refType, visitExpr(ctx.expr()));
 	}
 	
 	public Tag visitSNBT(SnbtContext ctx) {

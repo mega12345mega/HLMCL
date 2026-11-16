@@ -8,19 +8,23 @@ import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ReferenceMacro
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidExprReferenceMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidExprMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidExprUnresolvedReferenceMacroNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
-public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidExprReferenceMacroNode> {
+public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidMacroNode> {
 	
+	private final boolean resolved;
 	private final ExprMacroType escapeType;
 	private final ReferenceMacroType refType;
 	private final SyntaxExprNode<?> expr;
 	
-	public SyntaxExprReferenceMacroNode(ParserRuleContext ctx, ExprMacroType escapeType, ReferenceMacroType refType, SyntaxExprNode<?> expr) {
+	public SyntaxExprReferenceMacroNode(ParserRuleContext ctx, boolean inCommand, ExprMacroType escapeType, ReferenceMacroType refType, SyntaxExprNode<?> expr) {
 		super(ctx);
+		this.resolved = !(inCommand && escapeType == ExprMacroType.RAW);
 		this.escapeType = escapeType;
 		this.refType = refType;
 		this.expr = expr;
@@ -28,7 +32,7 @@ public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidExprRefer
 	
 	@Override
 	public String getName() {
-		return "expr_reference_macro:" + escapeType + ":" + refType;
+		return "expr_reference_macro:" + (resolved ? "resolved:" : "unresolved:") + escapeType + ":" + refType;
 	}
 	
 	@Override
@@ -37,7 +41,7 @@ public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidExprRefer
 	}
 	
 	@Override
-	public ValidExprReferenceMacroNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidMacroNode validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> expr = this.expr.validate(problems, state);
 		
 		if (expr == null)
@@ -46,7 +50,9 @@ public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidExprRefer
 		if (!refType.validate(problems, expr))
 			return null;
 		
-		return new ValidExprReferenceMacroNode(this, state.get(), escapeType, refType, expr);
+		if (resolved)
+			return new ValidExprMacroNode(this, state.get(), escapeType, refType.resolved(this, state.get(), expr));
+		return new ValidExprUnresolvedReferenceMacroNode(this, state.get(), escapeType, refType, expr);
 	}
 	
 }

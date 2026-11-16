@@ -12,13 +12,13 @@ import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNod
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-public class ValidExprReferenceMacroNode extends ValidMacroNode {
+public class ValidExprUnresolvedReferenceMacroNode extends ValidMacroNode {
 	
 	private final ExprMacroType escapeType;
 	private final ReferenceMacroType refType;
 	private final ValidExprNode<?> expr;
 	
-	public ValidExprReferenceMacroNode(SyntaxNode<?> syntax, FunctionState state, ExprMacroType escapeType, ReferenceMacroType refType, ValidExprNode<?> expr) {
+	public ValidExprUnresolvedReferenceMacroNode(SyntaxNode<?> syntax, FunctionState state, ExprMacroType escapeType, ReferenceMacroType refType, ValidExprNode<?> expr) {
 		super(syntax, state, false);
 		this.escapeType = escapeType;
 		this.refType = refType;
@@ -36,8 +36,8 @@ public class ValidExprReferenceMacroNode extends ValidMacroNode {
 	}
 	
 	@Override
-	protected ValidExprReferenceMacroNode simplifyNonConstant() {
-		return new ValidExprReferenceMacroNode(getSyntax(), getState(), escapeType, refType, expr.simplify());
+	protected ValidExprUnresolvedReferenceMacroNode simplifyNonConstant() {
+		return new ValidExprUnresolvedReferenceMacroNode(getSyntax(), getState(), escapeType, refType, expr.simplify());
 	}
 	
 	@Override

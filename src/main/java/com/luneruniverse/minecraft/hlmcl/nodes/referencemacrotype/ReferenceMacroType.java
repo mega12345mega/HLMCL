@@ -1,8 +1,10 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype;
 
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public abstract class ReferenceMacroType {
 	
@@ -13,7 +15,6 @@ public abstract class ReferenceMacroType {
 	
 	public abstract void compileUnresolvedTo(MacroOutput macro, ValidExprNode<?> expr);
 	
-	// TODO resolved reference macros
-//	public abstract ValidExprNode<?> resolved(ValidExprNode<?> expr);
+	public abstract ValidExprNode<?> resolved(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> expr);
 	
 }

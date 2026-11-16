@@ -1,8 +1,11 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype;
 
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.resolvedreference.ValidProviderResolvedReferenceExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
+import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
 public class ProviderReferenceMacroType extends ReferenceMacroType {
 	
@@ -35,6 +38,11 @@ public class ProviderReferenceMacroType extends ReferenceMacroType {
 		macro.append("{type:storage,storage:\"hlmcl:data\",path:\"");
 		macro.appendStackReference(expr);
 		macro.append("\"}");
+	}
+	
+	@Override
+	public ValidExprNode<?> resolved(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> expr) {
+		return new ValidProviderResolvedReferenceExprNode(syntax, state, expr);
 	}
 	
 }
