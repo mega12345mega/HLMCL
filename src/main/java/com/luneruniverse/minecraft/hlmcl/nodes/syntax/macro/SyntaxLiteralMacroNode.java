@@ -32,7 +32,7 @@ public class SyntaxLiteralMacroNode extends SyntaxMacroNode<ValidConstantMacroNo
 	
 	@Override
 	public ValidConstantMacroNode validate(ProblemList problems, Pointer<FunctionState> state) {
-		return new ValidConstantMacroNode(this, state.get(), Collections.emptyList(), value);
+		return new ValidConstantMacroNode(this, state.get(), Collections.emptyList(), value, value);
 	}
 	
 }

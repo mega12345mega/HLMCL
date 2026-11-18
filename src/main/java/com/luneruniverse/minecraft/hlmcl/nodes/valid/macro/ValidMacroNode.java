@@ -13,7 +13,8 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 public abstract class ValidMacroNode extends ValidNode {
 	
 	private boolean inlineConstants;
-	private Optional<String> constant;
+	private Optional<String> rawConstant;
+	private Optional<String> stringConstant;
 	
 	public ValidMacroNode(SyntaxNode<?> syntax, FunctionState state, boolean inlineConstants) {
 		super(syntax, state);
@@ -28,12 +29,13 @@ public abstract class ValidMacroNode extends ValidNode {
 	
 	@Override
 	public ValidMacroNode simplify() {
-		if (isConstant()) {
+		if (isConstant(false) && isConstant(true)) {
 			return new ValidConstantMacroNode(
 					getSyntax(),
 					getState(),
 					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
-					getConstant());
+					getConstant(false),
+					getConstant(true));
 		}
 		
 		return simplifyNonConstant();
@@ -55,29 +57,32 @@ public abstract class ValidMacroNode extends ValidNode {
 	}
 	public abstract List<ValidSideEffectExprNode<?>> getSideEffects();
 	
-	public boolean isConstant() {
-		if (constant == null)
-			constant = Optional.ofNullable(calcConstant());
-		
-		return constant.isPresent();
+	public boolean isConstant(boolean withinString) {
+		return initConstant(withinString).isPresent();
 	}
 	
-	public String getConstant() {
-		if (constant == null)
-			constant = Optional.ofNullable(calcConstant());
-		
-		return constant.orElseThrow(AssertionError::new);
+	public String getConstant(boolean withinString) {
+		return initConstant(withinString).orElseThrow(AssertionError::new);
 	}
 	
-	public String getConstantOrNull() {
-		if (constant == null)
-			constant = Optional.ofNullable(calcConstant());
-		
-		return constant.orElse(null);
+	public String getConstantOrNull(boolean withinString) {
+		return initConstant(withinString).orElse(null);
 	}
 	
-	private String calcConstant() {
-		MacroOutput macro = MacroOutput.newRawOutput();
+	private Optional<String> initConstant(boolean withinString) {
+		if (!withinString) {
+			if (rawConstant == null)
+				rawConstant = Optional.ofNullable(calcConstant(false));
+			return rawConstant;
+		} else {
+			if (stringConstant == null)
+				stringConstant = Optional.ofNullable(calcConstant(true));
+			return stringConstant;
+		}
+	}
+	
+	private String calcConstant(boolean withinString) {
+		MacroOutput macro = MacroOutput.newConstantOutput(withinString);
 		compileTo(macro, true);
 		if (macro.isConstant())
 			return macro.getContents();

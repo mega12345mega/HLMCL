@@ -57,10 +57,10 @@ public class ValidStringExprNode extends ValidExprNode<StringTag> {
 	
 	@Override
 	protected StringTag calcConstant() {
-		if (!macro.isConstant())
+		if (!macro.isConstant(true))
 			return null;
 		
-		return new StringTag(macro.getConstant());
+		return new StringTag(macro.getConstant(true));
 	}
 	
 }

@@ -44,7 +44,7 @@ public class SyntaxExprMacroNode extends SyntaxMacroNode<ValidExprMacroNode> {
 			return null;
 		
 		if (type == ExprMacroType.UNSAFE_RAW && expr.isConstant()) {
-			String constant = Util.toMacroString(expr.getConstant());
+			String constant = Util.castConstantToString(expr);
 			boolean singleQuoted = state.get().isStringSingleQuoted();
 			if (!StringTag.escape(constant, singleQuoted ? QuoteType.SINGLE : QuoteType.DOUBLE).equals(constant)) {
 				String quoteType = (singleQuoted ? "single-quoted" : "double-quoted");

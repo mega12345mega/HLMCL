@@ -57,18 +57,25 @@ public class Util {
 			
 			// These can only be safely used in a macro if they are going to be interpreted as NBT
 			// Thus minimization will not affect the result
-			// TODO consider changing to SNBTForm.TEXT - does this make everything consistent?
 			case ListTag listTag -> listTag.toString(SNBTForm.MINIMIZED);
 			case CompoundTag compoundTag -> compoundTag.toString(SNBTForm.MINIMIZED);
 			
 			default -> tag.toString();
 		};
 	}
+	public static String toUnsafeMacroString(Tag tag) {
+		if (tag instanceof ListTag || tag instanceof CompoundTag)
+			return tag.toString();
+		return toMacroString(tag);
+	}
 	
 	public static String castToString(Type type, Tag tag) {
 		if (type.isAny() || type.asPrimitive() == PrimitiveType.LIST || type.asPrimitive() == PrimitiveType.COMPOUND)
 			return tag.toString(SNBTForm.TEXT);
 		return Util.toMacroString(tag);
+	}
+	public static String castConstantToString(ValidExprNode<?> expr) {
+		return castToString(expr.getType(), expr.getConstant());
 	}
 	
 	public static <T> T processResourceFolder(String folder, IOFunction<Path, T> processor) throws IOException {

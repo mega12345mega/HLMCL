@@ -34,6 +34,11 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 	}
 	
 	@Override
+	public ValidEntitySelectorStringExprNode simplify() {
+		// Continue to allow ValidEntitySelectorNode to inline the macro so NBT can be minimized
+		return simplifyNonConstant();
+	}
+	@Override
 	protected ValidEntitySelectorStringExprNode simplifyNonConstant() {
 		return new ValidEntitySelectorStringExprNode(getSyntax(), getState(), selector, args.stream().map(ValidSelectorArgNode::simplify).toList());
 	}
@@ -76,7 +81,7 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 		if (args.isEmpty())
 			return new StringTag(selector);
 		
-		if (!args.stream().allMatch(ValidSelectorArgNode::isConstant))
+		if (!args.stream().allMatch(arg -> arg.isConstant(true)))
 			return null;
 		
 		StringBuilder builder = new StringBuilder(selector);
@@ -85,7 +90,7 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 		for (int i = 0; i < args.size(); i++) {
 			if (i != 0)
 				builder.append(",");
-			builder.append(args.get(i).getConstant());
+			builder.append(args.get(i).getConstant(true));
 		}
 		
 		builder.append(']');

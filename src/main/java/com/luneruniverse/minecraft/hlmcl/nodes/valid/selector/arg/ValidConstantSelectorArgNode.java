@@ -46,17 +46,19 @@ public class ValidConstantSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	private final List<ValidSideEffectExprNode<?>> sideEffects;
-	private final String value;
+	private final String rawValue;
+	private final String stringValue;
 	
-	public ValidConstantSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, String value) {
+	public ValidConstantSelectorArgNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, String rawValue, String stringValue) {
 		super(syntax, state, false);
 		this.sideEffects = sideEffects;
-		this.value = value;
+		this.rawValue = rawValue;
+		this.stringValue = stringValue;
 	}
 	
 	@Override
 	public String getDefaultName() {
-		return "constant_selector_arg:" + value;
+		return "constant_selector_arg:" + rawValue + ":" + stringValue;
 	}
 	
 	@Override
@@ -74,7 +76,7 @@ public class ValidConstantSelectorArgNode extends ValidSelectorArgNode {
 		for (ValidSideEffectExprNode<?> sideEffect : sideEffects)
 			macro.appendSideEffect(sideEffect);
 		
-		macro.append(value);
+		macro.append(macro.isWithinString() ? stringValue : rawValue);
 	}
 	
 	@Override
@@ -84,7 +86,7 @@ public class ValidConstantSelectorArgNode extends ValidSelectorArgNode {
 	
 	@Override
 	public EntitySelectorLimit getEntityLimit() {
-		return getEntityLimit(value);
+		return getEntityLimit(rawValue);
 	}
 	
 }

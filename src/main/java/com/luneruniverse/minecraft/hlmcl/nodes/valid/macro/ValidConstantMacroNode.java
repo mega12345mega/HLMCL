@@ -12,17 +12,19 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 public class ValidConstantMacroNode extends ValidMacroNode {
 	
 	private final List<ValidSideEffectExprNode<?>> sideEffects;
-	private final String value;
+	private final String rawValue;
+	private final String stringValue;
 	
-	public ValidConstantMacroNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, String value) {
+	public ValidConstantMacroNode(SyntaxNode<?> syntax, FunctionState state, List<ValidSideEffectExprNode<?>> sideEffects, String rawValue, String stringValue) {
 		super(syntax, state, false);
 		this.sideEffects = sideEffects;
-		this.value = value;
+		this.rawValue = rawValue;
+		this.stringValue = stringValue;
 	}
 	
 	@Override
 	public String getDefaultName() {
-		return "constant_macro:" + value;
+		return "constant_macro:" + rawValue + ":" + stringValue;
 	}
 	
 	@Override
@@ -40,7 +42,7 @@ public class ValidConstantMacroNode extends ValidMacroNode {
 		for (ValidSideEffectExprNode<?> sideEffect : sideEffects)
 			macro.appendSideEffect(sideEffect);
 		
-		macro.append(value);
+		macro.append(macro.isWithinString() ? stringValue : rawValue);
 	}
 	
 	@Override

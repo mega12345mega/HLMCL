@@ -16,12 +16,16 @@ import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 public class MacroOutput {
 	
 	public static MacroOutput newRawOutput() {
-		return new MacroOutput(false, false);
+		return new MacroOutput(false, false, false);
 	}
 	public static MacroOutput newStringOutput(boolean singleQuoted) {
-		return new MacroOutput(true, singleQuoted);
+		return new MacroOutput(true, true, singleQuoted);
+	}
+	public static MacroOutput newConstantOutput(boolean withinString) {
+		return new MacroOutput(withinString, false, false);
 	}
 	
+	private final boolean withinString;
 	private final boolean createString;
 	private final boolean singleQuotedString;
 	private final List<Consumer<FunctionOutput>> externalSetup;
@@ -35,7 +39,8 @@ public class MacroOutput {
 	private int numInternalStackReferences;
 	private int stackSizeIncrease;
 	
-	private MacroOutput(boolean createString, boolean singleQuotedString) {
+	private MacroOutput(boolean withinString, boolean createString, boolean singleQuotedString) {
+		this.withinString = withinString;
 		this.createString = createString;
 		this.singleQuotedString = singleQuotedString;
 		
@@ -269,7 +274,7 @@ public class MacroOutput {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
-			append(Util.toMacroString(arg.getConstant()));
+			append(withinString ? Util.castConstantToString(arg) : Util.toMacroString(arg.getConstant()));
 		} else {
 			appendArg(arg);
 		}
@@ -279,7 +284,7 @@ public class MacroOutput {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
-			append(Util.toMacroString(arg.getConstant()));
+			append(Util.toUnsafeMacroString(arg.getConstant()));
 		} else {
 			appendUnsafeArg(arg);
 		}
@@ -299,7 +304,7 @@ public class MacroOutput {
 		if (inlineConstants && arg.isConstant()) {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
-			append(StringTag.quote(Util.toMacroString(arg.getConstant())));
+			append(StringTag.quote(Util.castConstantToString(arg)));
 		} else {
 			appendQuotedStringArg(arg);
 		}
@@ -310,13 +315,18 @@ public class MacroOutput {
 			for (ValidSideEffectExprNode<?> sideEffect : arg.getSideEffects())
 				appendSideEffect(sideEffect);
 			switch (type) {
-				case RAW, UNSAFE_RAW -> append(Util.toMacroString(arg.getConstant()));
-				case ESCAPE_ANY, ESCAPE_DQ, ESCAPE_SQ -> append(StringTag.escape(Util.toMacroString(arg.getConstant()), type.getQuoteType()));
-				case QUOTE_ANY, QUOTE_DQ, QUOTE_SQ -> append(StringTag.quote(Util.toMacroString(arg.getConstant()), type.getQuoteType()));
+				case RAW -> append(withinString ? Util.castConstantToString(arg) : Util.toMacroString(arg.getConstant()));
+				case UNSAFE_RAW -> append(Util.toUnsafeMacroString(arg.getConstant()));
+				case ESCAPE_ANY, ESCAPE_DQ, ESCAPE_SQ -> append(StringTag.escape(Util.castConstantToString(arg), type.getQuoteType()));
+				case QUOTE_ANY, QUOTE_DQ, QUOTE_SQ -> append(StringTag.quote(Util.castConstantToString(arg), type.getQuoteType()));
 			}
 		} else {
 			appendExprMacroArg(arg, type);
 		}
+	}
+	
+	public boolean isWithinString() {
+		return withinString;
 	}
 	
 	public boolean canInline() {

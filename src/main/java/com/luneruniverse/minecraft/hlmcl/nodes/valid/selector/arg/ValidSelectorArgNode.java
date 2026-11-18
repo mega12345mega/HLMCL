@@ -14,12 +14,13 @@ public abstract class ValidSelectorArgNode extends ValidMacroNode {
 	
 	@Override
 	public ValidSelectorArgNode simplify() {
-		if (isConstant()) {
+		if (isConstant(false) && isConstant(true)) {
 			return new ValidConstantSelectorArgNode(
 					getSyntax(),
 					getState(),
 					getSideEffects().stream().<ValidSideEffectExprNode<?>>map(node -> node.simplify()).toList(),
-					getConstant());
+					getConstant(false),
+					getConstant(true));
 		}
 		
 		return simplifyNonConstant();
