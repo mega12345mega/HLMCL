@@ -8,21 +8,40 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Examples', link: '/markdown-examples' }
+      { text: 'Tutorials', link: '/tutorials', activeMatch: '/tutorials/' },
+      { text: 'Reference', link: '/reference', activeMatch: '/reference/' },
+      { text: 'Technical Details', link: '/technical', activeMatch: '/technical/' }
     ],
 
-    sidebar: [
-      {
-        text: 'Examples',
-        items: [
-          { text: 'Markdown Examples', link: '/markdown-examples' },
-          { text: 'Runtime API Examples', link: '/api-examples' }
-        ]
-      }
-    ],
+    sidebar: {
+      '/tutorials': [
+        {
+          text: 'Tutorials',
+          items: []
+        },
+        { text: 'Reference', link: '/reference' },
+        { text: 'Technical Details', link: '/technical' }
+      ],
+      '/reference': [
+        {
+          text: 'Reference',
+          items: []
+        },
+        { text: 'Tutorials', link: '/tutorials' },
+        { text: 'Technical Details', link: '/technical' }
+      ],
+      '/technical': [
+        {
+          text: 'Technical Details',
+          items: []
+        },
+        { text: 'Tutorials', link: '/tutorials' },
+        { text: 'Reference', link: '/reference' }
+      ]
+    },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/vuejs/vitepress' }
+      { icon: 'github', link: 'https://github.com/mega12345mega/HLMCL' }
     ]
   }
 })
