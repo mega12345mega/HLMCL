@@ -110,8 +110,8 @@ START_STORAGE_SELECTOR: '@storage';
 
 FALSE: 'false';
 TRUE: 'true';
-INTEGER_LITERAL: [+-]? [0-9]+ [BbSsIiLl]?;
-FLOAT_LITERAL: [+-]? [0-9]+ ([FfDd] | '.' [0-9]+ [FfDd]?);
+INTEGER_LITERAL: [+-]? [0-9] [0-9_]* [BbSsIiLl]?;
+FLOAT_LITERAL: [+-]? [0-9] [0-9_]* ([FfDd] | '.' [0-9_]* [FfDd]?);
 START_STRING_DQ: '"' -> type(START_STRING), pushMode(STRING_DQ);
 START_STRING_SQ: '\'' -> type(START_STRING), pushMode(STRING_SQ);
 START_SNBT: '`' -> pushMode(SNBT);

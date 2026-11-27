@@ -884,13 +884,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitFloat(FloatContext ctx) {
-		NumberTag value = parseFloatLike(ctx, ctx.FLOAT_LITERAL().getText(), true);
+		NumberTag value = parseFloatLike(ctx, ctx.FLOAT_LITERAL().getText().replace("_", ""), true);
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(value), value);
 	}
 	
 	@Override
 	public SyntaxLiteralExprNode<?> visitInteger(IntegerContext ctx) {
-		NumberTag value = parseIntLike(ctx, ctx.INTEGER_LITERAL().getText());
+		NumberTag value = parseIntLike(ctx, ctx.INTEGER_LITERAL().getText().replace("_", ""));
 		return new SyntaxLiteralExprNode<>(ctx, PrimitiveType.forTag(value), value);
 	}
 	
