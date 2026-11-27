@@ -42,6 +42,10 @@ export default defineConfig({
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/mega12345mega/HLMCL' }
-    ]
+    ],
+
+    search: {
+      provider: 'local'
+    }
   }
 })
