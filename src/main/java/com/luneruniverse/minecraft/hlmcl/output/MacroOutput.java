@@ -2,7 +2,6 @@ package com.luneruniverse.minecraft.hlmcl.output;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -28,12 +27,11 @@ public class MacroOutput {
 	private final boolean withinString;
 	private final boolean createString;
 	private final boolean singleQuotedString;
-	private final List<Consumer<FunctionOutput>> externalSetup;
-	private final List<BiConsumer<FunctionOutput, MacroOutput>> internalSetup;
+	private final List<Integer> setupIndicesForInlinableArgs; // Tracks '$(', which can be inlined only if the entire macro is inlined
+	private final List<Consumer<FunctionOutput>> setup;
 	private final List<Consumer<FunctionOutput>> cleanup;
 	private final StringOutput inlineBuilder;
 	private final StringOutput builder;
-	private int numInlinableArgs; // Tracks '$(', which can be inlined only if the entire macro is inlined
 	private int numArgs;
 	private boolean hasExternalStackReferences;
 	private int numInternalStackReferences;
@@ -44,12 +42,11 @@ public class MacroOutput {
 		this.createString = createString;
 		this.singleQuotedString = singleQuotedString;
 		
-		externalSetup = new ArrayList<>();
-		internalSetup = new ArrayList<>();
+		setupIndicesForInlinableArgs = new ArrayList<>();
+		setup = new ArrayList<>();
 		cleanup = new ArrayList<>();
 		inlineBuilder = new StringOutput();
 		builder = new StringOutput("$");
-		numInlinableArgs = 0;
 		numArgs = 0;
 		hasExternalStackReferences = false;
 		numInternalStackReferences = 0;
@@ -72,18 +69,6 @@ public class MacroOutput {
 	private void escapeForString(FunctionOutput function) {
 		if (createString)
 			function.printInternalFunction("stack/escape" + (singleQuotedString ? "_single_quoted" : "_double_quoted"));
-	}
-	
-	public void addExternalSetup(Consumer<FunctionOutput> setup) {
-		externalSetup.add(setup);
-	}
-	
-	public void addInternalSetup(BiConsumer<FunctionOutput, MacroOutput> setup) {
-		internalSetup.add(setup);
-	}
-	
-	public void addCleanup(Consumer<FunctionOutput> cleanup) {
-		this.cleanup.add(cleanup);
 	}
 	
 	public void addStackSizeIncrease(int amount) {
@@ -109,8 +94,8 @@ public class MacroOutput {
 		builder.append(')');
 		
 		String snbt = StringTag.quoteIfRequired(str);
-		externalSetup.add(function -> function.println("data modify storage hlmcl:data stack append value " + snbt));
-		numInlinableArgs++;
+		setupIndicesForInlinableArgs.add(setup.size());
+		setup.add(function -> function.println("data modify storage hlmcl:data stack append value " + snbt));
 		numArgs++;
 	}
 	
@@ -119,7 +104,7 @@ public class MacroOutput {
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(function -> {
+		setup.add(function -> {
 			arg.compileTo(function);
 			if (createString) {
 				if (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND) {
@@ -138,7 +123,7 @@ public class MacroOutput {
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(arg::compileTo);
+		setup.add(arg::compileTo);
 		numArgs++;
 	}
 	
@@ -147,7 +132,7 @@ public class MacroOutput {
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(function -> {
+		setup.add(function -> {
 			arg.compileTo(function);
 			function.println("execute if predicate {type:\"int_value_check\",value:{type:\"storage\",storage:\"hlmcl:data\",path:\"stack[-1]\"},test:0} run data modify storage hlmcl:data stack[-1] set value \"false\"");
 			function.println("execute if predicate {type:\"int_value_check\",value:{type:\"storage\",storage:\"hlmcl:data\",path:\"stack[-1]\"},test:1} run data modify storage hlmcl:data stack[-1] set value \"true\"");
@@ -180,7 +165,7 @@ public class MacroOutput {
 		builder.append(numArgs);
 		builder.append(')');
 		
-		externalSetup.add(function -> {
+		setup.add(function -> {
 			arg.compileTo(function);
 			if (complex)
 				function.printInternalFunction("stack/complex_to_string");
@@ -228,7 +213,7 @@ public class MacroOutput {
 		if (type.hasQuotes())
 			append(quote);
 		
-		externalSetup.add(function -> {
+		setup.add(function -> {
 			arg.compileTo(function);
 			if (complex)
 				function.printInternalFunction("stack/complex_to_string");
@@ -259,12 +244,12 @@ public class MacroOutput {
 		builder.append(insertion);
 		numInternalStackReferences++;
 		
-		externalSetup.add(arg::compileTo);
+		setup.add(arg::compileTo);
 		cleanup.add(function -> function.println("data remove storage hlmcl:data stack[" + (-1 - stackSizeIncrease) + "]"));
 	}
 	
 	public void appendSideEffect(ValidSideEffectExprNode<?> sideEffect) {
-		externalSetup.add(function -> {
+		setup.add(function -> {
 			sideEffect.compileTo(function);
 			function.printPopStack();
 		});
@@ -330,23 +315,26 @@ public class MacroOutput {
 	}
 	
 	public boolean canInline() {
-		return numInlinableArgs == numArgs;
+		return setupIndicesForInlinableArgs.size() == numArgs;
 	}
 	
 	public boolean isConstant() {
-		return numInlinableArgs == numArgs && !hasExternalStackReferences && numInternalStackReferences == 0;
+		return setupIndicesForInlinableArgs.size() == numArgs && !hasExternalStackReferences && numInternalStackReferences == 0;
 	}
 	
 	public String getContents() {
-		return (numInlinableArgs < numArgs ? builder : inlineBuilder).toString();
+		return (canInline() ? inlineBuilder : builder).toString();
 	}
 	
-	public List<Consumer<FunctionOutput>> getExternalSetup() {
-		return externalSetup;
-	}
-	
-	public List<BiConsumer<FunctionOutput, MacroOutput>> getInternalSetup() {
-		return internalSetup;
+	public List<Consumer<FunctionOutput>> getSetup(boolean inlining) {
+		if (inlining) {
+			List<Consumer<FunctionOutput>> output = new ArrayList<>(setup);
+			for (int index : setupIndicesForInlinableArgs.reversed())
+				output.remove(index);
+			return output;
+		}
+		
+		return setup;
 	}
 	
 	public List<Consumer<FunctionOutput>> getCleanup() {

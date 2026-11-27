@@ -61,6 +61,9 @@ public class ValidPathExprNode extends ValidExprNode<Tag> {
 	public void compileTo(FunctionOutput function) {
 		expr.compileTo(function);
 		
+		if (filter != null)
+			function.println("data modify storage hlmcl:data temp.-1 set from storage hlmcl:data stack[-1]");
+		
 		function.println("data modify storage hlmcl:data stack append value " + PathUtils.getDefaultEndValue(expr.getType(), filter, path));
 		
 		function.pushRawMacro();
@@ -70,9 +73,7 @@ public class ValidPathExprNode extends ValidExprNode<Tag> {
 		if (filter == null) {
 			function.getMacro().appendStackReference(-2);
 		} else {
-			function.getMacro().append("temp.1");
-			function.getMacro().addInternalSetup((helper, macro) -> helper.println(
-					"data modify storage hlmcl:data temp.1 set from storage hlmcl:data stack[" + (-2 - macro.getNumInternalStackReferences()) + "]"));
+			function.getMacro().append("temp.-1");
 			function.getMacro().appendArg(filter, inlineConstants);
 		}
 		if (path != null) {
