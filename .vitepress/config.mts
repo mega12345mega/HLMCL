@@ -1,11 +1,15 @@
 import { defineConfig } from 'vitepress'
 
-// https://vitepress.dev/reference/site-config
+const portable = 'PORTABLE' in process.env;
+
 export default defineConfig({
   title: "HLMCL Documentation",
   description: "Documentation for HLMCL (High Level Minecraft Language)",
+
+  base: portable ? './' : '/hlmcl/',
+  outDir: portable ? '.vitepress/dist-portable' : undefined,
+
   themeConfig: {
-    // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Tutorials', link: '/tutorials', activeMatch: '/tutorials/' },
@@ -44,7 +48,7 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/mega12345mega/HLMCL' }
     ],
 
-    search: {
+    search: portable ? undefined : {
       provider: 'local'
     }
   }

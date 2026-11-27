@@ -9,9 +9,11 @@
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
+    "docs:build-portable": "cross-env PORTABLE=true vitepress build",
     "docs:preview": "vitepress preview"
   },
   "dependencies": {
+    "cross-env": "^10.1.0",
     "vitepress": "^2.0.0-alpha.21"
   }
 }
