@@ -26,7 +26,7 @@ stmt:
 	| NEXT SEMICOLON # NextStmt
 	| REDO SEMICOLON # RedoStmt
 	| type=IDENTIFIER name=IDENTIFIER (COLON EQUALS value=expr)? SEMICOLON # DeclarationStmt
-	| COMMAND_STMT # CommandStmt
+	| START_COMMAND_STMT commandPiece* END_COMMAND # CommandStmt
 	| expr SEMICOLON # ExprStmt
 	| SEMICOLON # NoOpStmt
 	;
@@ -57,7 +57,7 @@ atom:
 	| SPECIFY_TYPE type=IDENTIFIER OPEN_PAREN value=expr CLOSE_PAREN # SpecifyTypeExpr
 	| IDENTIFIER OPEN_PAREN (expr (COMMA expr)*)? CLOSE_PAREN # InvokeExpr
 	| IDENTIFIER # ReferenceExpr
-	| COMMAND_EXPR # CommandExpr
+	| (START_COMMAND_EXPR commandPiece* END_PARTIAL_COMMAND_EXPR)* START_COMMAND_EXPR commandPiece* END_COMMAND # CommandExpr
 	| exprCompound # CompoundExpr
 	| OPEN_SQUARE (type=IDENTIFIER SEMICOLON)? (expr (COMMA expr)* COMMA?)? CLOSE_SQUARE # ListExpr
 	| literal # LiteralExpr
@@ -119,6 +119,13 @@ stringPiece:
 	STRING_CHARS # CharsStringPiece
 	| STRING_PAREN_MACRO expr CLOSE_PAREN # DirectMacroStringPiece
 	| STRING_SQUARE_MACRO IDENTIFIER COLON expr CLOSE_SQUARE # ReferenceMacroStringPiece
+	;
+
+commandPiece:
+	COMMAND_1_2_CHARS # Chars12CommandPiece
+	| COMMAND_EXPR_3_CHARS # Chars3CommandPiece
+	| COMMAND_PAREN_MACRO expr CLOSE_PAREN # DirectMacroCommandPiece
+	| COMMAND_SQUARE_MACRO IDENTIFIER COLON expr CLOSE_SQUARE # ReferenceMacroCommandPiece
 	;
 
 snbt:

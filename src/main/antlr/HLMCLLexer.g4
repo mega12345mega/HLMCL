@@ -1,5 +1,20 @@
 lexer grammar HLMCLLexer;
 
+@members {
+	// Is first non-whitespace character on the line and not followed by a whitespace character
+	boolean isCommandStmt() {
+		if (Character.isWhitespace(_input.LA(1)))
+			return false;
+		for (int i = -2; ; i--) {
+			int c = _input.LA(i);
+			if (c == '\n' || c == '\r' || c == -1)
+				return true;
+			if (!Character.isWhitespace(c))
+				return false;
+		}
+	}
+}
+
 tokens {
 	// MODE: STRING
 	START_STRING,
@@ -7,7 +22,15 @@ tokens {
 	STRING_PAREN_MACRO,
 	STRING_SQUARE_MACRO,
 	END_PARTIAL_STRING,
-	END_STRING
+	END_STRING,
+	
+	// MODE: COMMAND
+	START_COMMAND_EXPR,
+	COMMAND_1_2_CHARS,
+	COMMAND_PAREN_MACRO,
+	COMMAND_SQUARE_MACRO,
+	END_PARTIAL_COMMAND_EXPR,
+	END_COMMAND
 }
 
 WHITESPACE: [ \t\n\r] -> skip;
@@ -49,7 +72,7 @@ DECREMENT: '--';
 ADD: '+';
 SUBTRACT: '-';
 MULTIPLY: '*';
-DIVIDE: '/';
+DIVIDE: '/' {!isCommandStmt()}?;
 
 NOT: '!';
 AND: '&';
@@ -96,29 +119,59 @@ START_SNBT: '`' -> pushMode(SNBT);
 // Other
 
 IDENTIFIER: [a-zA-Z_] [a-zA-Z_0-9]*;
-COMMAND_STMT: '|' ~[|\n\r] (~[\n\r])*;
-COMMAND_EXPR: ('||' ~'|' .*? '||') | ('|||' ('\\'. | ~[|\\])* '|||');
+START_COMMAND_STMT: SINGLE_SLASH {isCommandStmt()}? -> pushMode(COMMAND_STMT);
+START_COMMAND_EXPR_2: DOUBLE_SLASH '?'? -> type(START_COMMAND_EXPR), pushMode(COMMAND_EXPR_2);
+START_COMMAND_EXPR_3: '///' '?'? -> type(START_COMMAND_EXPR), pushMode(COMMAND_EXPR_3);
 
 // MODE: STRING
 
 mode STRING_DQ;
 STRING_DQ_CHARS: (~[\\"$%\n\r] | STRING_ESCAPE)+ -> type(STRING_CHARS);
-STRING_DQ_PAREN_MACRO: STRING_PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
-STRING_DQ_SQUARE_MACRO: STRING_SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+STRING_DQ_PAREN_MACRO: PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
+STRING_DQ_SQUARE_MACRO: SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
 END_PARTIAL_STRING_DQ: END_PARTIAL_STRING -> type(END_PARTIAL_STRING), popMode;
 END_STRING_DQ: '"' -> type(END_STRING), popMode;
 
 mode STRING_SQ;
 STRING_SQ_CHARS: (~[\\'$%\n\r] | STRING_ESCAPE)+ -> type(STRING_CHARS);
-STRING_SQ_PAREN_MACRO: STRING_PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
-STRING_SQ_SQUARE_MACRO: STRING_SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+STRING_SQ_PAREN_MACRO: PAREN_MACRO -> type(STRING_PAREN_MACRO), pushMode(DEFAULT_MODE);
+STRING_SQ_SQUARE_MACRO: SQUARE_MACRO -> type(STRING_SQUARE_MACRO), pushMode(DEFAULT_MODE);
 END_PARTIAL_STRING_SQ: END_PARTIAL_STRING -> type(END_PARTIAL_STRING), popMode;
 END_STRING_SQ: '\'' -> type(END_STRING), popMode;
 
-fragment STRING_ESCAPE: '\\' ~[\n\r] | [$%] {"([!*\"'".indexOf(_input.LA(1)) == -1}? | [$%] {"!*\"'".indexOf(_input.LA(1)) != -1 && "([".indexOf(_input.LA(2)) == -1}?;
-fragment STRING_PAREN_MACRO: [$%] [!*"']? '(';
-fragment STRING_SQUARE_MACRO: [$%] [!*"']? '[';
+fragment STRING_ESCAPE: '\\' ~[\n\r] | NOT_MACRO;
 fragment END_PARTIAL_STRING: '\\'? [\n\r];
+
+// MODE: COMMAND
+
+mode COMMAND_STMT;
+COMMAND_STMT_CHARS: (~[$%\n\r] | NOT_MACRO)+ -> type(COMMAND_1_2_CHARS);
+COMMAND_STMT_PAREN_MACRO: PAREN_MACRO -> type(COMMAND_PAREN_MACRO), pushMode(DEFAULT_MODE);
+COMMAND_STMT_SQUARE_MACRO: SQUARE_MACRO -> type(COMMAND_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+END_COMMAND_STMT: [\n\r] -> type(END_COMMAND), popMode;
+
+mode COMMAND_EXPR_2;
+COMMAND_EXPR_2_CHARS: (~[/$%\n\r] | SINGLE_SLASH | NOT_MACRO)+ -> type(COMMAND_1_2_CHARS);
+COMMAND_EXPR_2_PAREN_MACRO: PAREN_MACRO -> type(COMMAND_PAREN_MACRO), pushMode(DEFAULT_MODE);
+COMMAND_EXPR_2_SQUARE_MACRO: SQUARE_MACRO -> type(COMMAND_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+END_PARTIAL_COMMAND_EXPR_2: [\n\r] -> type(END_PARTIAL_COMMAND_EXPR), popMode;
+END_COMMAND_EXPR_2: '//' -> type(END_COMMAND), popMode;
+
+mode COMMAND_EXPR_3;
+COMMAND_EXPR_3_CHARS: (~[\\/$%\n\r] | '\\' ~[\n\r] | SINGLE_SLASH | DOUBLE_SLASH | NOT_MACRO)+;
+COMMAND_EXPR_3_PAREN_MACRO: PAREN_MACRO -> type(COMMAND_PAREN_MACRO), pushMode(DEFAULT_MODE);
+COMMAND_EXPR_3_SQUARE_MACRO: SQUARE_MACRO -> type(COMMAND_SQUARE_MACRO), pushMode(DEFAULT_MODE);
+END_PARTIAL_COMMAND_EXPR_3: '\\'? [\n\r] -> type(END_PARTIAL_COMMAND_EXPR), popMode;
+END_COMMAND_EXPR_3: '///' -> type(END_COMMAND), popMode;
+
+fragment SINGLE_SLASH: '/' {_input.LA(1) != '/'}?;
+fragment DOUBLE_SLASH: '//' {_input.LA(1) != '/'}?;
+
+// MODE: STRING & COMMAND
+
+fragment NOT_MACRO: [$%] {"([!*\"'".indexOf(_input.LA(1)) == -1}? | [$%] {"!*\"'".indexOf(_input.LA(1)) != -1 && "([".indexOf(_input.LA(2)) == -1}?;
+fragment PAREN_MACRO: [$%] [!*"']? '(';
+fragment SQUARE_MACRO: [$%] [!*"']? '[';
 
 // MODE: SNBT
 

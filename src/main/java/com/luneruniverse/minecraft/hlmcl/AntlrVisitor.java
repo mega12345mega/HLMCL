@@ -42,12 +42,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
-import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.InterpretTextReferenceMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.PlainTextReferenceMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.PredicateReferenceMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ProviderReferenceMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ReferenceMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.TextReferenceMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxAssignmentExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxBinaryExprNode;
@@ -298,8 +293,9 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxStmtNode<?> visitCommandStmt(CommandStmtContext ctx) {
-		return new SyntaxExprStmtNode(ctx,
-				new SyntaxCommandExprNode(ctx, CommandOutput.RESULT, ctx.COMMAND_STMT().getText().substring(1)));
+		List<SyntaxMacroNode<?>> pieces = ctx.commandPiece().stream().<SyntaxMacroNode<?>>map(this::visitCommandPiece).toList();
+		SyntaxMacroNode<?> command = (pieces.size() == 1 ? pieces.get(0) : new SyntaxConcatMacroNode(ctx, pieces));
+		return new SyntaxExprStmtNode(ctx, new SyntaxCommandExprNode(ctx, CommandOutput.RESULT, command));
 	}
 	
 	@Override
@@ -519,25 +515,30 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxCommandExprNode visitCommandExpr(CommandExprContext ctx) {
-		String command = ctx.COMMAND_EXPR().getText();
-		CommandOutput output = CommandOutput.RESULT;
+		CommandOutput output = (ctx.START_COMMAND_EXPR().getFirst().getText().endsWith("?")
+				? CommandOutput.SUCCESS : CommandOutput.RESULT);
 		
-		if (command.startsWith("|||")) {
-			command = command.substring(3, command.length() - 3);
-			if (command.startsWith("?")) {
-				command = command.substring(1);
-				output = CommandOutput.SUCCESS;
-			}
-			command = unescapeGeneric(command);
-		} else {
-			command = command.substring(2, command.length() - 2);
-			if (command.startsWith("?")) {
-				command = command.substring(1);
-				output = CommandOutput.SUCCESS;
+		List<SyntaxMacroNode<?>> pieces = new ArrayList<>();
+		
+		for (ParseTree child : ctx.children) {
+			switch (child) {
+				case CommandPieceContext piece -> pieces.add(visitCommandPiece(piece));
+				case TerminalNode terminalNode -> {
+					if (terminalNode.getSymbol().getType() == HLMCLParser.START_COMMAND_EXPR) {
+						if (terminalNode != ctx.START_COMMAND_EXPR().getFirst() && terminalNode.getText().endsWith("?"))
+							pieces.add(new SyntaxLiteralMacroNode(ctx, "?"));
+					} else if (terminalNode.getSymbol().getType() == HLMCLParser.END_PARTIAL_COMMAND_EXPR) {
+						if (!terminalNode.getText().startsWith("\\"))
+							pieces.add(new SyntaxLiteralMacroNode(ctx, " "));
+					}
+				}
+				default -> {}
 			}
 		}
 		
-		return new SyntaxCommandExprNode(ctx, output, command);
+		if (pieces.size() == 1)
+			return new SyntaxCommandExprNode(ctx, output, pieces.get(0));
+		return new SyntaxCommandExprNode(ctx, output, new SyntaxConcatMacroNode(ctx, pieces));
 	}
 	
 	@Override
@@ -904,7 +905,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxMacroNode<?> visitCharsStringPiece(CharsStringPieceContext ctx) {
-		return new SyntaxLiteralMacroNode(ctx, unescapeString(ctx.STRING_CHARS().getSymbol(), 0, ctx.STRING_CHARS().getText(), true));
+		return new SyntaxLiteralMacroNode(ctx, unescapeString(ctx.STRING_CHARS().getSymbol(), 0, ctx.STRING_CHARS().getText(), true, false));
 	}
 	
 	@Override
@@ -918,20 +919,37 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	public SyntaxMacroNode<?> visitReferenceMacroStringPiece(ReferenceMacroStringPieceContext ctx) {
 		String start = ctx.STRING_SQUARE_MACRO().getText();
 		ExprMacroType escapeType = ExprMacroType.parsePrefix(start.substring(0, start.length() - 1), true, problems, ctx);
-		
-		ReferenceMacroType refType = switch (ctx.IDENTIFIER().getText()) {
-			case "text" -> TextReferenceMacroType.INSTANCE;
-			case "ptext" -> PlainTextReferenceMacroType.INSTANCE;
-			case "itext" -> InterpretTextReferenceMacroType.INSTANCE;
-			case "provider" -> ProviderReferenceMacroType.INSTANCE;
-			case "predicate" -> PredicateReferenceMacroType.INSTANCE;
-			default -> {
-				problems.addError(ctx.IDENTIFIER().getSymbol(), "Invalid reference type; expected 'text', 'ptext', 'itext', 'provider', or 'predicate'");
-				yield TextReferenceMacroType.INSTANCE;
-			}
-		};
-		
+		ReferenceMacroType refType = ReferenceMacroType.parseReferenceType(ctx.IDENTIFIER().getSymbol(), problems);
 		return new SyntaxExprReferenceMacroNode(ctx, false, escapeType, refType, visitExpr(ctx.expr()));
+	}
+	
+	public SyntaxMacroNode<?> visitCommandPiece(CommandPieceContext ctx) {
+		return (SyntaxMacroNode<?>) ctx.accept(this);
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitChars12CommandPiece(Chars12CommandPieceContext ctx) {
+		return new SyntaxLiteralMacroNode(ctx, ctx.COMMAND_1_2_CHARS().getText());
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitChars3CommandPiece(Chars3CommandPieceContext ctx) {
+		return new SyntaxLiteralMacroNode(ctx, unescapeString(ctx.COMMAND_EXPR_3_CHARS().getSymbol(), 0, ctx.COMMAND_EXPR_3_CHARS().getText(), true, true));
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitDirectMacroCommandPiece(DirectMacroCommandPieceContext ctx) {
+		String start = ctx.COMMAND_PAREN_MACRO().getText();
+		ExprMacroType type = ExprMacroType.parsePrefix(start.substring(0, start.length() - 1), false, problems, ctx);
+		return new SyntaxExprMacroNode(ctx, type, visitExpr(ctx.expr()));
+	}
+	
+	@Override
+	public SyntaxMacroNode<?> visitReferenceMacroCommandPiece(ReferenceMacroCommandPieceContext ctx) {
+		String start = ctx.COMMAND_SQUARE_MACRO().getText();
+		ExprMacroType escapeType = ExprMacroType.parsePrefix(start.substring(0, start.length() - 1), false, problems, ctx);
+		ReferenceMacroType refType = ReferenceMacroType.parseReferenceType(ctx.IDENTIFIER().getSymbol(), problems);
+		return new SyntaxExprReferenceMacroNode(ctx, true, escapeType, refType, visitExpr(ctx.expr()));
 	}
 	
 	public Tag visitSNBT(SnbtContext ctx) {
@@ -1017,7 +1035,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public String visitQuotedStringSNBT(QuotedStringSNBTContext ctx) {
-		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL(), false);
+		return concatString(ctx.SNBT_QUOTED_STRING_PARTIAL(), ctx.SNBT_QUOTED_STRING_LITERAL(), false, false);
 	}
 	
 	@Override
@@ -1121,7 +1139,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		}
 	}
 	
-	private String concatString(List<TerminalNode> partials, TerminalNode literal, boolean allowMacroEscape) {
+	private String concatString(List<TerminalNode> partials, TerminalNode literal, boolean allowMacroEscape, boolean allowCommandEscape) {
 		StringBuilder builder = new StringBuilder();
 		
 		for (TerminalNode stringPartial : partials) {
@@ -1132,14 +1150,14 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				trailingBackslashes++;
 			
 			if (trailingBackslashes % 2 == 1) {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1), allowMacroEscape));
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1, raw.length() - 1), allowMacroEscape, allowCommandEscape));
 			} else {
-				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1), allowMacroEscape));
+				builder.append(unescapeString(stringPartial.getSymbol(), 1, raw.substring(1), allowMacroEscape, allowCommandEscape));
 				builder.append('\n');
 			}
 		}
 		
-		builder.append(unescapeString(literal.getSymbol(), 1, removeSurroundingQuotes(literal.getText()), allowMacroEscape));
+		builder.append(unescapeString(literal.getSymbol(), 1, removeSurroundingQuotes(literal.getText()), allowMacroEscape, allowCommandEscape));
 		
 		return builder.toString();
 	}
@@ -1148,25 +1166,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return str.substring(1, str.length() - 1);
 	}
 	
-	private String unescapeGeneric(String raw) {
-		StringBuilder builder = new StringBuilder();
-		boolean escaped = false;
-		
-		for (char c : raw.toCharArray()) {
-			if (escaped) {
-				builder.append(c);
-				escaped = false;
-			} else if (c == '\\') {
-				escaped = true;
-			} else {
-				builder.append(c);
-			}
-		}
-		
-		return builder.toString();
-	}
-	
-	private String unescapeString(Token token, int startOffset, String raw, boolean allowMacroEscape) {
+	private String unescapeString(Token token, int startOffset, String raw, boolean allowMacroEscape, boolean allowCommandEscape) {
 		char[] chars = raw.toCharArray();
 		StringBuilder builder = new StringBuilder();
 		
@@ -1193,6 +1193,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			
 			if (allowMacroEscape) {
 				if (c == '$' || c == '%') {
+					builder.append(c);
+					continue;
+				}
+			}
+			
+			if (allowCommandEscape) {
+				if (c == '/' || c == '?') {
 					builder.append(c);
 					continue;
 				}
