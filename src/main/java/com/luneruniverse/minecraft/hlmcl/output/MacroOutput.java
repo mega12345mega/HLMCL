@@ -84,7 +84,7 @@ public class MacroOutput {
 		
 		inlineBuilder.append(str);
 		
-		if (!str.contains("$(")) {
+		if (!(str.contains("$(") || builder.getBuilder().charAt(builder.getBuilder().length() - 1) == '$' && str.startsWith("("))) {
 			builder.append(str);
 			return;
 		}

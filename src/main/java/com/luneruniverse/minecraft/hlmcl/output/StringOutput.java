@@ -25,6 +25,14 @@ public class StringOutput {
 		this("");
 	}
 	
+	public StringBuilder getBuilder() {
+		return builder;
+	}
+	
+	public StringBuilder getSuffix() {
+		return suffix;
+	}
+	
 	public StringOutput append(String str) {
 		builder.append(str);
 		return this;
