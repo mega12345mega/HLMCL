@@ -21,7 +21,10 @@ export default defineConfig({
       '/tutorials': [
         {
           text: 'Tutorials',
-          items: []
+          base: '/tutorials/',
+          items: [
+            { text: 'Getting Started', link: 'getting-started' }
+          ]
         },
         { text: 'Reference', link: '/reference' },
         { text: 'Technical Details', link: '/technical' }
@@ -29,7 +32,24 @@ export default defineConfig({
       '/reference': [
         {
           text: 'Reference',
-          items: []
+          base: '/reference/',
+          items: [
+            { text: 'Types', link: 'types' },
+            {
+              text: 'Syntax',
+              base: '/reference/syntax/',
+              items: [
+                {
+                  text: 'Globals',
+                  base: '/reference/syntax/globals/',
+                  items: [
+                    { text: 'Variable', link: 'variable' },
+                    { text: 'Function', link: 'function' }
+                  ]
+                }
+              ]
+            }
+          ]
         },
         { text: 'Tutorials', link: '/tutorials' },
         { text: 'Technical Details', link: '/technical' }
@@ -37,6 +57,7 @@ export default defineConfig({
       '/technical': [
         {
           text: 'Technical Details',
+          base: '/technical/',
           items: []
         },
         { text: 'Tutorials', link: '/tutorials' },

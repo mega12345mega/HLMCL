@@ -1,0 +1,12 @@
+a[href^="https://minecraft.wiki"]::before {
+	content: "";
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	margin-right: 4px;
+	vertical-align: -3px;
+	
+	background-image: url("https://minecraft.wiki/images/Favicon.ico");
+	background-size: contain;
+	background-repeat: no-repeat;
+}
