@@ -12,9 +12,9 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Tutorials', link: '/tutorials', activeMatch: '/tutorials/' },
-      { text: 'Reference', link: '/reference', activeMatch: '/reference/' },
-      { text: 'Technical Details', link: '/technical', activeMatch: '/technical/' }
+      { text: 'Tutorials', link: '/tutorials/index', activeMatch: '/tutorials/' },
+      { text: 'Reference', link: '/reference/index', activeMatch: '/reference/' },
+      { text: 'Technical Details', link: '/technical/index', activeMatch: '/technical/' }
     ],
 
     sidebar: {
