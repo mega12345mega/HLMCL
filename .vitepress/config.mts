@@ -36,12 +36,24 @@ export default defineConfig({
           items: [
             { text: 'Types', link: 'types' },
             {
-              text: 'Syntax',
-              base: '/reference/syntax/',
+              text: 'Tokens',
+              base: '/reference/tokens/',
+              link: 'index',
+              items: [
+                { text: 'List', link: 'index' },
+                { text: 'Escape Sequences', link: 'escape_sequences' },
+                { text: 'Multiline Strings', link: 'multiline_strings' },
+                { text: 'Multiline Commands', link: 'multiline_commands' },
+                { text: 'Macros', link: 'macros' }
+              ]
+            },
+            {
+              text: 'Grammar',
+              base: '/reference/grammar/',
               items: [
                 {
                   text: 'Globals',
-                  base: '/reference/syntax/globals/',
+                  base: '/reference/grammar/globals/',
                   items: [
                     { text: 'Variable', link: 'variable' },
                     { text: 'Function', link: 'function' }
