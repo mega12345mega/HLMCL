@@ -23,3 +23,17 @@ The listed sequences are only supported in the contexts marked with a check.
 |<kbd>\\%</kbd>|Percent Sign||&check;|&check;|
 |<kbd>\\/</kbd>|Forward Slash|||&check;|
 |<kbd>\\?</kbd>|Question Mark|||&check;|
+
+## Macros
+
+If you don't want `$(` (or similar) to be interpreted as the start of a macro in contexts that support macros, it can be escaped with a leading backslash: `\$(`
+
+::: tip
+If you want to avoid escaping macros within strings, use SNBT strings instead: `` `"$(not a macro)"` ``
+
+You can also use this trick in commands by wrapping the string in a macro: ``/say $(`"$(not a macro)"`)``
+:::
+
+::: info
+Escape sequences and macros do not mix. For example, `"\N{$(name)}"` does not work.
+:::

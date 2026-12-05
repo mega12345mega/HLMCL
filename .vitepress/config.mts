@@ -60,7 +60,8 @@ export default defineConfig({
                   ]
                 }
               ]
-            }
+            },
+            { text: 'Undefined Behavior', link: 'undefined_behavior' }
           ]
         },
         { text: 'Tutorials', link: '/tutorials' },
