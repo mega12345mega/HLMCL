@@ -1,9 +1,9 @@
 # Macros
 
-```
-Direct macro: <escape type>(<expr>)
-Reference macro: <escape type>[<reference type>:<expr>]
-```
+<pre class=grammar>
+Direct macro: <kbd>&lt;escape type&gt;(</kbd><Grammar name=expr /><Token name=close_paren />
+Reference macro: <kbd>&lt;escape type&gt;[</kbd><Token name=identifier desc="reference type" /><Token name=colon /><Grammar name=expr /><Token name=close_square />
+</pre>
 
 Macros allow expressions to be embedded within strings and commands. Macros have an escape type that specifies how, if at all, the expression should be escaped or quoted. Macros can also create references (eg. nbt text components) to expressions.
 
@@ -62,7 +62,7 @@ Using the unsafe raw escape type incorrectly results in [undefined behavior](/re
 
 ::: warning
 Using the unsafe raw escape type on expressions that produce a value of type `any`, `list`, or `compound` may have a slightly different result than if the normal raw escape type was used.
-```
+```HLMCL
 compound nbt := {key: [0, 1, 2]};
 string snbt1 := "$!(nbt)"; # "{key:[0,1,2]}";
 string snbt2 := "$(nbt)"; # "{key: [0, 1, 2]}";

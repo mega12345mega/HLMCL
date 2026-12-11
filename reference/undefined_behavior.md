@@ -38,7 +38,7 @@ Worse, undefined behavior can propagate. The code that generates the dangerous `
 
 One of the worst potential outcomes of undefined behavior is stack corruption, which will corrupt the execution of the entire rest of the program.
 
-```
+```HLMCL
 void horribleFunction() {
 	/data modify storage hlmcl:data stack append value "RIP program"
 }

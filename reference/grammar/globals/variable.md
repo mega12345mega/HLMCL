@@ -1,8 +1,8 @@
 # Global Variables
 
-```
-<persistence> <type> <name>;
-```
+<pre class=grammar>
+<kbd>&lt;persistence&gt;</kbd> <Token name=identifier desc=type /> <Token name=identifier desc=name /><Token name=semicolon />
+</pre>
 
 ## Examples
 
@@ -17,9 +17,9 @@ The persistence controls when the variable's value is reset to its [default](/re
 
 |Persistence|Reset When|
 |-|-|
-|`immortal`|Never|
-|`program`|The program has changed and been recompiled|
-|`runtime`|The program has been reloaded (`/reload`, rejoined a world, etc.)|
+|<Token name=immortal />|Never|
+|<Token name=program />|The program has changed and been recompiled|
+|<Token name=runtime />|The program has been reloaded (`/reload`, rejoined a world, etc.)|
 
 ::: warning
 If you execute `/reload` and an entrypoint within the same tick, the variables may not have been reset (or created!) yet, as the internal `minecraft:load` hook may not have ran yet.

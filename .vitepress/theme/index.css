@@ -9,6 +9,21 @@ kbd {
 	box-shadow: inset 0 -1px 0 var(--vp-c-border);
 }
 
+pre.grammar {
+	background-color: var(--vp-code-block-bg);
+	overflow-x: auto;
+	margin: 1rem 0;
+	padding: 1.25rem 1.5rem;
+	width: 100%;
+	line-height: var(--vp-code-line-height);
+	font-size: var(--vp-code-font-size);
+	color: var(--vp-code-block-color);
+	border-radius: 0.5rem;
+}
+pre.grammar * {
+	white-space: nowrap;
+}
+
 a[href^="https://minecraft.wiki"]::before {
 	content: "";
 	display: inline-block;

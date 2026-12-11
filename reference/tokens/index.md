@@ -4,91 +4,91 @@
 
 |Name|Characters|
 |-|-|
-|Whitespace|<kbd>Space</kbd> \| <kbd>Tab</kbd> \| <kbd>New Line</kbd> \| <kbd>Carriage Return</kbd>|
-|Line Comment|<kbd>#</kbd> \[^<kbd>\n</kbd><kbd>\r</kbd>]*|
-|Block Comment|<kbd>##</kbd> .* <kbd>##</kbd>|
+|<span id="whitespace">Whitespace</span>|<kbd>Space</kbd> \| <kbd>Tab</kbd> \| <kbd>New Line</kbd> \| <kbd>Carriage Return</kbd>|
+|<span id="line_comment">Line Comment</span>|<kbd>#</kbd> \[^<kbd>\n</kbd><kbd>\r</kbd>]*|
+|<span id="block_comment">Block Comment</span>|<kbd>##</kbd> .* <kbd>##</kbd>|
 
 ## Keywords
 
-* <kbd>done</kbd>
-* <kbd>else</kbd>
-* <kbd>entrypoint</kbd>
-* <kbd>exit</kbd>
-* <kbd>false</kbd>
-* <kbd>for</kbd>
-* <kbd>if</kbd>
-* <kbd>immortal</kbd>
-* <kbd>next</kbd>
-* <kbd>program</kbd>
-* <kbd>redo</kbd>
-* <kbd>return</kbd>
-* <kbd>runtime</kbd>
-* <kbd>tagged</kbd>
-* <kbd>true</kbd>
-* <kbd>while</kbd>
+* <kbd id="done">done</kbd>
+* <kbd id="else">else</kbd>
+* <kbd id="entrypoint">entrypoint</kbd>
+* <kbd id="exit">exit</kbd>
+* <kbd id="false">false</kbd>
+* <kbd id="for">for</kbd>
+* <kbd id="if">if</kbd>
+* <kbd id="immortal">immortal</kbd>
+* <kbd id="next">next</kbd>
+* <kbd id="program">program</kbd>
+* <kbd id="redo">redo</kbd>
+* <kbd id="return">return</kbd>
+* <kbd id="runtime">runtime</kbd>
+* <kbd id="tagged">tagged</kbd>
+* <kbd id="true">true</kbd>
+* <kbd id="while">while</kbd>
 
 <!-- -->
 
-* <kbd>is:</kbd>
-* <kbd>to:</kbd>
-* <kbd>type:</kbd>
+* <kbd id="is:">is:</kbd>
+* <kbd id="to:">to:</kbd>
+* <kbd id="type:">type:</kbd>
 
 <!-- -->
 
-* <kbd>@block</kbd>
-* <kbd>@entity</kbd>
-* <kbd>@storage</kbd>
+* <kbd id="@block">@block</kbd>
+* <kbd id="@entity">@entity</kbd>
+* <kbd id="@storage">@storage</kbd>
 
 <!-- -->
 
-* <kbd>@a</kbd>
-* <kbd>@e</kbd>
-* <kbd>@n</kbd>
-* <kbd>@p</kbd>
-* <kbd>@r</kbd>
-* <kbd>@s</kbd>
+* <kbd id="@a">@a</kbd>
+* <kbd id="@e">@e</kbd>
+* <kbd id="@n">@n</kbd>
+* <kbd id="@p">@p</kbd>
+* <kbd id="@r">@r</kbd>
+* <kbd id="@s">@s</kbd>
 
 ## Symbols
 
 |Name|Characters|
 |-|-|
-|Increment|<kbd>++</kbd>|
-|Decrement|<kbd>--</kbd>|
-|Add|<kbd>+</kbd>|
-|Subtract|<kbd>-</kbd>|
-|Multiply|<kbd>*</kbd>|
-|Divide[^1]|<kbd>/</kbd>|
-|Not|<kbd>!</kbd>|
-|And|<kbd>&</kbd>|
-|Or|<kbd>\|</kbd>|
-|Equals|<kbd>=</kbd>|
-|Less Than|<kbd>&lt;</kbd>|
-|Greater Than|<kbd>&gt;</kbd>|
-|Open Paren|<kbd>(</kbd>|
-|Close Paren|<kbd>)</kbd>|
-|Open Square|<kbd>[</kbd>|
-|Close Square|<kbd>]</kbd>|
-|Open Curly|<kbd>{</kbd>|
-|Close Curly|<kbd>}</kbd>|
-|Comma|<kbd>,</kbd>|
-|Period|<kbd>.</kbd>|
-|Question|<kbd>?</kbd>|
-|Colon|<kbd>:</kbd>|
-|Semicolon|<kbd>;</kbd>|
-|Relative Block Coord|<kbd>~</kbd> \| <kbd>^</kbd>|
+|<span id="increment">Increment</span>|<kbd>++</kbd>|
+|<span id="decrement">Decrement</span>|<kbd>--</kbd>|
+|<span id="add">Add</span>|<kbd>+</kbd>|
+|<span id="subtract">Subtract</span>|<kbd>-</kbd>|
+|<span id="multiply">Multiply</span>|<kbd>*</kbd>|
+|<span id="divide">Divide</span>[^1]|<kbd>/</kbd>|
+|<span id="not">Not</span>|<kbd>!</kbd>|
+|<span id="and">And</span>|<kbd>&</kbd>|
+|<span id="or">Or</span>|<kbd>\|</kbd>|
+|<span id="equals">Equals</span>|<kbd>=</kbd>|
+|<span id="less_than">Less Than</span>|<kbd>&lt;</kbd>|
+|<span id="greater_than">Greater Than</span>|<kbd>&gt;</kbd>|
+|<span id="open_paren">Open Paren</span>|<kbd>(</kbd>|
+|<span id="close_paren">Close Paren</span>|<kbd>)</kbd>|
+|<span id="open_square">Open Square</span>|<kbd>[</kbd>|
+|<span id="close_square">Close Square</span>|<kbd>]</kbd>|
+|<span id="open_curly">Open Curly</span>|<kbd>{</kbd>|
+|<span id="close_curly">Close Curly</span>|<kbd>}</kbd>|
+|<span id="comma">Comma</span>|<kbd>,</kbd>|
+|<span id="period">Period</span>|<kbd>.</kbd>|
+|<span id="question">Question</span>|<kbd>?</kbd>|
+|<span id="colon">Colon</span>|<kbd>:</kbd>|
+|<span id="semicolon">Semicolon</span>|<kbd>;</kbd>|
+|<span id="relative_block_coord">Relative Block Coord</span>|<kbd>~</kbd> \| <kbd>^</kbd>|
 
 ## Dynamic
 
 |Name|Characters|
 |-|-|
-|Integer Literal|\[<kbd>+</kbd><kbd>-</kbd>]? \[<kbd>0</kbd>-<kbd>9</kbd>] \[<kbd>0</kbd>-<kbd>9</kbd><kbd>_</kbd>]* \[<kbd>B</kbd><kbd>b</kbd><kbd>S</kbd><kbd>s</kbd><kbd>I</kbd><kbd>i</kbd><kbd>L</kbd><kbd>l</kbd>]?|
-|Float Literal|\[<kbd>+</kbd><kbd>-</kbd>]? \[<kbd>0</kbd>-<kbd>9</kbd>] \[<kbd>0</kbd>-<kbd>9</kbd><kbd>\_</kbd>]* (\[<kbd>F</kbd><kbd>f</kbd><kbd>D</kbd><kbd>d</kbd>] \| <kbd>.</kbd> \[<kbd>0</kbd>-<kbd>9</kbd><kbd>\_</kbd>]* \[<kbd>F</kbd><kbd>f</kbd><kbd>D</kbd><kbd>d</kbd>]?)|
-|String Literal[^2]|<kbd>"</kbd> ... <kbd>"</kbd> \| <kbd>'</kbd> ... <kbd>'</kbd>|
-|SNBT Literal[^3]|<kbd>\`</kbd> ... <kbd>\`</kbd>|
-|Identifier|\[<kbd>a</kbd>-<kbd>z</kbd><kbd>A</kbd>-<kbd>Z</kbd><kbd>\_</kbd>] \[<kbd>a</kbd>-<kbd>z</kbd><kbd>A</kbd>-<kbd>Z</kbd><kbd>\_</kbd><kbd>0</kbd>-<kbd>9</kbd>]*|
-|Command Statement[^1][^4]|<kbd>/</kbd> ...|
-|Double Slash Command Expression[^4]|<kbd>//</kbd> <kbd>?</kbd>? ... <kbd>//</kbd>|
-|Triple Slash Command Expression[^5]|<kbd>///</kbd> <kbd>?</kbd>? ... <kbd>///</kbd>|
+|<span id="integer_literal">Integer Literal</span>|\[<kbd>+</kbd><kbd>-</kbd>]? \[<kbd>0</kbd>-<kbd>9</kbd>] \[<kbd>0</kbd>-<kbd>9</kbd><kbd>_</kbd>]* \[<kbd>B</kbd><kbd>b</kbd><kbd>S</kbd><kbd>s</kbd><kbd>I</kbd><kbd>i</kbd><kbd>L</kbd><kbd>l</kbd>]?|
+|<span id="float_literal">Float Literal</span>|\[<kbd>+</kbd><kbd>-</kbd>]? \[<kbd>0</kbd>-<kbd>9</kbd>] \[<kbd>0</kbd>-<kbd>9</kbd><kbd>\_</kbd>]* (\[<kbd>F</kbd><kbd>f</kbd><kbd>D</kbd><kbd>d</kbd>] \| <kbd>.</kbd> \[<kbd>0</kbd>-<kbd>9</kbd><kbd>\_</kbd>]* \[<kbd>F</kbd><kbd>f</kbd><kbd>D</kbd><kbd>d</kbd>]?)|
+|<span id="string_literal">String Literal</span>[^2]|<kbd>"</kbd> ... <kbd>"</kbd> \| <kbd>'</kbd> ... <kbd>'</kbd>|
+|<span id="snbt_literal">SNBT Literal</span>[^3]|<kbd>\`</kbd> ... <kbd>\`</kbd>|
+|<span id="identifier">Identifier</span>|\[<kbd>a</kbd>-<kbd>z</kbd><kbd>A</kbd>-<kbd>Z</kbd><kbd>\_</kbd>] \[<kbd>a</kbd>-<kbd>z</kbd><kbd>A</kbd>-<kbd>Z</kbd><kbd>\_</kbd><kbd>0</kbd>-<kbd>9</kbd>]*|
+|<span id="command_statement">Command Statement</span>[^1][^4]|<kbd>/</kbd> ...|
+|<span id="double_slash_command_expression">Double Slash Command Expression</span>[^4]|<kbd>//</kbd> <kbd>?</kbd>? ... <kbd>//</kbd>|
+|<span id="triple_slash_command_expression">Triple Slash Command Expression</span>[^5]|<kbd>///</kbd> <kbd>?</kbd>? ... <kbd>///</kbd>|
 
 [^1]: If a single forward slash is the first non-whitespace character in the line and is immediately followed by a non-whitespace character, then it is considered a command statement. Otherwise, it is a divide symbol.
 

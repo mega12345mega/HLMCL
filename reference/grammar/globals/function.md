@@ -1,14 +1,11 @@
 # Functions
 
-```
-entrypoint | void | <return type>
-<name>
-(<parameter type> <parameter name>, ...)
-[tagged <identifier>, ...]
-{
-	<code>
-}
-```
+<pre class=grammar>
+(<Token name=entrypoint /> | <Token name=identifier desc="void | return type" />) <Token name=identifier desc="function name" />
+		<Token name=open_paren /><Token name=identifier desc="parameter type" /> <Token name=identifier desc="parameter name" /><Token name=comma /> ... <Token name=close_paren />
+		[<Token name=tagged /> <Grammar name=mc_identifier desc="tag" /><Token name=comma /> ... ]
+	<Grammar name=stmt />
+</pre>
 
 ## Examples
 
