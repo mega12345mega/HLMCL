@@ -3,87 +3,87 @@ import { defineConfig } from 'vitepress'
 const portable = 'PORTABLE' in process.env;
 
 export default defineConfig({
-  title: "HLMCL Documentation",
-  description: "Documentation for HLMCL (High Level Minecraft Language)",
-
-  base: portable ? './' : '/hlmcl/',
-  outDir: portable ? '.vitepress/dist-portable' : undefined,
-
-  themeConfig: {
-    nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Tutorials', link: '/tutorials/index', activeMatch: '/tutorials/' },
-      { text: 'Reference', link: '/reference/index', activeMatch: '/reference/' },
-      { text: 'Technical Details', link: '/technical/index', activeMatch: '/technical/' }
-    ],
-
-    sidebar: {
-      '/tutorials': [
-        {
-          text: 'Tutorials',
-          base: '/tutorials/',
-          items: [
-            { text: 'Getting Started', link: 'getting-started' }
-          ]
-        },
-        { text: 'Reference', link: '/reference' },
-        { text: 'Technical Details', link: '/technical' }
-      ],
-      '/reference': [
-        {
-          text: 'Reference',
-          base: '/reference/',
-          items: [
-            { text: 'Types', link: 'types' },
-            {
-              text: 'Tokens',
-              base: '/reference/tokens/',
-              link: 'index',
-              items: [
-                { text: 'List', link: 'index' },
-                { text: 'Escape Sequences', link: 'escape_sequences' },
-                { text: 'Multiline Strings', link: 'multiline_strings' },
-                { text: 'Multiline Commands', link: 'multiline_commands' },
-                { text: 'Macros', link: 'macros' }
-              ]
-            },
-            {
-              text: 'Grammar',
-              base: '/reference/grammar/',
-              items: [
-                {
-                  text: 'Globals',
-                  base: '/reference/grammar/globals/',
-                  items: [
-                    { text: 'Variable', link: 'variable' },
-                    { text: 'Function', link: 'function' }
-                  ]
-                }
-              ]
-            },
-            { text: 'Undefined Behavior', link: 'undefined_behavior' }
-          ]
-        },
-        { text: 'Tutorials', link: '/tutorials' },
-        { text: 'Technical Details', link: '/technical' }
-      ],
-      '/technical': [
-        {
-          text: 'Technical Details',
-          base: '/technical/',
-          items: []
-        },
-        { text: 'Tutorials', link: '/tutorials' },
-        { text: 'Reference', link: '/reference' }
-      ]
-    },
-
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/mega12345mega/HLMCL' }
-    ],
-
-    search: portable ? undefined : {
-      provider: 'local'
-    }
-  }
+	title: "HLMCL Documentation",
+	description: "Documentation for HLMCL (High Level Minecraft Language)",
+	
+	base: portable ? './' : '/hlmcl/',
+	outDir: portable ? '.vitepress/dist-portable' : undefined,
+	
+	themeConfig: {
+		nav: [
+			{ text: 'Home', link: '/' },
+			{ text: 'Tutorials', link: '/tutorials/index', activeMatch: '/tutorials/' },
+			{ text: 'Reference', link: '/reference/index', activeMatch: '/reference/' },
+			{ text: 'Technical Details', link: '/technical/index', activeMatch: '/technical/' }
+		],
+		
+		sidebar: {
+			'/tutorials': [
+				{
+					text: 'Tutorials',
+					base: '/tutorials/',
+					items: [
+						{ text: 'Getting Started', link: 'getting-started' }
+					]
+				},
+				{ text: 'Reference', link: '/reference' },
+				{ text: 'Technical Details', link: '/technical' }
+			],
+			'/reference': [
+				{
+					text: 'Reference',
+					base: '/reference/',
+					items: [
+						{ text: 'Types', link: 'types' },
+						{
+							text: 'Tokens',
+							base: '/reference/tokens/',
+							link: 'index',
+							items: [
+								{ text: 'List', link: 'index' },
+								{ text: 'Escape Sequences', link: 'escape_sequences' },
+								{ text: 'Multiline Strings', link: 'multiline_strings' },
+								{ text: 'Multiline Commands', link: 'multiline_commands' },
+								{ text: 'Macros', link: 'macros' }
+							]
+						},
+						{
+							text: 'Grammar',
+							base: '/reference/grammar/',
+							items: [
+								{
+									text: 'Globals',
+									base: '/reference/grammar/globals/',
+									items: [
+										{ text: 'Variable', link: 'variable' },
+										{ text: 'Function', link: 'function' }
+									]
+								}
+							]
+						},
+						{ text: 'Undefined Behavior', link: 'undefined_behavior' }
+					]
+				},
+				{ text: 'Tutorials', link: '/tutorials' },
+				{ text: 'Technical Details', link: '/technical' }
+			],
+			'/technical': [
+				{
+					text: 'Technical Details',
+					base: '/technical/',
+					items: []
+				},
+				{ text: 'Tutorials', link: '/tutorials' },
+				{ text: 'Reference', link: '/reference' }
+			]
+		},
+		
+		socialLinks: [
+			{ icon: 'github', link: 'https://github.com/mega12345mega/HLMCL' }
+		],
+		
+		search: portable ? undefined : {
+			provider: 'local'
+		}
+	}
 })

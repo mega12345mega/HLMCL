@@ -33,17 +33,17 @@ program int score;
 
 # Ran when the datapack is loaded
 entrypoint init() tagged load {
-    score := 0;
+	score := 0;
 }
 
 # Ran manually with /function namespace:win {args:{points:10}}
 entrypoint win(int points) {
-    score += points;
-    /say $(points) points have been won, for a total of $(score)!
-    
-    if (score >= 10) {
-        # Adds diamonds to a chest, where the number of diamonds is the value of the parameter points
-        @block 0 64 0 Items := [{Slot:0b,id:"minecraft:diamond",count:points}];
-    }
+	score += points;
+	/say $(points) points have been won, for a total of $(score)!
+	
+	if (score >= 10) {
+		# Adds diamonds to a chest, where the number of diamonds is the value of the parameter points
+		@block 0 64 0 Items := [{Slot:0b,id:"minecraft:diamond",count:points}];
+	}
 }
 ```
