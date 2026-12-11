@@ -51,9 +51,26 @@ export default defineConfig({
 							text: 'Grammar',
 							base: '/reference/grammar/',
 							items: [
+								{ text: 'Minecraft Identifier', link: 'mc_identifier' },
+								{
+									text: 'Expressions',
+									base: '/reference/grammar/expr/',
+									items: [
+										{
+											text: 'Atoms',
+											base: '/reference/grammar/expr/atom/',
+											items: [
+												{ text: 'Literals', link: 'literal' },
+												{ text: 'Lists', link: 'list' },
+												{ text: 'Compounds', link: 'compound' },
+												{ text: 'Commands (Expression)', link: 'command' }
+											]
+										}
+									]
+								},
 								{
 									text: 'Globals',
-									base: '/reference/grammar/globals/',
+									base: '/reference/grammar/global/',
 									items: [
 										{ text: 'Variable', link: 'variable' },
 										{ text: 'Function', link: 'function' }

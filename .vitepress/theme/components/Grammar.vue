@@ -2,10 +2,15 @@
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
 
-const displayNames = {};
+const displayNames = {
+	"mc_identifier": "Minecraft Identifier",
+	"expr": "Expression",
+	"expr/atom/literal": "Literal Expression",
+	"stmt": "Statement",
+};
 
 const props = defineProps(['name', 'desc']);
-const href = computed(() => withBase("/reference/grammar/" + props.name));
+const href = computed(() => withBase("/reference/grammar/" + props.name + ".html"));
 </script>
 
 <template>
