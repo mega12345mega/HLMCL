@@ -20,7 +20,7 @@ features:
   - title: High-Level Language Features
     details: Variables, loops, functions, recursion, string templates
   - title: Minecraft-Native Syntax
-    details: SNBT, NBT paths, entity selectors, and more are based on Minecraft's syntax  to be as intuitive as possible
+    details: SNBT, NBT paths, entity selectors, and more are based on Minecraft's syntax to be as intuitive as possible
   - title: Type Safety
     details: The type of every variable and expression is known and enforced at compile time to reduce errors and significantly improve performance at runtime
 ---

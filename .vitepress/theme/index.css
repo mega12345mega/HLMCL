@@ -32,7 +32,7 @@ a[href^="https://minecraft.wiki"]::before {
 	margin-right: 4px;
 	vertical-align: -3px;
 	
-	background-image: url("https://minecraft.wiki/images/Favicon.ico");
+	background-image: url("/mc_wiki_favicon.ico");
 	background-size: contain;
 	background-repeat: no-repeat;
 }

@@ -38,20 +38,28 @@ export default defineConfig({
 						{
 							text: 'Tokens',
 							base: '/reference/tokens/',
-							link: 'index',
 							items: [
-								{ text: 'List', link: 'index' },
+								{ text: 'Tokens', link: 'index' },
 								{ text: 'Escape Sequences', link: 'escape_sequences' },
 								{ text: 'Multiline Strings', link: 'multiline_strings' },
 								{ text: 'Multiline Commands', link: 'multiline_commands' },
-								{ text: 'Macros', link: 'macros' }
+								{ text: 'Macros', link: 'macros' },
 							]
 						},
 						{
 							text: 'Grammar',
 							base: '/reference/grammar/',
 							items: [
-								{ text: 'Minecraft Identifier', link: 'mc_identifier' },
+								{ text: 'Minecraft Identifiers', link: 'mc_identifier' },
+								{
+									text: 'Paths',
+									base: '/reference/grammar/path/',
+									items: [
+										{ text: 'Paths', link: 'index' },
+										{ text: 'Elements', link: 'element' },
+										{ text: 'Filters', link: 'filter' },
+									]
+								},
 								{
 									text: 'Expressions',
 									base: '/reference/grammar/expr/',
@@ -78,8 +86,8 @@ export default defineConfig({
 									text: 'Globals',
 									base: '/reference/grammar/global/',
 									items: [
-										{ text: 'Variable', link: 'variable' },
-										{ text: 'Function', link: 'function' }
+										{ text: 'Variables', link: 'variable' },
+										{ text: 'Functions', link: 'function' },
 									]
 								}
 							]
