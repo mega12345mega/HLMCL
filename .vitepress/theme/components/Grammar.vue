@@ -6,7 +6,12 @@ const displayNames = {
 	"mc_identifier": "Minecraft Identifier",
 	"expr": "Expression",
 	"expr/atom/literal": "Literal Expression",
+	"expr/atom/specify_type": "Type Specification Expression",
+	"expr/atom/to_type": "Type Conversion Expression",
+	"expr/atom/is_type": "Type Check Expression",
 	"stmt": "Statement",
+	"global": "Global",
+	"global/variable": "Global Variable"
 };
 
 const props = defineProps(['name', 'desc']);

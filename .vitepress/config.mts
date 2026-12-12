@@ -63,7 +63,13 @@ export default defineConfig({
 												{ text: 'Literals', link: 'literal' },
 												{ text: 'Lists', link: 'list' },
 												{ text: 'Compounds', link: 'compound' },
-												{ text: 'Commands (Expression)', link: 'command' }
+												{ text: 'Commands (Expression)', link: 'command' },
+												{ text: 'References', link: 'reference' },
+												{ text: 'Invocations', link: 'invoke' },
+												{ text: 'Type Checks', link: 'is_type' },
+												{ text: 'Type Conversions', link: 'to_type' },
+												{ text: 'Type Specifications', link: 'specify_type' },
+												{ text: 'Parentheticals', link: 'paren' },
 											]
 										}
 									]
