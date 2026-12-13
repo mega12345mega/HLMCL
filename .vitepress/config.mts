@@ -61,6 +61,16 @@ export default defineConfig({
 									]
 								},
 								{
+									text: 'Selectors',
+									base: '/reference/grammar/selector/',
+									items: [
+										{ text: 'Variables', link: 'variable' },
+										{ text: 'Blocks', link: 'block' },
+										{ text: 'Entities', link: 'entity' },
+										{ text: 'Storage', link: 'storage' },
+									]
+								},
+								{
 									text: 'Expressions',
 									base: '/reference/grammar/expr/',
 									items: [

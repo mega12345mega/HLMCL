@@ -7,6 +7,7 @@ const displayNames = {
 	"path": "Path",
 	"path/element": "Path Element",
 	"path/filter": "Path Filter",
+	"selector": "Selector",
 	"expr": "Expression",
 	"expr/atom/literal": "Literal Expression",
 	"expr/atom/compound": "Compound Expression",
@@ -20,6 +21,7 @@ const displayNames = {
 
 const folderNames = [
 	"path",
+	"selector",
 	"expr",
 	"stmt",
 	"global",
