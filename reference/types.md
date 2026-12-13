@@ -18,3 +18,15 @@ See also: [NBT Data Types](https://minecraft.wiki/w/NBT_format#NBT_Data_Types)
 |`ilist`|NBT int array|`[I;]`|
 |`llist`|NBT long array|`[L;]`|
 |`compound`|NBT compound|`{}`|
+
+## Type Categories
+
+|Category|Types|
+|-|-|
+|int-like|`byte`, `short`, `int`, `long`|
+|float-like|`float`, `double`|
+|list-like|`list`, `blist`, `ilist`, `llist`|
+|number|`byte`, `short`, `int`, `long`, `float`, `double`|
+|small number|`byte`, `short`, `int`, `float`|
+|big number|`long`, `double`|
+|complex|`list`, `blist`, `ilist`, `llist`, `compound`|

@@ -2,6 +2,8 @@
 
 Refers to: [Block entities](https://minecraft.wiki/w/Block_entity)
 
+End type: If the path is only a root filter, then <Type name=compound />, otherwise <Type name=any />
+
 <pre class=grammar>
 <Token name="@block" /> [<Token name="relative_block_coord" />]<Grammar name=expr desc=x /> [<Token name="relative_block_coord" />]<Grammar name=expr desc=y /> [<Token name="relative_block_coord" />]<Grammar name=expr desc=z /> <Grammar name=path />
 </pre>

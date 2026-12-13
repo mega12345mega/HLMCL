@@ -1,19 +1,44 @@
 # Reference Expressions
 
-Type: The type of the referenced variable
+Type: The end type of the selector
 
 <pre class=grammar>
-<Token name=identifier desc="variable name" />
+<Grammar name=selector />
 </pre>
 
 ## Examples
 
 ```
 varName
-player
-pos
+@block 100 ~y z {}
+@entity @s Inventory
+@storage bank accounts[username]
 ```
 
-## Declaration Required
+## Default Value
 
-The referenced variable must first be declared with a <Grammar name="stmt/declaration" /> or <Grammar name="global/variable" />.
+If the selector doesn't select anything, the expression will produce the [default value](/reference/types) of its type. For example, `@block 100 ~y z {}` will default to `{}` (<Type name=compound />), and `@entity @s Inventory` will default to `0` (<Type name=any />).
+
+::: danger DANGER: UNDEFINED BEHAVIOR
+It is extremely tempting to write something like this:
+
+```HLMCL
+list inventory := type:list(@entity @s Inventory);
+```
+
+However, consider what happens if this is executed by an entity without an inventory or a command block:
+
+```HLMCL
+list inventory := type:list(0);
+```
+
+This is [undefined behavior](/reference/undefined_behavior)! Unless you are sure a selector will succeed, a pattern like this is recommended:
+
+```HLMCL
+any possibleInventory := @entity @s Inventory;
+if (possibleInventory != 0) {
+	list inventory := type:list(possibleInventory);
+	...
+}
+```
+:::

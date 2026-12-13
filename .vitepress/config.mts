@@ -74,6 +74,7 @@ export default defineConfig({
 									text: 'Expressions',
 									base: '/reference/grammar/expr/',
 									items: [
+										{ text: 'Paths', link: 'path' },
 										{
 											text: 'Atoms',
 											base: '/reference/grammar/expr/atom/',

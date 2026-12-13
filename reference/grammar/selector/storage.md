@@ -2,6 +2,8 @@
 
 Refers to: [Command storage](https://minecraft.wiki/w/Command_storage_format)
 
+End type: If the path is only a root filter, then <Type name=compound />, otherwise <Type name=any />
+
 <pre class=grammar>
 <Token name="@storage" /> (<Grammar name=mc_identifier /> | <Token name=open_square /><Grammar name=expr /><Token name=close_square /> <em>storage</em>) <Grammar name=path />
 </pre>

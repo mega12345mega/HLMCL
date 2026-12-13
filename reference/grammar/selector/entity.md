@@ -2,6 +2,8 @@
 
 Refers to: [Entities](https://minecraft.wiki/w/Entity)
 
+End type: If the path is only a root filter, then <Type name=compound />, otherwise <Type name=any />
+
 <pre class=grammar>
 <Token name="@entity" /> <Grammar name=expr desc="target selector" /> <Grammar name=path />
 </pre>
