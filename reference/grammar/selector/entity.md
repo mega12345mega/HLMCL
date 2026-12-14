@@ -12,6 +12,8 @@ End type: If the path is only a root filter, then <Type name=compound />, otherw
 The target selector must be able to select at most 1 entity, either by using the target selector argument `limit=1` or a target selector variable with the same effect (`@n`, `@p`, `@r`, `@s`).
 :::
 
+See also: <Grammar name="expr/target_selector" />
+
 ## Examples
 
 ```HLMCL

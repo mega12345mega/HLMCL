@@ -61,6 +61,17 @@ export default defineConfig({
 									]
 								},
 								{
+									text: 'Target Selector Arguments',
+									base: '/reference/grammar/target_selector_arg/',
+									items: [
+										{ text: 'Single Values', link: 'single_value' },
+										{ text: 'Range Values', link: 'range_value' },
+										{ text: 'Scores', link: 'scores' },
+										{ text: 'Advancements', link: 'advancements' },
+										{ text: 'Raw', link: 'raw' },
+									]
+								},
+								{
 									text: 'Selectors',
 									base: '/reference/grammar/selector/',
 									items: [
@@ -74,7 +85,6 @@ export default defineConfig({
 									text: 'Expressions',
 									base: '/reference/grammar/expr/',
 									items: [
-										{ text: 'Paths', link: 'path' },
 										{
 											text: 'Atoms',
 											base: '/reference/grammar/expr/atom/',
@@ -90,7 +100,9 @@ export default defineConfig({
 												{ text: 'Type Specifications', link: 'specify_type' },
 												{ text: 'Parentheticals', link: 'paren' },
 											]
-										}
+										},
+										{ text: 'Paths', link: 'path' },
+										{ text: 'Target Selectors', link: 'target_selector' },
 									]
 								},
 								{
