@@ -116,16 +116,27 @@ export default defineConfig({
 									]
 								},
 								{
+									text: 'Statements',
+									base: '/reference/grammar/stmt/',
+									items: [
+										{ text: 'Empty', link: 'no_op' },
+										{ text: 'Expressions', link: 'expr' },
+										{ text: 'Commands (Statement)', link: 'command' },
+										{ text: 'Declarations', link: 'declaration' },
+										{ text: 'Blocks', link: 'block' },
+									]
+								},
+								{
 									text: 'Globals',
 									base: '/reference/grammar/global/',
 									items: [
 										{ text: 'Variables', link: 'variable' },
 										{ text: 'Functions', link: 'function' },
 									]
-								}
+								},
 							]
 						},
-						{ text: 'Undefined Behavior', link: 'undefined_behavior' }
+						{ text: 'Undefined Behavior', link: 'undefined_behavior' },
 					]
 				},
 				{ text: 'Tutorials', link: '/tutorials' },

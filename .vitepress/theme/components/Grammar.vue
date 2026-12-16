@@ -14,6 +14,7 @@ const displayNames = {
 	"expr/atom": "Atom Expression",
 	"expr/atom/literal": "Literal Expression",
 	"expr/atom/compound": "Compound Expression",
+	"expr/atom/command": "Command Expression",
 	"expr/atom/reference": "Reference Expression",
 	"expr/atom/is_type": "Type Check Expression",
 	"expr/atom/to_type": "Type Conversion Expression",
@@ -30,6 +31,9 @@ const displayNames = {
 	"expr/compare": "Comparison Expression",
 	"expr/inline_if": "Inline If Expression",
 	"stmt": "Statement",
+	"stmt/command": "Command Statement",
+	"stmt/declaration": "Declaration Statement",
+	"stmt/block": "Block Statement",
 	"global": "Global",
 	"global/variable": "Global Variable",
 };

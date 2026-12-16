@@ -3,7 +3,7 @@
 Type: <Type name=int />
 
 <pre class=grammar>
-<Token name="double_slash_command_expression" /> | <Token name="triple_slash_command_expression" />
+<Token name=double_slash_command_expression /> | <Token name=triple_slash_command_expression />
 </pre>
 
 See also: <Grammar name="stmt/command" />
