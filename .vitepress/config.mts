@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import hlmcl from './lang/hlmcl.tmLanguage.json' with { type: 'json' }
 
 const portable = 'PORTABLE' in process.env;
 
@@ -10,6 +11,15 @@ export default defineConfig({
 	
 	base: portable ? './' : '/hlmcl/',
 	outDir: portable ? '.vitepress/dist-portable' : undefined,
+	
+	markdown: {
+		languages: [
+			{
+				aliases: [ 'hlmcl' ],
+				...hlmcl
+			}
+		]
+	},
 	
 	themeConfig: {
 		nav: [
