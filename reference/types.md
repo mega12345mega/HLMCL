@@ -4,29 +4,29 @@ See also: [NBT Data Types](https://minecraft.wiki/w/NBT_format#NBT_Data_Types)
 
 |Type|Description|Default Value|
 |-|-|-|
-|`any`|Can hold any value|`0`|
-|`bool`|true or false, internally represented as `1b` and `0b` respectively|`false`|
-|`byte`|NBT byte|`0b`|
-|`short`|NBT short|`0s`|
-|`int`|NBT int|`0`|
-|`long`|NBT long|`0L`|
-|`float`|NBT float|`0f`|
-|`double`|NBT double|`0d`|
-|`string`|NBT string|`""`|
-|`list`|NBT list|`[]`|
-|`blist`|NBT byte array|`[B;]`|
-|`ilist`|NBT int array|`[I;]`|
-|`llist`|NBT long array|`[L;]`|
-|`compound`|NBT compound|`{}`|
+|<span id="any">`any`</span>|Can hold any value|`0`|
+|<span id="bool">`bool`</span>|true or false, internally represented as `1b` and `0b` respectively|`false`|
+|<span id="byte">`byte`</span>|NBT byte|`0b`|
+|<span id="short">`short`</span>|NBT short|`0s`|
+|<span id="int">`int`</span>|NBT int|`0`|
+|<span id="long">`long`</span>|NBT long|`0L`|
+|<span id="float">`float`</span>|NBT float|`0f`|
+|<span id="double">`double`</span>|NBT double|`0d`|
+|<span id="string">`string`</span>|NBT string|`""`|
+|<span id="list">`list`</span>|NBT list|`[]`|
+|<span id="blist">`blist`</span>|NBT byte array|`[B;]`|
+|<span id="ilist">`ilist`</span>|NBT int array|`[I;]`|
+|<span id="llist">`llist`</span>|NBT long array|`[L;]`|
+|<span id="compound">`compound`</span>|NBT compound|`{}`|
 
 ## Type Categories
 
 |Category|Types|
 |-|-|
-|int-like|`byte`, `short`, `int`, `long`|
-|float-like|`float`, `double`|
-|list-like|`list`, `blist`, `ilist`, `llist`|
-|number|`byte`, `short`, `int`, `long`, `float`, `double`|
-|small number|`byte`, `short`, `int`, `float`|
-|big number|`long`, `double`|
-|complex|`list`, `blist`, `ilist`, `llist`, `compound`|
+|<span id="int-like">int-like</span>|`byte`, `short`, `int`, `long`|
+|<span id="float-like">float-like</span>|`float`, `double`|
+|<span id="list-like">list-like</span>|`list`, `blist`, `ilist`, `llist`|
+|<span id="number">number</span>|`byte`, `short`, `int`, `long`, `float`, `double`|
+|<span id="small number">small number</span>|`byte`, `short`, `int`, `float`|
+|<span id="big number">big number</span>|`long`, `double`|
+|<span id="complex">complex</span>|`list`, `blist`, `ilist`, `llist`, `compound`|

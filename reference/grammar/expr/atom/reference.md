@@ -42,3 +42,16 @@ if (possibleInventory != 0) {
 }
 ```
 :::
+
+## Multiple Values
+
+If the selector produces multiple values, the last value is returned:
+
+```HLMCL
+# @entity @s Inventory == [{id:"minecraft:dirt",count:1},{id:"minecraft:dirt",count:2}]
+
+# [1, 2] is reduced to 2
+int numDirt := type:int(@entity @s Inventory[{id:"minecraft:dirt"}].count);
+
+# numDirt == 2
+```

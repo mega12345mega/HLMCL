@@ -35,6 +35,7 @@ export default defineConfig({
 					base: '/reference/',
 					items: [
 						{ text: 'Types', link: 'types' },
+						{ text: 'Operator Precedence', link: 'operator_precedence' },
 						{
 							text: 'Tokens',
 							base: '/reference/tokens/',
@@ -103,6 +104,15 @@ export default defineConfig({
 										},
 										{ text: 'Paths', link: 'path' },
 										{ text: 'Target Selectors', link: 'target_selector' },
+										{ text: 'Assignments', link: 'assignment' },
+										{ text: 'Increment/Decrement', link: 'increment_decrement' },
+										{ text: 'Signs', link: 'sign' },
+										{ text: 'Nots', link: 'not' },
+										{ text: 'Concatenations', link: 'concat' },
+										{ text: 'Numeric Math', link: 'num_math' },
+										{ text: 'Boolean Math', link: 'bool_math' },
+										{ text: 'Comparisons', link: 'compare' },
+										{ text: 'Inline Ifs (Ternary)', link: 'inline_if' },
 									]
 								},
 								{

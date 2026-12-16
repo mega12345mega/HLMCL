@@ -81,6 +81,21 @@ string snbt2 := "$(nbt)"; # "{key: [0, 1, 2]}";
 |provider|Inserts a [number provider](https://minecraft.wiki/w/Number_provider)|
 |predicate|Inserts a [predicate](https://minecraft.wiki/w/Predicate)|
 
+::: tip TIP: Which text component variation should I use?
+If you want to construct a message that looks like it came from a <Grammar name="expr/concat" />, then use `itext` for <Type name=string /> variables and `ptext` for <Type name=int />. To avoid suffixes, the other number types must be passed through `to:string(<expr>)`, so it is likely best to use a direct macro instead:
+
+```HLMCL
+/tellraw @a {$[itext:username], " has ", $[ptext:numGapples], " golden apples and $(health / 2f) hearts!"}
+```
+
+If you accidentally use `itext` for a number, it will produce an empty text component:
+
+```HLMCL
+# Prints "->  <-"
+/tellraw @a {"-> ", $[itext:incorrectlyPrintedInt], " <-"}
+```
+:::
+
 ### Unresolved Reference Macros
 
 When reference macro types are used in commands with the raw escape type, they are left unresolved, meaning they actually point somewhere.
