@@ -2,6 +2,8 @@ import { defineConfig } from 'vitepress'
 
 const portable = 'PORTABLE' in process.env;
 
+const collapsed = portable ? undefined : true;
+
 export default defineConfig({
 	title: "HLMCL Documentation",
 	description: "Documentation for HLMCL (High Level Minecraft Language)",
@@ -22,6 +24,7 @@ export default defineConfig({
 				{
 					text: 'Tutorials',
 					base: '/tutorials/',
+					link: 'index',
 					items: [
 						{ text: 'Getting Started', link: 'getting-started' }
 					]
@@ -33,11 +36,13 @@ export default defineConfig({
 				{
 					text: 'Reference',
 					base: '/reference/',
+					link: 'index',
 					items: [
 						{ text: 'Types', link: 'types' },
 						{ text: 'Operator Precedence', link: 'operator_precedence' },
 						{
 							text: 'Tokens',
+							collapsed: collapsed,
 							base: '/reference/tokens/',
 							items: [
 								{ text: 'Tokens', link: 'index' },
@@ -49,11 +54,13 @@ export default defineConfig({
 						},
 						{
 							text: 'Grammar',
+							collapsed: collapsed,
 							base: '/reference/grammar/',
 							items: [
 								{ text: 'Minecraft Identifiers', link: 'mc_identifier' },
 								{
 									text: 'Paths',
+									collapsed: collapsed,
 									base: '/reference/grammar/path/',
 									items: [
 										{ text: 'Paths', link: 'index' },
@@ -63,7 +70,9 @@ export default defineConfig({
 								},
 								{
 									text: 'Target Selector Arguments',
+									collapsed: collapsed,
 									base: '/reference/grammar/target_selector_arg/',
+									link: 'index',
 									items: [
 										{ text: 'Single Values', link: 'single_value' },
 										{ text: 'Range Values', link: 'range_value' },
@@ -74,7 +83,9 @@ export default defineConfig({
 								},
 								{
 									text: 'Selectors',
+									collapsed: collapsed,
 									base: '/reference/grammar/selector/',
+									link: 'index',
 									items: [
 										{ text: 'Variables', link: 'variable' },
 										{ text: 'Blocks', link: 'block' },
@@ -84,11 +95,14 @@ export default defineConfig({
 								},
 								{
 									text: 'Expressions',
+									collapsed: collapsed,
 									base: '/reference/grammar/expr/',
+									link: 'index',
 									items: [
 										{
 											text: 'Atoms',
 											base: '/reference/grammar/expr/atom/',
+											link: 'index',
 											items: [
 												{ text: 'Literals', link: 'literal' },
 												{ text: 'Lists', link: 'list' },
@@ -117,7 +131,9 @@ export default defineConfig({
 								},
 								{
 									text: 'Statements',
+									collapsed: collapsed,
 									base: '/reference/grammar/stmt/',
+									link: 'index',
 									items: [
 										{ text: 'Empty', link: 'no_op' },
 										{ text: 'Expressions', link: 'expr' },
@@ -136,7 +152,9 @@ export default defineConfig({
 								},
 								{
 									text: 'Globals',
+									collapsed: collapsed,
 									base: '/reference/grammar/global/',
+									link: 'index',
 									items: [
 										{ text: 'Variables', link: 'variable' },
 										{ text: 'Functions', link: 'function' },
@@ -155,6 +173,7 @@ export default defineConfig({
 				{
 					text: 'Technical Details',
 					base: '/technical/',
+					link: 'index',
 					items: []
 				},
 				{ text: 'Tutorials', link: '/tutorials' },
