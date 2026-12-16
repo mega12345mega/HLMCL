@@ -41,9 +41,14 @@ entrypoint win(int points) {
 	score += points;
 	/say $(points) points have been won, for a total of $(score)!
 	
-	if (score >= 10) {
-		# Adds diamonds to a chest, where the number of diamonds is the value of the parameter points
-		@block 0 64 0 Items := [{Slot:0b,id:"minecraft:diamond",count:points}];
+	if (score > 0) {
+		updateChest();
 	}
+}
+
+# Ran by other HLMCL code, rather than /function
+void updateChest() {
+	# Set diamonds to a chest, where the number of diamonds is the value of the variable score
+	@block 0 64 0 Items := [{Slot:0b,id:"minecraft:diamond",count:score}];
 }
 ```

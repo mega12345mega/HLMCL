@@ -7,6 +7,10 @@
 	<Grammar name=stmt />
 </pre>
 
+::: note
+Only entrypoints can have tags.
+:::
+
 ## Examples
 
 ```HLMCL
@@ -17,11 +21,15 @@ entrypoint tick() tagged minecraft:tick {
 int add(int a, int b) {
 	...
 }
+
+void spawnFireworks() {
+	...
+}
 ```
 
 ## Entrypoints
 
-Entrypoints are intended to be executed in-game directly with `/function`. Entrypoints are considered `void` functions. The return value of the `/function` call is instead specified with `exit <int>;`. Note that, while entrypoints can be called by other HLMCL code, `exit` will propagate through to the original entrypoint call.
+Entrypoints are intended to be executed in-game directly with `/function`. Entrypoints are considered `void` functions. The integer result of the `/function` call is specified with an <Grammar name="stmt/exit" />. Note that, while entrypoints can be called by other HLMCL code, `exit` will propagate through to the original entrypoint call.
 
 ### Entrypoint Arguments
 
@@ -44,13 +52,15 @@ The existence and type of arguments is automatically checked. If there is a prob
 If `args` is omitted entirely, Minecraft itself will refuse to execute the function. This means that you will not be notified of the problem if the `/function` call is within a command block.
 :::
 
-## Function Tags
+### Function Tags
 
-*Only entrypoints support function tags*
-
-Place the function within [function tags](https://minecraft.wiki/w/Function_tag_(Java_Edition)) with the syntax `tagged <identifier>, ...`, where each identifier is a function tag. Importantly, this allows you to execute entrypoints when the datapack is loaded and on server ticks using Minecraft's built-in `load` and `tick` tags:
+Place an entrypoint within [function tags](https://minecraft.wiki/w/Function_tag_(Java_Edition)) with the syntax `tagged <identifier>, ...`, where each identifier is a function tag. Importantly, this allows you to execute entrypoints when the datapack is loaded and on server ticks using Minecraft's built-in `load` and `tick` tags:
 
 ```HLMCL
 entrypoint init() tagged load {...}
 entrypoint tick() tagged tick {...}
 ```
+
+## Returning
+
+Use a <Grammar name="stmt/return" /> to return from functions. `void` functions can have return statements (without a return value), but they aren't required to. Non-`void` functions must always clearly return a value.

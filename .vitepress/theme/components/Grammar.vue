@@ -39,6 +39,8 @@ const displayNames = {
 	"stmt/redo": "Redo Statement",
 	"stmt/next": "Next Statement",
 	"stmt/done": "Done Statement",
+	"stmt/return": "Return Statement",
+	"stmt/exit": "Exit Statement",
 	"stmt/block": "Block Statement",
 	"global": "Global",
 	"global/variable": "Global Variable",

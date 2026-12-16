@@ -8,6 +8,7 @@
 
 ```HLMCL
 immortal list admins;
+program bool welcomeMessageSent;
 runtime compound cache;
 ```
 
@@ -26,7 +27,7 @@ If you execute `/reload` and an entrypoint within the same tick, the variables m
 :::
 
 ::: danger
-Immortal variables do not have their types checked and persist even when they are deleted from the HLMCL code. Consider using `is:<type>(type:any(<name))` to confirm the type of the immortal variable if you can't be certain it wasn't created at some point in the past with a different type.
+Immortal variables do not have their types checked and persist even when they are deleted from the HLMCL code. Consider using `is:<type>(type:any(<name>))` to confirm the type of the immortal variable if you can't be certain it wasn't created at some point in the past with a different type.
 :::
 
 ::: tip

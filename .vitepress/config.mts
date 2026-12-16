@@ -142,6 +142,7 @@ export default defineConfig({
 										{ text: 'Functions', link: 'function' },
 									]
 								},
+								{ text: 'Root', link: 'root' },
 							]
 						},
 						{ text: 'Undefined Behavior', link: 'undefined_behavior' },
