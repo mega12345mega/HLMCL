@@ -1,5 +1,376 @@
 {
 	"scopeName": "source.hlmcl",
 	"name": "HLMCL",
-	"patterns": []
+	"patterns": [
+		{
+			"name": "comment.block.hlmcl",
+			"begin": "##",
+			"end": "##"
+		},
+		{
+			"name": "comment.line.number-sign.hlmcl",
+			"match": "#.*"
+		},
+		{
+			"name": "storage.modifier.hlmcl",
+			"match": "\\b(immortal|program|runtime|entrypoint|tagged)\\b"
+		},
+		{
+			"name": "keyword.control.hlmcl",
+			"match": "\\b(if|else|while|for|exit|return|done|next|redo)\\b"
+		},
+		{
+			"name": "keyword.other.hlmcl",
+			"match": "\\b(is:|to:|type:)"
+		},
+		{
+			"name": "keyword.other.hlmcl",
+			"match": "(@block|@entity|@storage|@a|@e|@n|@p|@r|@s)\\b"
+		},
+		{
+			"name": "keyword.operator.hlmcl",
+			"match": "\\+\\+|--|\\+|-|\\*|!|&|\\||=|<|>|\\?|~|\\^"
+		},
+		{
+			"name": "keyword.operator.hlmcl",
+			"match": "(?<=\\S.*)\\/(?!\\/)|\\/(?=\\s)"
+		},
+		{
+			"name": "keyword.operator.hlmcl",
+			"match": ":(?=\\s*=)"
+		},
+		{
+			"begin": "\\(",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
+			"end": "\\)",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"include": "$self"
+				}
+			]
+		},
+		{
+			"begin": "\\[",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
+			"end": "\\]",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"include": "$self"
+				}
+			]
+		},
+		{
+			"name": "punctuation.hlmcl",
+			"match": "\\{|\\}|,|\\.|:|;"
+		},
+		{
+			"name": "constant.language.hlmcl",
+			"match": "false|true"
+		},
+		{
+			"name": "constant.numeric.hlmcl",
+			"match": "[0-9][0-9_]*([FfDd]|\\.[0-9_]*[FfDd]?)"
+		},
+		{
+			"name": "constant.numeric.hlmcl",
+			"match": "[0-9][0-9_]*[BbSsIiLl]?"
+		},
+		{
+			"name": "entity.name.hlmcl",
+			"match": "\\b[a-zA-Z_][a-zA-Z_0-9]*\\b"
+		},
+		{
+			"name": "string.quoted.double.hlmcl",
+			"begin": "\"",
+			"end": "(\\\\)?$|\"",
+			"endCaptures": {
+				"1": {
+					"name": "constant.character.escape.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"match": "[^\"\\\\$%\\n\\r]"
+				},
+				{
+					"include": "#snbt_escape_sequence"
+				},
+				{
+					"include": "#macro_escape_sequence"
+				},
+				{
+					"include": "#invalid_escape_sequence"
+				},
+				{
+					"include": "#not_macro"
+				},
+				{
+					"include": "#macro"
+				}
+			]
+		},
+		{
+			"name": "string.quoted.single.hlmcl",
+			"begin": "'",
+			"end": "(\\\\)?$|'",
+			"endCaptures": {
+				"1": {
+					"name": "constant.character.escape.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"match": "[^'\\\\$%\\n\\r]"
+				},
+				{
+					"include": "#snbt_escape_sequence"
+				},
+				{
+					"include": "#macro_escape_sequence"
+				},
+				{
+					"include": "#invalid_escape_sequence"
+				},
+				{
+					"include": "#not_macro"
+				},
+				{
+					"include": "#macro"
+				}
+			]
+		},
+		{
+			"name": "string.other.hlmcl",
+			"begin": "\\/(?!\\/)",
+			"end": "$",
+			"patterns": [
+				{
+					"match": "[^$%\\n\\r]"
+				},
+				{
+					"include": "#not_macro"
+				},
+				{
+					"include": "#macro"
+				}
+			]
+		},
+		{
+			"name": "string.other.hlmcl",
+			"begin": "\\/\\/(?!\\/)(\\?)?",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.operator.hlmcl"
+				}
+			},
+			"end": "$|\\/\\/",
+			"patterns": [
+				{
+					"match": "[^\\/$%\\n\\r]"
+				},
+				{
+					"match": "\\/(?!\\/)"
+				},
+				{
+					"include": "#not_macro"
+				},
+				{
+					"include": "#macro"
+				}
+			]
+		},
+		{
+			"name": "string.other.hlmcl",
+			"begin": "\\/\\/\\/(\\?)?",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.operator.hlmcl"
+				}
+			},
+			"end": "(\\\\)?$|\\/\\/\\/",
+			"endCaptures": {
+				"1": {
+					"name": "constant.character.escape.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"match": "[^\\\\\\/$%\\n\\r]"
+				},
+				{
+					"match": "\\/(?!\\/)"
+				},
+				{
+					"match": "\\/\\/(?!\\/)"
+				},
+				{
+					"include": "#snbt_escape_sequence"
+				},
+				{
+					"include": "#macro_escape_sequence"
+				},
+				{
+					"include": "#command_escape_sequence"
+				},
+				{
+					"include": "#invalid_escape_sequence"
+				},
+				{
+					"include": "#not_macro"
+				},
+				{
+					"include": "#macro"
+				}
+			]
+		},
+		{
+			"name": "constant.other.hlmcl",
+			"begin": "`",
+			"end": "`",
+			"patterns": [
+				{
+					"name": "constant.numeric.snbt.hlmcl",
+					"match": "[+\\-]?([0-9]+\\.?|[0-9]*\\.[0-9]+)([Ee][+\\-]?[0-9]+)?[FfDd]"
+				},
+				{
+					"name": "constant.numeric.snbt.hlmcl",
+					"match": "[+\\-]?([0-9]+\\.|[0-9]*\\.[0-9]+)([Ee][+\\-]?[0-9]+)?"
+				},
+				{
+					"name": "constant.numeric.snbt.hlmcl",
+					"match": "[+\\-]?(0|[1-9][0-9]*)[BbSsLl]?"
+				},
+				{
+					"name": "constant.numeric.snbt.hlmcl",
+					"match": "\\b([Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee])\\b"
+				},
+				{
+					"name": "string.quoted.double.snbt.hlmcl",
+					"begin": "\"",
+					"end": "(\\\\)?$|\"",
+					"endCaptures": {
+						"1": {
+							"name": "constant.character.escape.hlmcl"
+						}
+					},
+					"patterns": [
+						{
+							"match": "[^\"\\\\\\n\\r]"
+						},
+						{
+							"include": "#snbt_escape_sequence"
+						},
+						{
+							"include": "#invalid_escape_sequence"
+						}
+					]
+				},
+				{
+					"name": "string.quoted.single.snbt.hlmcl",
+					"begin": "'",
+					"end": "(\\\\)?$|'",
+					"endCaptures": {
+						"1": {
+							"name": "constant.character.escape.hlmcl"
+						}
+					},
+					"patterns": [
+						{
+							"match": "[^'\\\\\\n\\r]"
+						},
+						{
+							"include": "#snbt_escape_sequence"
+						},
+						{
+							"include": "#invalid_escape_sequence"
+						}
+					]
+				},
+				{
+					"name": "string.unquoted.snbt.hlmcl",
+					"match": "[0-9A-Za-z_\\-.+]+"
+				},
+				{
+					"name": "punctuation.snbt.hlmcl",
+					"match": "\\[|\\]|\\{|\\}|,|;|:"
+				},
+				{
+					"name": "invalid.illegal.snbt.hlmcl",
+					"match": "[^ \\t]"
+				}
+			]
+		},
+		{
+			"name": "invalid.illegal.hlmcl",
+			"match": "[^ \\t]"
+		}
+	],
+	"repository": {
+		"snbt_escape_sequence": {
+			"patterns": [
+				{
+					"name": "constant.character.escape.hlmcl",
+					"match": "\\\\(\\\\|b|s|t|n|f|r|\"|')"
+				},
+				{
+					"name": "constant.character.escape.hlmcl",
+					"match": "\\\\x[0-9A-Fa-f]{2}"
+				},
+				{
+					"name": "constant.character.escape.hlmcl",
+					"match": "\\\\u[0-9A-Fa-f]{4}"
+				},
+				{
+					"name": "constant.character.escape.hlmcl",
+					"match": "\\\\U[0-9A-Fa-f]{8}"
+				},
+				{
+					"name": "constant.character.escape.hlmcl",
+					"match": "\\\\N\\{[^\"'\\\\\\n\\r]+\\}"
+				}
+			]
+		},
+		"macro_escape_sequence": {
+			"name": "constant.character.escape.hlmcl",
+			"match": "\\\\(\\$|%)"
+		},
+		"command_escape_sequence": {
+			"name": "constant.character.escape.hlmcl",
+			"match": "\\\\(\\/|\\?)"
+		},
+		"invalid_escape_sequence": {
+			"name": "invalid.illegal.hlmcl",
+			"match": "\\\\[^\\n\\r]"
+		},
+		"not_macro": {
+			"match": "[$%](?![!*\"']?[(\\[])"
+		},
+		"macro": {
+			"begin": "[$%][!*\"']?[(\\[]",
+			"end": "[)\\]]",
+			"patterns": [
+				{
+					"include": "$self"
+				}
+			]
+		}
+	}
 }

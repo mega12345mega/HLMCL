@@ -35,7 +35,7 @@ Entrypoints are intended to be executed in-game directly with `/function`. Entry
 
 To call an entrypoint with arguments, supply a compound of arguments as a [macro argument](https://minecraft.wiki/w/Function_(Java_Edition)#Macros) named `args` to the `/function` call:
 
-```
+```HLMCL
 /function example:main {args:{thing1:"value",thing2:1b}}
 
 entrypoint main(string thing1, byte thing2) {

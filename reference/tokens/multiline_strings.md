@@ -1,11 +1,13 @@
 # Multiline Strings
 
-```
-(" | ') ... \?
-(" | ') ... \?
+<pre class=grammar>
+(<kbd>"</kbd> | <kbd>'</kbd>) ... <kbd>\</kbd>?
+(<kbd>"</kbd> | <kbd>'</kbd>) ... <kbd>\</kbd>?
 ...
-(" ... " | ' ... ')
-```
+(<kbd>"</kbd> ... <kbd>"</kbd> | <kbd>'</kbd> ... <kbd>'</kbd>)
+</pre>
+
+See also: [Multiline Commands](multiline_commands)
 
 ## Examples
 
@@ -34,5 +36,3 @@
 ## Description
 
 Multiline strings consist of unclosed string literals followed by a final closed string literal. New line characters are automatically added between lines, but can be removed by appending a backslash to the previous line. The quote type can change between lines, which means that multiline strings can also be used to avoid excessive quote escapes in some situations. Whitespace and comments can be placed in between lines without affecting the string.
-
-See also: [Multiline Commands](multiline_commands)

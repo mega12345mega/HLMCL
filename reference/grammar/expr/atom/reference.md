@@ -8,7 +8,7 @@ Type: The end type of the selector
 
 ## Examples
 
-```
+```HLMCL
 varName
 @block 100 ~y z {}
 @entity @s Inventory
