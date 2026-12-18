@@ -59,7 +59,7 @@ While this may sound extremely unlikely to occur, something as simple as an inco
 string str := '$!("'")';
 ```
 
-```mcfunction
+```HLMCL
 # Fails to execute
 /data modify storage hlmcl:data stack append value '''
 
