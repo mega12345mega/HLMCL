@@ -1,0 +1,82 @@
+{
+	"name": "hlmcl-mc-dark",
+	"type": "dark",
+	"colors": {
+		"editor.foreground": "#FFF"
+	},
+	"tokenColors": [
+		{
+			"scope": "meta.macro",
+			"settings": {
+				"foreground": "#FFF"
+			}
+		},
+		{
+			"scope": ["comment", "meta.macro_open", "meta.macro_close"],
+			"settings": {
+				"foreground": "#AAA"
+			}
+		},
+		{
+			"scope": ["storage.modifier", "keyword.control", "keyword.other"],
+			"settings": {
+				"foreground": "#F5F"
+			}
+		},
+		{
+			"scope": ["entity.name.type", "command_output_type"],
+			"settings": {
+				"foreground": "#F55"
+			}
+		},
+		{
+			"scope": ["constant"],
+			"settings": {
+				"foreground": "#FA0"
+			}
+		},
+		{
+			"scope": ["entity.name", "meta.compound_key.snbt string", "meta.compound_key.snbt constant"],
+			"settings": {
+				"foreground": "#5FF"
+			}
+		},
+		{
+			"scope": ["string"],
+			"settings": {
+				"foreground": "#5F5"
+			}
+		},
+		{
+			"scope": ["command"],
+			"settings": {
+				"foreground": "#FF5"
+			}
+		},
+		{
+			"scope": ["string.quoted constant.character.escape", "string.unquoted constant.character.escape"],
+			"settings": {
+				"foreground": "#050"
+			}
+		},
+		{
+			"scope": ["command constant.character.escape"],
+			"settings": {
+				"foreground": "#FA0"
+			}
+		},
+		{
+			"scope": ["meta.compound_key.snbt constant.character.escape"],
+			"settings": {
+				"foreground": "#55F"
+			}
+		},
+		{
+			"scope": ["invalid"],
+			"settings": {
+				"foreground": "#A00",
+				"fontStyle": "underline"
+			}
+		}
+	]
+}

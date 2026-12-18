@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitepress'
 import hlmcl from './lang/hlmcl.tmLanguage.json' with { type: 'json' }
+import hlmclLightTheme from './lang/hlmcl-light.theme.json' with { type: 'json' }
+import hlmclMcDarkTheme from './lang/hlmcl-mc-dark.theme.json' with { type: 'json' }
+import hlmclMatteDarkTheme from './lang/hlmcl-matte-dark.theme.json' with { type: 'json' }
 
 const portable = 'PORTABLE' in process.env;
 
@@ -18,7 +21,11 @@ export default defineConfig({
 				aliases: [ 'hlmcl' ],
 				...hlmcl
 			}
-		]
+		],
+		theme: {
+			light: hlmclLightTheme,
+			dark: hlmclMatteDarkTheme
+		}
 	},
 	
 	themeConfig: {

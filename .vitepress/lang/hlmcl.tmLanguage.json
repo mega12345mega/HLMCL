@@ -87,11 +87,24 @@
 		},
 		{
 			"name": "constant.numeric.hlmcl",
-			"match": "[0-9][0-9_]*([FfDd]|\\.[0-9_]*[FfDd]?)"
+			"match": "[0-9][0-9_]*(([FfDd])|\\.[0-9_]*([FfDd])?)",
+			"captures": {
+				"2": {
+					"name": "entity.name.type.snbt.hlmcl"
+				},
+				"3": {
+					"name": "entity.name.type.snbt.hlmcl"
+				}
+			}
 		},
 		{
 			"name": "constant.numeric.hlmcl",
-			"match": "[0-9][0-9_]*[BbSsIiLl]?"
+			"match": "[0-9][0-9_]*([BbSsIiLl])?",
+			"captures": {
+				"1": {
+					"name": "entity.name.type.snbt.hlmcl"
+				}
+			}
 		},
 		{
 			"name": "entity.name.hlmcl",
@@ -158,7 +171,7 @@
 			]
 		},
 		{
-			"name": "string.other.hlmcl",
+			"name": "string.other.hlmcl command.hlmcl",
 			"begin": "\\/(?!\\/)",
 			"end": "$",
 			"patterns": [
@@ -174,11 +187,11 @@
 			]
 		},
 		{
-			"name": "string.other.hlmcl",
+			"name": "string.other.hlmcl command.hlmcl",
 			"begin": "\\/\\/(?!\\/)(\\?)?",
 			"beginCaptures": {
 				"1": {
-					"name": "keyword.operator.hlmcl"
+					"name": "keyword.operator.hlmcl command_output_type.hlmcl"
 				}
 			},
 			"end": "$|\\/\\/",
@@ -198,7 +211,7 @@
 			]
 		},
 		{
-			"name": "string.other.hlmcl",
+			"name": "string.other.hlmcl command.hlmcl",
 			"begin": "\\/\\/\\/(\\?)?",
 			"beginCaptures": {
 				"1": {
@@ -242,13 +255,125 @@
 			]
 		},
 		{
-			"name": "constant.other.hlmcl",
+			"name": "meta.snbt.hlmcl",
 			"begin": "`",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
 			"end": "`",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.hlmcl"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#snbt_grammar"
+				}
+			]
+		},
+		{
+			"name": "invalid.illegal.hlmcl",
+			"match": "[^ \\t]"
+		}
+	],
+	"repository": {
+		"snbt_grammar": {
+			"patterns": [
+				{
+					"name": "meta.compound.snbt.hlmcl",
+					"begin": "\\{",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.snbt.hlmcl"
+						}
+					},
+					"end": "\\}|(?=`)",
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.snbt.hlmcl"
+						}
+					},
+					"patterns": [
+						{
+							"name": "meta.compound_key.snbt.hlmcl",
+							"begin": "(?=[^\\s:])",
+							"end": "(?=:)|(?=`)",
+							"patterns": [
+								{
+									"include": "#snbt_token"
+								}
+							]
+						},
+						{
+							"name": "meta.compound_value.snbt.hlmcl",
+							"begin": ":",
+							"end": "(,)|(?=\\})|(?=`)",
+							"endCaptures": {
+								"1": {
+									"name": "punctuation.snbt.hlmcl"
+								}
+							},
+							"patterns": [
+								{
+									"include": "#snbt_grammar"
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "meta.list.snbt.hlmcl",
+					"begin": "\\[",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.snbt.hlmcl"
+						}
+					},
+					"end": "\\]|(?=`)",
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.snbt.hlmcl"
+						}
+					},
+					"patterns": [
+						{
+							"match": "([BIL])[ \\t\\n\\r]*(;)",
+							"captures": {
+								"1": {
+									"name": "entity.name.type.snbt.hlmcl"
+								},
+								"2": {
+									"name": "punctuation.snbt.hlmcl"
+								}
+							}
+						},
+						{
+							"include": "#snbt_grammar"
+						},
+						{
+							"name": "punctuation.snbt.hlmcl",
+							"match": ","
+						}
+					]
+				},
+				{
+					"include": "#snbt_token"
+				}
+			]
+		},
+		"snbt_token": {
 			"patterns": [
 				{
 					"name": "constant.numeric.snbt.hlmcl",
-					"match": "[+\\-]?([0-9]+\\.?|[0-9]*\\.[0-9]+)([Ee][+\\-]?[0-9]+)?[FfDd]"
+					"match": "[+\\-]?([0-9]+\\.?|[0-9]*\\.[0-9]+)([Ee][+\\-]?[0-9]+)?([FfDd])",
+					"captures": {
+						"3": {
+							"name": "entity.name.type.snbt.hlmcl"
+						}
+					}
 				},
 				{
 					"name": "constant.numeric.snbt.hlmcl",
@@ -256,7 +381,12 @@
 				},
 				{
 					"name": "constant.numeric.snbt.hlmcl",
-					"match": "[+\\-]?(0|[1-9][0-9]*)[BbSsLl]?"
+					"match": "[+\\-]?(0|[1-9][0-9]*)([BbSsLl])?",
+					"captures": {
+						"2": {
+							"name": "entity.name.type.snbt.hlmcl"
+						}
+					}
 				},
 				{
 					"name": "constant.numeric.snbt.hlmcl",
@@ -318,12 +448,7 @@
 				}
 			]
 		},
-		{
-			"name": "invalid.illegal.hlmcl",
-			"match": "[^ \\t]"
-		}
-	],
-	"repository": {
+		
 		"snbt_escape_sequence": {
 			"patterns": [
 				{
@@ -364,8 +489,19 @@
 			"match": "[$%](?![!*\"']?[(\\[])"
 		},
 		"macro": {
+			"name": "meta.embedded.expression.hlmcl meta.macro.hlmcl",
 			"begin": "[$%][!*\"']?[(\\[]",
+			"beginCaptures": {
+				"0": {
+					"name": "meta.macro_open.hlmcl"
+				}
+			},
 			"end": "[)\\]]",
+			"endCaptures": {
+				"0": {
+					"name": "meta.macro_close.hlmcl"
+				}
+			},
 			"patterns": [
 				{
 					"include": "$self"
