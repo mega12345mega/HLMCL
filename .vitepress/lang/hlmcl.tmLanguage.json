@@ -20,6 +20,17 @@
 			"match": "\\b(if|else|while|for|exit|return|done|next|redo)\\b"
 		},
 		{
+			"match": "\\b(is:|to:|type:)[ \\t]*([a-zA-Z_][a-zA-Z_0-9]*)\\b",
+			"captures": {
+				"1": {
+					"name": "keyword.other.hlmcl"
+				},
+				"2": {
+					"name": "entity.name.type.hlmcl"
+				}
+			}
+		},
+		{
 			"name": "keyword.other.hlmcl",
 			"match": "\\b(is:|to:|type:)"
 		},
@@ -73,6 +84,17 @@
 			},
 			"patterns": [
 				{
+					"match": "\\b([BIL])[ \\t]*(;)",
+					"captures": {
+						"1": {
+							"name": "entity.name.type.hlmcl"
+						},
+						"2": {
+							"name": "punctuation.hlmcl"
+						}
+					}
+				},
+				{
 					"include": "$self"
 				}
 			]
@@ -103,6 +125,17 @@
 			"captures": {
 				"1": {
 					"name": "entity.name.type.snbt.hlmcl"
+				}
+			}
+		},
+		{
+			"match": "(\\b[a-zA-Z_][a-zA-Z_0-9]*)[ \\t]+([a-zA-Z_][a-zA-Z_0-9]*)\\b",
+			"captures": {
+				"1": {
+					"name": "entity.name.type.hlmcl"
+				},
+				"2": {
+					"name": "entity.name.hlmcl"
 				}
 			}
 		},
@@ -340,7 +373,7 @@
 					},
 					"patterns": [
 						{
-							"match": "([BIL])[ \\t\\n\\r]*(;)",
+							"match": "\\b([BIL])[ \\t]*(;)",
 							"captures": {
 								"1": {
 									"name": "entity.name.type.snbt.hlmcl"
