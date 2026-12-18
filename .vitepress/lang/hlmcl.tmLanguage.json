@@ -1,6 +1,7 @@
 {
 	"scopeName": "source.hlmcl",
 	"name": "HLMCL",
+	"fileTypes": ["hlmcl"],
 	"patterns": [
 		{
 			"name": "comment.block.hlmcl",
