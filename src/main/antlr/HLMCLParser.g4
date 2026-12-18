@@ -39,6 +39,7 @@ expr:
 	| left=expr (((EQUALS | NOT | LESS_THAN | GREATER_THAN) EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
+	| condition=expr QUESTION if_true=expr COLON if_false=expr # InlineIfExpr
 	| selector op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
 	| ENTITY_SELECTOR (OPEN_SQUARE (entitySelectorArg (COMMA entitySelectorArg)* COMMA?)? CLOSE_SQUARE)? # EntitySelectorStringExpr
 	| chainableExpr # ChainableExprAlt

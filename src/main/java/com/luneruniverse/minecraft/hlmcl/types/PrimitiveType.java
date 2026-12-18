@@ -98,6 +98,15 @@ public enum PrimitiveType implements Type {
 		return this == type;
 	}
 	
+	@Override
+	public Type getCommonParent(Type type) {
+		if (type.isAny())
+			return AnyType.INSTANCE;
+		if (this == type.asPrimitive())
+			return this;
+		return AnyType.INSTANCE;
+	}
+	
 	public String getNumberTypeString() {
 		if (isLikeBool())
 			return "byte";

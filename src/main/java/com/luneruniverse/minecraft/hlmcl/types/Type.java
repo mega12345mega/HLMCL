@@ -12,6 +12,7 @@ public interface Type {
 	public boolean isAny();
 	public PrimitiveType asPrimitive();
 	public boolean isSuperSetOf(Type type);
+	public Type getCommonParent(Type type);
 	
 	public default boolean isRelatedTo(Type type) {
 		return isSuperSetOf(type) || type.isSuperSetOf(this);

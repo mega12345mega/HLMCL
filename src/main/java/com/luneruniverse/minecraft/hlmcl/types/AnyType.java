@@ -26,4 +26,9 @@ public class AnyType implements Type {
 		return true;
 	}
 	
+	@Override
+	public Type getCommonParent(Type type) {
+		return INSTANCE;
+	}
+	
 }

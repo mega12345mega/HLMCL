@@ -93,6 +93,7 @@ CLOSE_CURLY: '}';
 
 COMMA: ',';
 PERIOD: '.';
+QUESTION: '?';
 COLON: ':';
 SEMICOLON: ';';
 

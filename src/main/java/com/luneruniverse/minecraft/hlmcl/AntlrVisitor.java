@@ -50,6 +50,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCommandExprNode
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCompoundExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxEntitySelectorStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxInlineIfExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxIsTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxListExprNode;
@@ -390,6 +391,11 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public SyntaxBinaryExprNode visitOrExpr(OrExprContext ctx) {
 		return new SyntaxBinaryExprNode(ctx, BinaryOperator.OR, visitExpr(ctx.left), visitExpr(ctx.right));
+	}
+	
+	@Override
+	public SyntaxInlineIfExprNode visitInlineIfExpr(InlineIfExprContext ctx) {
+		return new SyntaxInlineIfExprNode(ctx, visitExpr(ctx.condition), visitExpr(ctx.if_true), visitExpr(ctx.if_false));
 	}
 	
 	@Override
