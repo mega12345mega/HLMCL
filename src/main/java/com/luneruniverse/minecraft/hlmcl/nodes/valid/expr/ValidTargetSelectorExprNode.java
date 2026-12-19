@@ -14,18 +14,18 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	
-	private final String selector;
+	private final String variable;
 	private final List<ValidSelectorArgNode> args;
 	
-	public ValidTargetSelectorExprNode(SyntaxNode<?> syntax, FunctionState state, String selector, List<ValidSelectorArgNode> args) {
+	public ValidTargetSelectorExprNode(SyntaxNode<?> syntax, FunctionState state, String variable, List<ValidSelectorArgNode> args) {
 		super(syntax, state);
-		this.selector = selector;
+		this.variable = variable;
 		this.args = args;
 	}
 	
 	@Override
 	public String getName() {
-		return "entity_selector_string_expr:" + selector;
+		return "target_selector_expr:" + variable;
 	}
 	
 	@Override
@@ -40,7 +40,7 @@ public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	}
 	@Override
 	protected ValidTargetSelectorExprNode simplifyNonConstant() {
-		return new ValidTargetSelectorExprNode(getSyntax(), getState(), selector, args.stream().map(ValidSelectorArgNode::simplify).toList());
+		return new ValidTargetSelectorExprNode(getSyntax(), getState(), variable, args.stream().map(ValidSelectorArgNode::simplify).toList());
 	}
 	
 	@Override
@@ -51,7 +51,7 @@ public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	}
 	
 	public void compileToInlineMacro(FunctionOutput function) {
-		function.getMacro().append(selector);
+		function.getMacro().append(variable);
 		
 		if (!args.isEmpty())
 			function.getMacro().append("[");
@@ -79,12 +79,12 @@ public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	@Override
 	protected StringTag calcConstant() {
 		if (args.isEmpty())
-			return new StringTag(selector);
+			return new StringTag(variable);
 		
 		if (!args.stream().allMatch(arg -> arg.isConstant(true)))
 			return null;
 		
-		StringBuilder builder = new StringBuilder(selector);
+		StringBuilder builder = new StringBuilder(variable);
 		builder.append('[');
 		
 		for (int i = 0; i < args.size(); i++) {
@@ -113,7 +113,7 @@ public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 		if (may)
 			return true;
 		
-		if (List.of("@n", "@p", "@r", "@s").contains(selector))
+		if (List.of("@n", "@p", "@r", "@s").contains(variable))
 			return true;
 		
 		return false;

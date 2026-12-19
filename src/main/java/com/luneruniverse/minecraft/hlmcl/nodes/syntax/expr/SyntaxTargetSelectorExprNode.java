@@ -16,18 +16,18 @@ import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 
 public class SyntaxTargetSelectorExprNode extends SyntaxExprNode<ValidTargetSelectorExprNode> {
 	
-	private final String selector;
+	private final String variable;
 	private final List<SyntaxSelectorArgNode<?>> args;
 	
-	public SyntaxTargetSelectorExprNode(ParserRuleContext ctx, String selector, List<SyntaxSelectorArgNode<?>> args) {
+	public SyntaxTargetSelectorExprNode(ParserRuleContext ctx, String variable, List<SyntaxSelectorArgNode<?>> args) {
 		super(ctx);
-		this.selector = selector;
+		this.variable = variable;
 		this.args = args;
 	}
 	
 	@Override
 	public String getName() {
-		return "entity_selector_string_expr:" + selector;
+		return "target_selector_expr:" + variable;
 	}
 	
 	@Override
@@ -49,7 +49,7 @@ public class SyntaxTargetSelectorExprNode extends SyntaxExprNode<ValidTargetSele
 		if (!valid)
 			return null;
 		
-		return new ValidTargetSelectorExprNode(this, state.get(), selector, args);
+		return new ValidTargetSelectorExprNode(this, state.get(), variable, args);
 	}
 	
 }

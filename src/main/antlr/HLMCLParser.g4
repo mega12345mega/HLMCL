@@ -41,7 +41,7 @@ expr:
 	| left=expr OR right=expr # OrExpr
 	| condition=expr QUESTION if_true=expr COLON if_false=expr # InlineIfExpr
 	| selector op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
-	| ENTITY_SELECTOR (OPEN_SQUARE (entitySelectorArg (COMMA entitySelectorArg)* COMMA?)? CLOSE_SQUARE)? # TargetSelectorExpr
+	| TARGET_SELECTOR_VARIABLE (OPEN_SQUARE (targetSelectorArg (COMMA targetSelectorArg)* COMMA?)? CLOSE_SQUARE)? # TargetSelectorExpr
 	| chainableExpr # ChainableExprAlt
 	;
 
@@ -74,14 +74,14 @@ mcSelector:
 	| START_STORAGE_SELECTOR (mcIdentifier | OPEN_SQUARE expr CLOSE_SQUARE) rootPathElement chainedPathElement* # StorageSelector
 	;
 
-entitySelectorArg:
-	OPEN_SQUARE expr CLOSE_SQUARE (NOT? EQUALS expr)? # RawEntitySelectorArg
-	| {List.of("x", "y", "z", "dx", "dy", "dz", "limit", "sort", "predicate").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS expr # SingleValueEntitySelectorArg
-	| {List.of("tag", "team").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr? # SingleValueEntitySelectorArg2
-	| {List.of("gamemode", "name", "type", "nbt").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr # SingleValueEntitySelectorArg3
-	| {List.of("distance", "level", "x_rotation", "y_rotation").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr) # RangeValueEntitySelectorArg
-	| {_input.LT(1).getText().equals("scores")}? IDENTIFIER EQUALS OPEN_CURLY (scoreSelectorArg (COMMA scoreSelectorArg)* COMMA?)? CLOSE_CURLY # ScoresEntitySelectorArg
-	| {_input.LT(1).getText().equals("advancements")}? IDENTIFIER EQUALS OPEN_CURLY (advancementSelectorArg (COMMA advancementSelectorArg)* COMMA?)? CLOSE_CURLY # AdvancementsEntitySelectorArg
+targetSelectorArg:
+	OPEN_SQUARE expr CLOSE_SQUARE (NOT? EQUALS expr)? # RawTargetSelectorArg
+	| {List.of("x", "y", "z", "dx", "dy", "dz", "limit", "sort", "predicate").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS expr # SingleValueTargetSelectorArg
+	| {List.of("tag", "team").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr? # SingleValueTargetSelectorArg2
+	| {List.of("gamemode", "name", "type", "nbt").contains(_input.LT(1).getText())}? IDENTIFIER NOT? EQUALS expr # SingleValueTargetSelectorArg3
+	| {List.of("distance", "level", "x_rotation", "y_rotation").contains(_input.LT(1).getText())}? IDENTIFIER EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr) # RangeValueTargetSelectorArg
+	| {_input.LT(1).getText().equals("scores")}? IDENTIFIER EQUALS OPEN_CURLY (scoreSelectorArg (COMMA scoreSelectorArg)* COMMA?)? CLOSE_CURLY # ScoresTargetSelectorArg
+	| {_input.LT(1).getText().equals("advancements")}? IDENTIFIER EQUALS OPEN_CURLY (advancementSelectorArg (COMMA advancementSelectorArg)* COMMA?)? CLOSE_CURLY # AdvancementsTargetSelectorArg
 	;
 
 scoreSelectorArg: (IDENTIFIER | OPEN_SQUARE expr CLOSE_SQUARE) EQUALS (min=expr (PERIOD PERIOD max=expr?)? | PERIOD PERIOD max=expr);

@@ -426,8 +426,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxTargetSelectorExprNode visitTargetSelectorExpr(TargetSelectorExprContext ctx) {
-		return new SyntaxTargetSelectorExprNode(ctx, ctx.ENTITY_SELECTOR().getText(),
-				ctx.entitySelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitEntitySelectorArg).toList());
+		return new SyntaxTargetSelectorExprNode(ctx, ctx.TARGET_SELECTOR_VARIABLE().getText(),
+				ctx.targetSelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitTargetSelectorArg).toList());
 	}
 	
 	@Override
@@ -642,32 +642,32 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		return new SyntaxStorageSelectorNode(ctx, identifier, path);
 	}
 	
-	public SyntaxSelectorArgNode<?> visitEntitySelectorArg(EntitySelectorArgContext ctx) {
+	public SyntaxSelectorArgNode<?> visitTargetSelectorArg(TargetSelectorArgContext ctx) {
 		return (SyntaxSelectorArgNode<?>) ctx.accept(this);
 	}
 	
 	@Override
-	public SyntaxRawSelectorArgNode visitRawEntitySelectorArg(RawEntitySelectorArgContext ctx) {
+	public SyntaxRawSelectorArgNode visitRawTargetSelectorArg(RawTargetSelectorArgContext ctx) {
 		return new SyntaxRawSelectorArgNode(ctx, ctx.expr().size() == 1 ? null : visitExpr(ctx.expr().getFirst()), ctx.NOT() != null, visitExpr(ctx.expr().getLast()));
 	}
 	
 	@Override
-	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg(SingleValueEntitySelectorArgContext ctx) {
+	public SyntaxSingleValueSelectorArgNode visitSingleValueTargetSelectorArg(SingleValueTargetSelectorArgContext ctx) {
 		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), false, visitExpr(ctx.expr()));
 	}
 	
 	@Override
-	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg2(SingleValueEntitySelectorArg2Context ctx) {
+	public SyntaxSingleValueSelectorArgNode visitSingleValueTargetSelectorArg2(SingleValueTargetSelectorArg2Context ctx) {
 		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), ctx.NOT() != null, ctx.expr() == null ? null : visitExpr(ctx.expr()));
 	}
 	
 	@Override
-	public SyntaxSingleValueSelectorArgNode visitSingleValueEntitySelectorArg3(SingleValueEntitySelectorArg3Context ctx) {
+	public SyntaxSingleValueSelectorArgNode visitSingleValueTargetSelectorArg3(SingleValueTargetSelectorArg3Context ctx) {
 		return new SyntaxSingleValueSelectorArgNode(ctx, ctx.IDENTIFIER().getText(), ctx.NOT() != null, visitExpr(ctx.expr()));
 	}
 	
 	@Override
-	public SyntaxSelectorArgNode<?> visitRangeValueEntitySelectorArg(RangeValueEntitySelectorArgContext ctx) {
+	public SyntaxSelectorArgNode<?> visitRangeValueTargetSelectorArg(RangeValueTargetSelectorArgContext ctx) {
 		String name = ctx.IDENTIFIER().getText();
 		
 		if (ctx.PERIOD().isEmpty())
@@ -680,13 +680,13 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxMapValueSelectorArgNode visitScoresEntitySelectorArg(ScoresEntitySelectorArgContext ctx) {
+	public SyntaxMapValueSelectorArgNode visitScoresTargetSelectorArg(ScoresTargetSelectorArgContext ctx) {
 		return new SyntaxMapValueSelectorArgNode(ctx, "scores",
 				ctx.scoreSelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitScoreSelectorArg).toList());
 	}
 	
 	@Override
-	public SyntaxMapValueSelectorArgNode visitAdvancementsEntitySelectorArg(AdvancementsEntitySelectorArgContext ctx) {
+	public SyntaxMapValueSelectorArgNode visitAdvancementsTargetSelectorArg(AdvancementsTargetSelectorArgContext ctx) {
 		return new SyntaxMapValueSelectorArgNode(ctx, "advancements",
 				ctx.advancementSelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitAdvancementSelectorArg).toList());
 	}
