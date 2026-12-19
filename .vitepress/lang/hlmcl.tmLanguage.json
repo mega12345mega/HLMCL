@@ -45,10 +45,6 @@
 		},
 		{
 			"name": "keyword.operator.hlmcl",
-			"match": "(?<=\\S.*)\\/(?!\\/)|\\/(?=\\s)"
-		},
-		{
-			"name": "keyword.operator.hlmcl",
 			"match": ":(?=\\s*=)"
 		},
 		{
@@ -206,7 +202,7 @@
 		},
 		{
 			"name": "string.other.hlmcl command.hlmcl",
-			"begin": "\\/(?!\\/)",
+			"begin": "^\\s*\\K\\/(?!\\/)(?=\\S)",
 			"end": "$",
 			"patterns": [
 				{
@@ -219,6 +215,11 @@
 					"include": "#macro"
 				}
 			]
+		},
+		{
+			"name": "keyword.operator.hlmcl",
+			"match": "\\/(?!\\/)",
+			"comment": "Would have used (?<=\\S.*), but variable-length look-behinds are inconsistently supported: https://github.com/eclipse-tm4e/tm4e/issues/677"
 		},
 		{
 			"name": "string.other.hlmcl command.hlmcl",
@@ -249,7 +250,7 @@
 			"begin": "\\/\\/\\/(\\?)?",
 			"beginCaptures": {
 				"1": {
-					"name": "keyword.operator.hlmcl"
+					"name": "keyword.operator.hlmcl command_output_type.hlmcl"
 				}
 			},
 			"end": "(\\\\)?$|\\/\\/\\/",

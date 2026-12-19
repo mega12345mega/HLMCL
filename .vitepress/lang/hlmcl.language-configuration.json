@@ -117,12 +117,22 @@
 		{
 			"open": "`",
 			"close": "`",
-			"notIn": ["comment", "string.quoted", "string.unquoted", "command"]
+			"notIn": ["comment", "string.quoted", "string.unquoted", "command", "meta.snbt"]
+		},
+		{
+			"open": "//",
+			"close": "//",
+			"notIn": ["comment", "string.quoted", "string.unquoted", "command", "meta.snbt"]
+		},
+		{
+			"open": "///",
+			"close": "///",
+			"notIn": ["comment", "string.quoted", "string.unquoted", "command", "meta.snbt"]
 		},
 		{
 			"open": "##",
 			"close": "##",
-			"notIn": ["string.quoted", "string.unquoted", "command", "meta.snbt"]
+			"notIn": ["comment", "string.quoted", "string.unquoted", "command", "meta.snbt"]
 		}
 	],
 	"autoCloseBefore": ")]}\"'`:=,.;",
