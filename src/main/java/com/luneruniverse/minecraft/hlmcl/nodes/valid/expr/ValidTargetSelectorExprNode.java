@@ -12,12 +12,12 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> {
+public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	
 	private final String selector;
 	private final List<ValidSelectorArgNode> args;
 	
-	public ValidEntitySelectorStringExprNode(SyntaxNode<?> syntax, FunctionState state, String selector, List<ValidSelectorArgNode> args) {
+	public ValidTargetSelectorExprNode(SyntaxNode<?> syntax, FunctionState state, String selector, List<ValidSelectorArgNode> args) {
 		super(syntax, state);
 		this.selector = selector;
 		this.args = args;
@@ -34,13 +34,13 @@ public class ValidEntitySelectorStringExprNode extends ValidExprNode<StringTag> 
 	}
 	
 	@Override
-	public ValidEntitySelectorStringExprNode simplify() {
+	public ValidTargetSelectorExprNode simplify() {
 		// Continue to allow ValidEntitySelectorNode to inline the macro so NBT can be minimized
 		return simplifyNonConstant();
 	}
 	@Override
-	protected ValidEntitySelectorStringExprNode simplifyNonConstant() {
-		return new ValidEntitySelectorStringExprNode(getSyntax(), getState(), selector, args.stream().map(ValidSelectorArgNode::simplify).toList());
+	protected ValidTargetSelectorExprNode simplifyNonConstant() {
+		return new ValidTargetSelectorExprNode(getSyntax(), getState(), selector, args.stream().map(ValidSelectorArgNode::simplify).toList());
 	}
 	
 	@Override

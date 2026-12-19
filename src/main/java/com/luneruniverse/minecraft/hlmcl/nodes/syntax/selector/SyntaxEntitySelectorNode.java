@@ -6,7 +6,7 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidEntitySelectorStringExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidEntitySelectorNode;
@@ -50,8 +50,8 @@ public class SyntaxEntitySelectorNode extends SyntaxSelectorNode<ValidEntitySele
 			return null;
 		}
 		
-		if (target instanceof ValidEntitySelectorStringExprNode entitySelectorStringExpr) {
-			if (!entitySelectorStringExpr.mayHaveLimit1())
+		if (target instanceof ValidTargetSelectorExprNode targetSelectorExpr) {
+			if (!targetSelectorExpr.mayHaveLimit1())
 				problems.addProblem(ProblemLevel.WARNING, this.target.getCtx(), "This must select at most 1 entity");
 		}
 		

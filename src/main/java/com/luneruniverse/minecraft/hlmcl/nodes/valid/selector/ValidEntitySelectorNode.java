@@ -9,7 +9,7 @@ import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidEntitySelectorStringExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
@@ -55,8 +55,8 @@ public class ValidEntitySelectorNode extends ValidSelectorNode {
 	public void compileTo(FunctionOutput function) {
 		function.getMacro().append("entity ");
 		
-		if (target instanceof ValidEntitySelectorStringExprNode entitySelectorStringExpr)
-			entitySelectorStringExpr.compileToInlineMacro(function);
+		if (target instanceof ValidTargetSelectorExprNode targetSelectorExpr)
+			targetSelectorExpr.compileToInlineMacro(function);
 		else
 			function.getMacro().appendArg(target, inlineConstants);
 		

@@ -48,7 +48,6 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxAssignmentExprN
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxBinaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxCompoundExprNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxEntitySelectorStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxInlineIfExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxInvokeExprNode;
@@ -60,6 +59,7 @@ import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxReferenceExprNo
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxSpecifyTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxStringExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxUnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxConcatMacroNode;
@@ -425,8 +425,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxEntitySelectorStringExprNode visitEntitySelectorStringExpr(EntitySelectorStringExprContext ctx) {
-		return new SyntaxEntitySelectorStringExprNode(ctx, ctx.ENTITY_SELECTOR().getText(),
+	public SyntaxTargetSelectorExprNode visitTargetSelectorExpr(TargetSelectorExprContext ctx) {
+		return new SyntaxTargetSelectorExprNode(ctx, ctx.ENTITY_SELECTOR().getText(),
 				ctx.entitySelectorArg().stream().<SyntaxSelectorArgNode<?>>map(this::visitEntitySelectorArg).toList());
 	}
 	
