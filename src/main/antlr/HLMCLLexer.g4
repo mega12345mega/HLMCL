@@ -1,12 +1,14 @@
 lexer grammar HLMCLLexer;
 
 @members {
-	// Is first non-whitespace character on the line and not followed by a whitespace character
+	// Is first non-whitespace character on the line and not followed by a whitespace character or end of line
 	boolean isCommandStmt() {
-		if (Character.isWhitespace(_input.LA(1)))
+		int c = _input.LA(1);
+		if (c == -1 || Character.isWhitespace(c))
 			return false;
+		
 		for (int i = -2; ; i--) {
-			int c = _input.LA(i);
+			c = _input.LA(i);
 			if (c == '\n' || c == '\r' || c == -1)
 				return true;
 			if (!Character.isWhitespace(c))
