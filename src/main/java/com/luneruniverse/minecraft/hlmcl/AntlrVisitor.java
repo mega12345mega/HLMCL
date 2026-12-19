@@ -325,7 +325,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		
 		SyntaxLiteralExprNode<?> one = new SyntaxLiteralExprNode<>(ctx, PrimitiveType.INT, new IntTag(1));
 		
-		return new SyntaxAssignmentExprNode(ctx, selector, new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector), one));
+		return new SyntaxAssignmentExprNode(ctx, selector,
+				new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector, false), one));
 	}
 	
 	@Override
@@ -418,7 +419,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 			};
 			
-			value = new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector), right);
+			value = new SyntaxBinaryExprNode(ctx, op, new SyntaxSelectorExprNode(ctx, selector, false), right);
 		}
 		
 		return new SyntaxAssignmentExprNode(ctx, selector, value);
@@ -440,14 +441,20 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	}
 	
 	@Override
-	public SyntaxSelectorExprNode visitMcSelectorExpr(McSelectorExprContext ctx) {
-		return new SyntaxSelectorExprNode(ctx, visitMcSelector(ctx.mcSelector()));
+	public SyntaxPathExprNode visitFilterPathExpr(FilterPathExprContext ctx) {
+		return new SyntaxPathExprNode(ctx, visitChainableExpr(ctx.chainableExpr()), visitPathFilter(ctx.pathFilter()),
+				visitPathElements(ctx, null, ctx.chainedPathElement()), ctx.PERIOD() != null);
 	}
 	
 	@Override
-	public SyntaxPathExprNode visitFilterExpr(FilterExprContext ctx) {
-		return new SyntaxPathExprNode(ctx, visitChainableExpr(ctx.chainableExpr()),
-				visitPathFilter(ctx.pathFilter()), visitPathElements(ctx, null, ctx.chainedPathElement()));
+	public SyntaxPathExprNode visitPathExpr(PathExprContext ctx) {
+		return new SyntaxPathExprNode(ctx, visitChainableExpr(ctx.chainableExpr()), null,
+				visitPathElements(ctx, null, ctx.chainedPathElement()), ctx.PERIOD() != null);
+	}
+	
+	@Override
+	public SyntaxSelectorExprNode visitMcSelectorExpr(McSelectorExprContext ctx) {
+		return new SyntaxSelectorExprNode(ctx, visitMcSelector(ctx.mcSelector()), ctx.PERIOD() != null);
 	}
 	
 	@Override
@@ -456,7 +463,7 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxPathElementNode<?> path = visitPathElements(ctx, null, ctx.chainedPathElement());
 		if (path == null)
 			return expr;
-		return new SyntaxPathExprNode(ctx, expr, null, path);
+		return new SyntaxPathExprNode(ctx, expr, null, path, ctx.PERIOD() != null);
 	}
 	
 	public SyntaxExprNode<?> visitAtom(AtomContext ctx) {

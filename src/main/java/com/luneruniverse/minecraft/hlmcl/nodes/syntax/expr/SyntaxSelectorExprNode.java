@@ -14,15 +14,17 @@ import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 public class SyntaxSelectorExprNode extends SyntaxExprNode<ValidSelectorExprNode> {
 	
 	private final SyntaxSelectorNode<?> selector;
+	private final boolean collectAll;
 	
-	public SyntaxSelectorExprNode(ParserRuleContext ctx, SyntaxSelectorNode<?> selector) {
+	public SyntaxSelectorExprNode(ParserRuleContext ctx, SyntaxSelectorNode<?> selector, boolean collectAll) {
 		super(ctx);
 		this.selector = selector;
+		this.collectAll = collectAll;
 	}
 	
 	@Override
 	public String getName() {
-		return "selector_expr";
+		return "selector_expr:" + (collectAll ? "all" : "last");
 	}
 	
 	@Override
@@ -36,7 +38,7 @@ public class SyntaxSelectorExprNode extends SyntaxExprNode<ValidSelectorExprNode
 		if (selector == null)
 			return null;
 		
-		return new ValidSelectorExprNode(this, state.get(), selector);
+		return new ValidSelectorExprNode(this, state.get(), selector, collectAll);
 	}
 	
 }

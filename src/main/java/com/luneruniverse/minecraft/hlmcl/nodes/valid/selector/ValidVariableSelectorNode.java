@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
@@ -96,26 +97,21 @@ public class ValidVariableSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public Tag getValue() {
+	public Optional<Stream<Tag>> getValue() {
 		if (!(getState().getVariables().hasValue(name) && (filter == null || filter.isConstant()) && (path == null || path.isConstant())))
-			return null;
+			return Optional.empty();
 		
-		Type varType = getState().getVariables().get(name).getType();
 		Tag varValue = getState().getVariables().getValue(name);
 		
 		if (filter != null) {
 			if (!(varValue instanceof CompoundTag compoundTag && PathElement.matches(filter.getConstant().asCompoundTag(), compoundTag)))
-				return PathUtils.getDefaultEndValue(varType, filter, path);
+				return Optional.of(Stream.empty());
 		}
 		
 		if (path == null)
-			return varValue;
+			return Optional.of(Stream.of(varValue));
 		
-		Optional<Tag> output = path.getConstant().get(varValue).reduce((a, b) -> b);
-		if (output.isPresent())
-			return output.get();
-		
-		return PathUtils.getDefaultEndValue(varType, filter, path);
+		return Optional.of(path.getConstant().get(varValue));
 	}
 	
 	@Override

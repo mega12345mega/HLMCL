@@ -46,9 +46,10 @@ expr:
 	;
 
 chainableExpr:
-	mcSelector # McSelectorExpr
-	| chainableExpr pathFilter chainedPathElement* # FilterExpr
-	| atom chainedPathElement* # AtomExpr
+	chainableExpr pathFilter chainedPathElement* (OPEN_SQUARE PERIOD CLOSE_SQUARE)? # FilterPathExpr
+	| chainableExpr {_input.LA(-1) == CLOSE_SQUARE && _input.LA(-2) == PERIOD && _input.LA(-3) == OPEN_SQUARE}? chainedPathElement+ (OPEN_SQUARE PERIOD CLOSE_SQUARE)? # PathExpr
+	| mcSelector (OPEN_SQUARE PERIOD CLOSE_SQUARE)? # McSelectorExpr
+	| atom (chainedPathElement+ (OPEN_SQUARE PERIOD CLOSE_SQUARE)?)? # AtomExpr
 	;
 
 atom:

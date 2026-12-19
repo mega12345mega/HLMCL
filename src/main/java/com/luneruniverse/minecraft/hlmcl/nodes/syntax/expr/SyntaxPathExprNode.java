@@ -18,8 +18,9 @@ public class SyntaxPathExprNode extends SyntaxExprNode<ValidPathExprNode> {
 	private final SyntaxExprNode<?> expr;
 	private final SyntaxExprNode<?> filter;
 	private final SyntaxPathElementNode<?> path;
+	private final boolean collectAll;
 	
-	public SyntaxPathExprNode(ParserRuleContext ctx, SyntaxExprNode<?> expr, SyntaxExprNode<?> filter, SyntaxPathElementNode<?> path) {
+	public SyntaxPathExprNode(ParserRuleContext ctx, SyntaxExprNode<?> expr, SyntaxExprNode<?> filter, SyntaxPathElementNode<?> path, boolean collectAll) {
 		if (filter == null && path == null)
 			throw new IllegalArgumentException("Must have a filter or path");
 		
@@ -27,11 +28,12 @@ public class SyntaxPathExprNode extends SyntaxExprNode<ValidPathExprNode> {
 		this.expr = expr;
 		this.filter = filter;
 		this.path = path;
+		this.collectAll = collectAll;
 	}
 	
 	@Override
 	public String getName() {
-		return "path_expr";
+		return "path_expr:" + (collectAll ? "all" : "last");
 	}
 	
 	@Override
@@ -55,7 +57,7 @@ public class SyntaxPathExprNode extends SyntaxExprNode<ValidPathExprNode> {
 		if (!PathUtils.validate(problems, getCtx(), "root", expr.getType(), filter, path))
 			return null;
 		
-		return new ValidPathExprNode(this, state.get(), expr, filter, path);
+		return new ValidPathExprNode(this, state.get(), expr, filter, path, collectAll);
 	}
 	
 }

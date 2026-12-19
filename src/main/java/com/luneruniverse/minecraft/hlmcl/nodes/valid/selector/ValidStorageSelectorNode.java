@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
@@ -83,8 +84,8 @@ public class ValidStorageSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public Tag getValue() {
-		return null;
+	public Optional<Stream<Tag>> getValue() {
+		return Optional.empty();
 	}
 	
 	@Override

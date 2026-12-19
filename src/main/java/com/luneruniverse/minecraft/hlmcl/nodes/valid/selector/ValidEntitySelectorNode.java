@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
@@ -9,9 +10,9 @@ import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -89,8 +90,8 @@ public class ValidEntitySelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public Tag getValue() {
-		return null;
+	public Optional<Stream<Tag>> getValue() {
+		return Optional.empty();
 	}
 	
 	@Override

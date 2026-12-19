@@ -1,6 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
@@ -32,7 +34,7 @@ public abstract class ValidSelectorNode extends ValidNode {
 	public abstract boolean rootBugApplies();
 	public abstract Type getEndType();
 	public abstract Tag getDefaultEndValue();
-	public abstract Tag getValue();
+	public abstract Optional<Stream<Tag>> getValue();
 	public abstract void setValue(Pointer<FunctionState> state, Tag value);
 	
 }

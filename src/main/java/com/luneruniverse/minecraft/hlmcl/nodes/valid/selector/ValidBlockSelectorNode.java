@@ -2,6 +2,8 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.selector;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
@@ -119,8 +121,8 @@ public class ValidBlockSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public Tag getValue() {
-		return null;
+	public Optional<Stream<Tag>> getValue() {
+		return Optional.empty();
 	}
 	
 	@Override
