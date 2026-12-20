@@ -5,6 +5,6 @@ data modify storage hlmcl:data stack[-1] set from entity @e[type=minecraft:text_
 data modify storage hlmcl:data stack append from storage hlmcl:data stack[-1][0]
 data remove storage hlmcl:data stack[-2][0]
 
-function %loop%
+execute if data storage hlmcl:data stack[-2][0] run function %loop%
 
 data remove storage hlmcl:data stack[-2]

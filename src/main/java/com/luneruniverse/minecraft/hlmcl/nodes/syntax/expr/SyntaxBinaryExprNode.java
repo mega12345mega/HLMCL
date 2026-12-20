@@ -5,15 +5,16 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidBinaryExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidBinaryMathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidStringConcatExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.state.Pointer;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
+public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidExprNode<?>> {
 	
 	private final BinaryOperator op;
 	private final SyntaxExprNode<?> leftExpr;
@@ -37,7 +38,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 	}
 	
 	@Override
-	public ValidBinaryExprNode validate(ProblemList problems, Pointer<FunctionState> state) {
+	public ValidExprNode<?> validate(ProblemList problems, Pointer<FunctionState> state) {
 		ValidExprNode<?> leftExpr = this.leftExpr.validate(problems, state);
 		ValidExprNode<?> rightExpr = this.rightExpr.validate(problems, state);
 		
@@ -45,7 +46,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 			return null;
 		
 		if (op == BinaryOperator.EQUALS || op == BinaryOperator.NOT_EQUALS)
-			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
+			return new ValidBinaryMathExprNode(this, state.get(), op, leftExpr, rightExpr);
 		
 		Type leftType = leftExpr.getType();
 		Type rightType = rightExpr.getType();
@@ -53,7 +54,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 		if (op == BinaryOperator.ADD && (
 				!leftType.isAny() && leftType.asPrimitive() == PrimitiveType.STRING
 				|| !rightType.isAny() && rightType.asPrimitive().isLikeString())) {
-			return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
+			return new ValidStringConcatExprNode(this, state.get(), leftExpr, rightExpr);
 		}
 		
 		if (leftType.isAny())
@@ -93,7 +94,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidBinaryExprNode> {
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 		}
 		
-		return new ValidBinaryExprNode(this, state.get(), op, leftExpr, rightExpr);
+		return new ValidBinaryMathExprNode(this, state.get(), op, leftExpr, rightExpr);
 	}
 	
 }

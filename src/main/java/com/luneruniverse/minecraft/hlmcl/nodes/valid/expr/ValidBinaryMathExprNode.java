@@ -4,9 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
-import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
@@ -16,13 +14,13 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
-public class ValidBinaryExprNode extends ValidExprNode<Tag> {
+public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 	
 	private final BinaryOperator op;
 	private final ValidExprNode<?> leftExpr;
 	private final ValidExprNode<?> rightExpr;
 	
-	public ValidBinaryExprNode(SyntaxNode<?> syntax, FunctionState state, BinaryOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
+	public ValidBinaryMathExprNode(SyntaxNode<?> syntax, FunctionState state, BinaryOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
 		super(syntax, state);
 		this.op = op;
 		this.leftExpr = leftExpr;
@@ -31,7 +29,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	
 	@Override
 	public String getName() {
-		return "binary_expr:" + op;
+		return "binary_math_expr:" + op;
 	}
 	
 	@Override
@@ -40,8 +38,8 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	protected ValidBinaryExprNode simplifyNonConstant() {
-		return new ValidBinaryExprNode(getSyntax(), getState(), op, leftExpr.simplify(), rightExpr.simplify());
+	protected ValidBinaryMathExprNode simplifyNonConstant() {
+		return new ValidBinaryMathExprNode(getSyntax(), getState(), op, leftExpr.simplify(), rightExpr.simplify());
 	}
 	
 	@Override
@@ -55,35 +53,6 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 			if (op == BinaryOperator.EQUALS)
 				function.printNot();
 			return;
-		}
-		
-		if (op == BinaryOperator.ADD) {
-			boolean leftString = !leftExpr.getType().isAny() && leftExpr.getType().asPrimitive().isLikeString();
-			boolean rightString = !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString();
-			
-			if (leftString && rightString) {
-				function.printInternalFunction("stack/concat");
-				return;
-			} else if (leftString) {
-				if (rightExpr.getType().isAny() || rightExpr.getType().asPrimitive() == PrimitiveType.LIST || rightExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
-					function.printInternalFunction("stack/complex_to_string");
-					function.printInternalFunction("stack/concat");
-					return;
-				}
-				function.printInternalFunction("stack/concat_string_basic");
-				return;
-			} else if (rightString) {
-				if (leftExpr.getType().isAny() || leftExpr.getType().asPrimitive() == PrimitiveType.LIST || leftExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
-					function.println("data modify storage hlmcl:data stack append from storage hlmcl:data stack[-2]");
-					function.printInternalFunction("stack/complex_to_string");
-					function.println("data modify storage hlmcl:data stack[-3] set from storage hlmcl:data stack[-1]");
-					function.printPopStack();
-					function.printInternalFunction("stack/concat");
-					return;
-				}
-				function.printInternalFunction("stack/concat_basic_string");
-				return;
-			}
 		}
 		
 		PrimitiveType inputType = leftExpr.getType().asPrimitive();
@@ -135,15 +104,7 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 	@Override
 	public Type calcType() {
 		return switch (op) {
-			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				if (op == BinaryOperator.ADD && (
-						!leftExpr.getType().isAny() && leftExpr.getType().asPrimitive() == PrimitiveType.STRING
-						|| !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString())) {
-					yield PrimitiveType.STRING;
-				}
-				
-				yield leftExpr.getType();
-			}
+			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> leftExpr.getType();
 			case EQUALS, NOT_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, AND, OR -> PrimitiveType.BOOL;
 		};
 	}
@@ -158,18 +119,6 @@ public class ValidBinaryExprNode extends ValidExprNode<Tag> {
 		
 		return switch (op) {
 			case ADD, SUBTRACT, MULTIPLY, DIVIDE -> {
-				if (op == BinaryOperator.ADD) {
-					boolean leftString = !leftExpr.getType().isAny() && leftExpr.getType().asPrimitive().isLikeString();
-					boolean rightString = !rightExpr.getType().isAny() && rightExpr.getType().asPrimitive().isLikeString();
-					
-					if (leftString && rightString)
-						yield new StringTag(leftTag.asStringTag().getValue() + rightTag.asStringTag().getValue());
-					if (leftString)
-						yield new StringTag(leftTag.asStringTag().getValue() + Util.castToString(rightExpr.getType(), rightTag));
-					if (rightString)
-						yield new StringTag(Util.castToString(leftExpr.getType(), leftTag) + rightTag.asStringTag().getValue());
-				}
-				
 				PrimitiveType inputType = leftExpr.getType().asPrimitive();
 				
 				if (inputType.isLikeInt()) {
