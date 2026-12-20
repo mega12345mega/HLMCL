@@ -84,7 +84,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidExprNode<?>> {
 					}
 				}
 				case REMOVE_KEY -> {
-					if (leftType.isAny() || !leftType.asPrimitive().isComplex()) {
+					if (leftType.isAny() || !leftType.asPrimitive().isCollection()) {
 						problems.addError(this.leftExpr.getCtx(), "Not a collection type: " + leftType.getTypeString());
 						return null;
 					}
@@ -132,7 +132,7 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidExprNode<?>> {
 		
 		PrimitiveType inputType = leftPrimitiveType;
 		
-		if (op == BinaryMathOperator.ADD && inputType.isComplex())
+		if (op == BinaryMathOperator.ADD && inputType.isCollection())
 			return new ValidBinaryCollectionExprNode(this, state.get(), BinaryCollectionOperator.ADD, leftExpr, rightExpr);
 		
 		switch ((BinaryMathOperator) op) {

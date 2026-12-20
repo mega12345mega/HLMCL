@@ -32,7 +32,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
-import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class Util {
@@ -70,7 +69,7 @@ public class Util {
 	}
 	
 	public static String castToString(Type type, Tag tag) {
-		if (type.isAny() || type.asPrimitive() == PrimitiveType.LIST || type.asPrimitive() == PrimitiveType.COMPOUND)
+		if (type.isAny() || type.asPrimitive().isComplex())
 			return tag.toString(SNBTForm.TEXT);
 		return Util.toMacroString(tag);
 	}

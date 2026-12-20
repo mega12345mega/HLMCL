@@ -42,7 +42,8 @@ public enum PrimitiveType implements Type {
 	public static final EnumSet<PrimitiveType> SMALL_NUMBER = EnumSet.of(BYTE, SHORT, INT, FLOAT);
 	public static final EnumSet<PrimitiveType> BIG_NUMBER = EnumSet.of(LONG, DOUBLE);
 	
-	public static final EnumSet<PrimitiveType> COMPLEX = EnumSet.of(LIST, BLIST, ILIST, LLIST, COMPOUND);
+	public static final EnumSet<PrimitiveType> COLLECTION = EnumSet.of(LIST, BLIST, ILIST, LLIST, COMPOUND);
+	public static final EnumSet<PrimitiveType> COMPLEX = EnumSet.of(LIST, COMPOUND);
 	
 	public static PrimitiveType forTypeString(String type) {
 		if (!type.toLowerCase().equals(type))
@@ -167,6 +168,9 @@ public enum PrimitiveType implements Type {
 		return BIG_NUMBER.contains(this);
 	}
 	
+	public boolean isCollection() {
+		return COLLECTION.contains(this);
+	}
 	public boolean isComplex() {
 		return COMPLEX.contains(this);
 	}

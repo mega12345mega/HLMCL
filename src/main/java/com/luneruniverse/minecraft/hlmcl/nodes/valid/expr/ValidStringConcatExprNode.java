@@ -52,7 +52,7 @@ public class ValidStringConcatExprNode extends ValidExprNode<StringTag> {
 			function.printInternalFunction("stack/concat");
 			return;
 		} else if (leftString) {
-			if (rightExpr.getType().isAny() || rightExpr.getType().asPrimitive() == PrimitiveType.LIST || rightExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+			if (rightExpr.getType().isAny() || rightExpr.getType().asPrimitive().isComplex()) {
 				function.printInternalFunction("stack/complex_to_string");
 				function.printInternalFunction("stack/concat");
 				return;
@@ -60,7 +60,7 @@ public class ValidStringConcatExprNode extends ValidExprNode<StringTag> {
 			function.printInternalFunction("stack/concat_string_basic");
 			return;
 		} else if (rightString) {
-			if (leftExpr.getType().isAny() || leftExpr.getType().asPrimitive() == PrimitiveType.LIST || leftExpr.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+			if (leftExpr.getType().isAny() || leftExpr.getType().asPrimitive().isComplex()) {
 				function.println("data modify storage hlmcl:data stack append from storage hlmcl:data stack[-2]");
 				function.printInternalFunction("stack/complex_to_string");
 				function.println("data modify storage hlmcl:data stack[-3] set from storage hlmcl:data stack[-1]");

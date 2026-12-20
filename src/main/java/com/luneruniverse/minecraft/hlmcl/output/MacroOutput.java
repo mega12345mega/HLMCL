@@ -107,7 +107,7 @@ public class MacroOutput {
 		setup.add(function -> {
 			arg.compileTo(function);
 			if (createString) {
-				if (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND) {
+				if (arg.getType().isAny() || arg.getType().asPrimitive().isComplex()) {
 					function.printInternalFunction("stack/complex_to_string");
 					escapeForString(function);
 				} else if (arg.getType().asPrimitive() == PrimitiveType.STRING) {
@@ -141,7 +141,7 @@ public class MacroOutput {
 	}
 	
 	public void appendQuotedStringArg(ValidExprNode<?> arg) {
-		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND);
+		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive().isComplex());
 		if (!complex && arg.getType().asPrimitive() != PrimitiveType.STRING) {
 			append("\"");
 			appendArg(arg);
@@ -193,7 +193,7 @@ public class MacroOutput {
 		
 		String quote = String.valueOf(type.getQuoteType().getDefaultQuote());
 		
-		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive() == PrimitiveType.LIST || arg.getType().asPrimitive() == PrimitiveType.COMPOUND);
+		boolean complex = (arg.getType().isAny() || arg.getType().asPrimitive().isComplex());
 		if (!complex && arg.getType().asPrimitive() != PrimitiveType.STRING) {
 			if (type.hasQuotes())
 				append(quote);

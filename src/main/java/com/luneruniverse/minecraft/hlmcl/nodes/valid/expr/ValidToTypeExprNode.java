@@ -48,7 +48,7 @@ public class ValidToTypeExprNode extends ValidExprNode<Tag> {
 		Type exprType = expr.getType();
 		
 		if (type == PrimitiveType.STRING) {
-			if (exprType.isAny() || exprType.asPrimitive() == PrimitiveType.LIST || exprType.asPrimitive() == PrimitiveType.COMPOUND)
+			if (exprType.isAny() || exprType.asPrimitive().isComplex())
 				function.printInternalFunction("stack/complex_to_string");
 			else if (exprType.asPrimitive() != PrimitiveType.STRING)
 				function.printInternalFunction("stack/basic_to_string");
