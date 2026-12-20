@@ -21,6 +21,17 @@ public final class CompoundTag extends CollectionTag {
 		map.put(key, value);
 	}
 	
+	public void merge(CompoundTag overlay) {
+		for (Map.Entry<String, Tag> overlayEntry : overlay.map.entrySet()) {
+			if (map.get(overlayEntry.getKey()) instanceof CompoundTag currentCompound
+					&& overlayEntry.getValue() instanceof CompoundTag overlayCompound) {
+				currentCompound.merge(overlayCompound);
+			} else {
+				map.put(overlayEntry.getKey(), overlayEntry.getValue());
+			}
+		}
+	}
+	
 	public void remove(String key) {
 		map.remove(key);
 	}

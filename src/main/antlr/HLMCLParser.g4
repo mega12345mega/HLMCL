@@ -35,12 +35,12 @@ expr:
 	op=(INCREMENT | DECREMENT) selector # IncrementExpr
 	| op=(ADD | SUBTRACT | NOT) value=expr # UnaryExpr
 	| left=expr op=(MULTIPLY | DIVIDE) right=expr # MultiplyExpr
-	| left=expr op=(ADD | SUBTRACT) right=expr # AddExpr
+	| left=expr (op=ADD | op=SUBTRACT | op=OPEN_SQUARE ADD CLOSE_SQUARE | op=OPEN_SQUARE SUBTRACT CLOSE_SQUARE | op=OPEN_CURLY SUBTRACT CLOSE_CURLY) right=expr # AddExpr
 	| left=expr (((EQUALS | NOT | LESS_THAN | GREATER_THAN) EQUALS) | LESS_THAN | GREATER_THAN) right=expr # ComparisonExpr
 	| left=expr AND right=expr # AndExpr
 	| left=expr OR right=expr # OrExpr
 	| condition=expr QUESTION if_true=expr COLON if_false=expr # InlineIfExpr
-	| selector op=(COLON | ADD | SUBTRACT | MULTIPLY | DIVIDE | AND | OR) EQUALS expr # AssignmentExpr
+	| selector (op=COLON | op=ADD | op=SUBTRACT | op=OPEN_SQUARE ADD CLOSE_SQUARE | op=OPEN_SQUARE SUBTRACT CLOSE_SQUARE | op=OPEN_CURLY SUBTRACT CLOSE_CURLY | op=MULTIPLY | op=DIVIDE | op=AND | op=OR) EQUALS expr # AssignmentExpr
 	| TARGET_SELECTOR_VARIABLE (OPEN_SQUARE (targetSelectorArg (COMMA targetSelectorArg)* COMMA?)? CLOSE_SQUARE)? # TargetSelectorExpr
 	| chainableExpr # ChainableExprAlt
 	;

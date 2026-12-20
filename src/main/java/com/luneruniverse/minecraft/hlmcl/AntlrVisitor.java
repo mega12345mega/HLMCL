@@ -37,6 +37,8 @@ import com.luneruniverse.minecraft.hlmcl.nbt.NumberTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ShortTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
+import com.luneruniverse.minecraft.hlmcl.nodes.BinaryCollectionOperator;
+import com.luneruniverse.minecraft.hlmcl.nodes.BinaryMathOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
@@ -318,8 +320,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		SyntaxSelectorNode<?> selector = visitSelector(ctx.selector());
 		
 		BinaryOperator op = switch (ctx.op.getType()) {
-			case HLMCLParser.INCREMENT -> BinaryOperator.ADD;
-			case HLMCLParser.DECREMENT -> BinaryOperator.SUBTRACT;
+			case HLMCLParser.INCREMENT -> BinaryMathOperator.ADD;
+			case HLMCLParser.DECREMENT -> BinaryMathOperator.SUBTRACT;
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		};
 		
@@ -344,8 +346,8 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public SyntaxBinaryExprNode visitMultiplyExpr(MultiplyExprContext ctx) {
 		return new SyntaxBinaryExprNode(ctx, switch (ctx.op.getType()) {
-			case HLMCLParser.MULTIPLY -> BinaryOperator.MULTIPLY;
-			case HLMCLParser.DIVIDE -> BinaryOperator.DIVIDE;
+			case HLMCLParser.MULTIPLY -> BinaryMathOperator.MULTIPLY;
+			case HLMCLParser.DIVIDE -> BinaryMathOperator.DIVIDE;
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		}, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
@@ -353,8 +355,10 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	@Override
 	public SyntaxBinaryExprNode visitAddExpr(AddExprContext ctx) {
 		return new SyntaxBinaryExprNode(ctx, switch (ctx.op.getType()) {
-			case HLMCLParser.ADD -> BinaryOperator.ADD;
-			case HLMCLParser.SUBTRACT -> BinaryOperator.SUBTRACT;
+			case HLMCLParser.ADD -> BinaryMathOperator.ADD;
+			case HLMCLParser.SUBTRACT -> BinaryMathOperator.SUBTRACT;
+			case HLMCLParser.OPEN_SQUARE -> ctx.ADD() != null ? BinaryCollectionOperator.LIST_APPEND : BinaryCollectionOperator.LIST_REMOVE_VALUE;
+			case HLMCLParser.OPEN_CURLY -> BinaryCollectionOperator.REMOVE_KEY;
 			default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 		}, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
@@ -365,20 +369,20 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 		
 		if (ctx.EQUALS().isEmpty()) {
 			if (ctx.LESS_THAN() != null)
-				op = BinaryOperator.LESS_THAN;
+				op = BinaryMathOperator.LESS_THAN;
 			else if (ctx.GREATER_THAN() != null)
-				op = BinaryOperator.GREATER_THAN;
+				op = BinaryMathOperator.GREATER_THAN;
 			else
 				throw new AssertionError("Missing operator");
 		} else {
 			if (ctx.NOT() != null)
-				op = BinaryOperator.NOT_EQUALS;
+				op = BinaryMathOperator.NOT_EQUALS;
 			else if (ctx.LESS_THAN() != null)
-				op = BinaryOperator.LESS_THAN_OR_EQUALS;
+				op = BinaryMathOperator.LESS_THAN_OR_EQUALS;
 			else if (ctx.GREATER_THAN() != null)
-				op = BinaryOperator.GREATER_THAN_OR_EQUALS;
+				op = BinaryMathOperator.GREATER_THAN_OR_EQUALS;
 			else
-				op = BinaryOperator.EQUALS;
+				op = BinaryMathOperator.EQUALS;
 		}
 		
 		return new SyntaxBinaryExprNode(ctx, op, visitExpr(ctx.left), visitExpr(ctx.right));
@@ -386,12 +390,12 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 	
 	@Override
 	public SyntaxBinaryExprNode visitAndExpr(AndExprContext ctx) {
-		return new SyntaxBinaryExprNode(ctx, BinaryOperator.AND, visitExpr(ctx.left), visitExpr(ctx.right));
+		return new SyntaxBinaryExprNode(ctx, BinaryMathOperator.AND, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
 	
 	@Override
 	public SyntaxBinaryExprNode visitOrExpr(OrExprContext ctx) {
-		return new SyntaxBinaryExprNode(ctx, BinaryOperator.OR, visitExpr(ctx.left), visitExpr(ctx.right));
+		return new SyntaxBinaryExprNode(ctx, BinaryMathOperator.OR, visitExpr(ctx.left), visitExpr(ctx.right));
 	}
 	
 	@Override
@@ -410,12 +414,14 @@ public class AntlrVisitor implements HLMCLParserVisitor<Object> {
 			value = right;
 		} else {
 			BinaryOperator op = switch (ctx.op.getType()) {
-				case HLMCLParser.ADD -> BinaryOperator.ADD;
-				case HLMCLParser.SUBTRACT -> BinaryOperator.SUBTRACT;
-				case HLMCLParser.MULTIPLY -> BinaryOperator.MULTIPLY;
-				case HLMCLParser.DIVIDE -> BinaryOperator.DIVIDE;
-				case HLMCLParser.AND -> BinaryOperator.AND;
-				case HLMCLParser.OR -> BinaryOperator.OR;
+				case HLMCLParser.ADD -> BinaryMathOperator.ADD;
+				case HLMCLParser.SUBTRACT -> BinaryMathOperator.SUBTRACT;
+				case HLMCLParser.MULTIPLY -> BinaryMathOperator.MULTIPLY;
+				case HLMCLParser.DIVIDE -> BinaryMathOperator.DIVIDE;
+				case HLMCLParser.AND -> BinaryMathOperator.AND;
+				case HLMCLParser.OR -> BinaryMathOperator.OR;
+				case HLMCLParser.OPEN_SQUARE -> ctx.ADD() != null ? BinaryCollectionOperator.LIST_APPEND : BinaryCollectionOperator.LIST_REMOVE_VALUE;
+				case HLMCLParser.OPEN_CURLY -> BinaryCollectionOperator.REMOVE_KEY;
 				default -> throw new AssertionError("Unknown operator: " + ctx.op.getType());
 			};
 			

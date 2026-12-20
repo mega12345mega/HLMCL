@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
-import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
+import com.luneruniverse.minecraft.hlmcl.nodes.BinaryMathOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -16,11 +16,11 @@ import com.luneruniverse.minecraft.hlmcl.types.Type;
 
 public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 	
-	private final BinaryOperator op;
+	private final BinaryMathOperator op;
 	private final ValidExprNode<?> leftExpr;
 	private final ValidExprNode<?> rightExpr;
 	
-	public ValidBinaryMathExprNode(SyntaxNode<?> syntax, FunctionState state, BinaryOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
+	public ValidBinaryMathExprNode(SyntaxNode<?> syntax, FunctionState state, BinaryMathOperator op, ValidExprNode<?> leftExpr, ValidExprNode<?> rightExpr) {
 		super(syntax, state);
 		this.op = op;
 		this.leftExpr = leftExpr;
@@ -47,10 +47,10 @@ public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 		leftExpr.compileTo(function);
 		rightExpr.compileTo(function);
 		
-		if (op == BinaryOperator.EQUALS || op == BinaryOperator.NOT_EQUALS) {
+		if (op == BinaryMathOperator.EQUALS || op == BinaryMathOperator.NOT_EQUALS) {
 			function.println("execute store result storage hlmcl:data stack[-2] byte 1 run data modify storage hlmcl:data stack[-2] set from storage hlmcl:data stack[-1]");
 			function.printPopStack();
-			if (op == BinaryOperator.EQUALS)
+			if (op == BinaryMathOperator.EQUALS)
 				function.printNot();
 			return;
 		}
@@ -77,7 +77,7 @@ public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 					default -> throw new AssertionError();
 				};
 				String inputs;
-				if (op == BinaryOperator.ADD || op == BinaryOperator.MULTIPLY)
+				if (op == BinaryMathOperator.ADD || op == BinaryMathOperator.MULTIPLY)
 					inputs = "inputs:[" + leftProvider + "," + rightProvider + "]";
 				else
 					inputs = "left:" + leftProvider + ",right:" + rightProvider;
@@ -86,8 +86,8 @@ public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 			case EQUALS, NOT_EQUALS -> throw new AssertionError();
 			case LESS_THAN, LESS_THAN_OR_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS -> {
 				String type = inputType.getShortComputeTypeString();
-				String boundType = (op == BinaryOperator.LESS_THAN || op == BinaryOperator.GREATER_THAN_OR_EQUALS ? "min" : "max");
-				String result = (op == BinaryOperator.LESS_THAN_OR_EQUALS || op == BinaryOperator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
+				String boundType = (op == BinaryMathOperator.LESS_THAN || op == BinaryMathOperator.GREATER_THAN_OR_EQUALS ? "min" : "max");
+				String result = (op == BinaryMathOperator.LESS_THAN_OR_EQUALS || op == BinaryMathOperator.GREATER_THAN_OR_EQUALS ? "on_true:1" : "on_true:0,on_false:1");
 				yield "{type:conditional,condition:{type:" + type + "_value_check,value:" + leftProvider + ",test:{" + boundType + ":" + rightProvider + "}}," + result + "}";
 			}
 			case AND -> "{type:min,inputs:[" + leftProvider + "," + rightProvider + "]}";
