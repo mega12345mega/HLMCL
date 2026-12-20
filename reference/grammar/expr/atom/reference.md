@@ -1,9 +1,9 @@
 # Reference Expressions
 
-Type: The end type of the selector
+Type: The end type of the selector | <Type name=list />
 
 <pre class=grammar>
-<Grammar name=selector />
+<Grammar name=selector />[<Token name=open_square /><Token name=period /><Token name=close_square />]
 </pre>
 
 ## Examples
@@ -12,7 +12,7 @@ Type: The end type of the selector
 varName
 @block 100 ~y z {}
 @entity @s Inventory
-@storage bank accounts[username]
+@storage bank accounts[{closed:true}][.]
 ```
 
 ## Default Value
@@ -45,13 +45,30 @@ if (possibleInventory != 0) {
 
 ## Multiple Values
 
-If the selector produces multiple values, the last value is returned:
+If the selector produces multiple values, by default the last value is returned. However, by appending `[.]`, all of values are collected into a list:
 
 ```HLMCL
 # @entity @s Inventory == [{id:"minecraft:dirt",count:1},{id:"minecraft:dirt",count:2}]
 
-# [1, 2] is reduced to 2
-int numDirt := type:int(@entity @s Inventory[{id:"minecraft:dirt"}].count);
+int dirtCount := type:int(@entity @s Inventory[{id:"minecraft:dirt"}].count);
+# dirtCount == 2; [1, 2] is reduced to 2
 
-# numDirt == 2
+list dirtCounts := @entity @s Inventory[{id:"minecraft:dirt"}].count[.];
+# dirtCounts == [1, 2]
 ```
+
+::: tip
+If a selector may or may not return a single int, by default it is not possible to distinguish a selected 0 and a failed selection:
+
+```HLMCL
+@entity "playerThatExists" SelectedItemSlot # 0 (first hotbar slot)
+@entity "playerThatDoesntExist" SelectedItemSlot # 0 (player not found)
+```
+
+By using `[.]`, these two situations produce different results:
+
+```HLMCL
+@entity "playerThatExists" SelectedItemSlot[.] # [0] (first hotbar slot)
+@entity "playerThatDoesntExist" SelectedItemSlot[.] # [] (player not found)
+```
+:::

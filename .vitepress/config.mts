@@ -7,6 +7,7 @@ import hlmclMatteDarkTheme from './lang/hlmcl-matte-dark.theme.json' with { type
 const portable = 'PORTABLE' in process.env;
 
 const collapsed = portable ? undefined : true;
+const notCollapsed = portable ? undefined : false;
 
 export default defineConfig({
 	title: "HLMCL Documentation",
@@ -14,6 +15,8 @@ export default defineConfig({
 	
 	base: portable ? './' : '/hlmcl/',
 	outDir: portable ? '.vitepress/dist-portable' : undefined,
+	
+	appearance: portable ? false : undefined,
 	
 	markdown: {
 		languages: [
@@ -59,7 +62,7 @@ export default defineConfig({
 						{ text: 'Operator Precedence', link: 'operator_precedence' },
 						{
 							text: 'Tokens',
-							collapsed: collapsed,
+							collapsed: notCollapsed,
 							base: '/reference/tokens/',
 							items: [
 								{ text: 'Tokens', link: 'index' },
@@ -71,7 +74,7 @@ export default defineConfig({
 						},
 						{
 							text: 'Grammar',
-							collapsed: collapsed,
+							collapsed: notCollapsed,
 							base: '/reference/grammar/',
 							items: [
 								{ text: 'Minecraft Identifiers', link: 'mc_identifier' },
@@ -118,6 +121,7 @@ export default defineConfig({
 									items: [
 										{
 											text: 'Atoms',
+											collapsed: notCollapsed,
 											base: '/reference/grammar/expr/atom/',
 											link: 'index',
 											items: [
