@@ -3,7 +3,7 @@
 Type: The type of the assigned value
 
 <pre class=grammar>
-<Grammar name=selector /> (<Token name=colon /> | <Token name=add /> | <Token name=subtract /> | <Token name=multiply /> | <Token name=divide /> | <Token name=and /> | <Token name=or />)<Token name=equals /> <Grammar name=expr desc="incoming value" />
+<Grammar name=selector /> (<Token name=colon /> | <Token name=add /> | <Token name=subtract /> | <Token name=open_square /><Token name=add /><Token name=close_square /> | <Token name=open_square /><Token name=subtract /><Token name=close_square /> | <Token name=open_curly /><Token name=subtract /><Token name=close_curly /> | <Token name=multiply /> | <Token name=divide /> | <Token name=and /> | <Token name=or />)<Token name=equals /> <Grammar name=expr desc="incoming value" />
 </pre>
 
 ## Examples
@@ -11,6 +11,7 @@ Type: The type of the assigned value
 ```HLMCL
 @block ~ ~-1 ~ Items[{id:"minecraft:diamond"}].count := 64;
 y += ySpeed;
+players [+]= newPlayer;
 error |= !is:list(inventory);
 ```
 

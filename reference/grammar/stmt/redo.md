@@ -20,7 +20,7 @@ redo;
 for (int i = 0; i < //data get block 0 0 100 Items//; ++i) {
 	string itemId = @block 0 0 100 Items[i].id;
 	if (itemId == "minecraft:bedrock") {
-		/data remove block 0 0 100 Items[$(i)]
+		@block 0 0 100 Items {-}= i;
 		/say Contraband confiscated
 		redo;
 	}

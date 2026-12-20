@@ -29,4 +29,5 @@ See also: [NBT Data Types](https://minecraft.wiki/w/NBT_format#NBT_Data_Types)
 |<span id="number">number</span>|`byte`, `short`, `int`, `long`, `float`, `double`|
 |<span id="small number">small number</span>|`byte`, `short`, `int`, `float`|
 |<span id="big number">big number</span>|`long`, `double`|
-|<span id="complex">complex</span>|`list`, `blist`, `ilist`, `llist`, `compound`|
+|<span id="collection">collection</span>|`list`, `blist`, `ilist`, `llist`, `compound`|
+|<span id="complex">complex</span>|`list`, `compound`|

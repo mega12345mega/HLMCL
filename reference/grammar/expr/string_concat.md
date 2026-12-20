@@ -1,4 +1,4 @@
-# Concatenation Expressions
+# String Concatenation Expressions
 
 Type: <Type name=string />
 

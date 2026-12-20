@@ -143,10 +143,11 @@ export default defineConfig({
 										{ text: 'Increment/Decrement', link: 'increment_decrement' },
 										{ text: 'Signs', link: 'sign' },
 										{ text: 'Nots', link: 'not' },
-										{ text: 'Concatenations', link: 'concat' },
 										{ text: 'Numeric Math', link: 'num_math' },
 										{ text: 'Boolean Math', link: 'bool_math' },
 										{ text: 'Comparisons', link: 'compare' },
+										{ text: 'String Concatenations', link: 'string_concat' },
+										{ text: 'Collection Modifications', link: 'collection_mod' },
 										{ text: 'Inline Ifs (Ternary)', link: 'inline_if' },
 									]
 								},

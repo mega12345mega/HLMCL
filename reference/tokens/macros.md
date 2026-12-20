@@ -82,7 +82,7 @@ string snbt2 := "$(nbt)"; # "{key: [0, 1, 2]}";
 |predicate|Inserts a [predicate](https://minecraft.wiki/w/Predicate)|
 
 ::: tip TIP: Which text component variation should I use?
-If you want to construct a message that looks like it came from a <Grammar name="expr/concat" />, then use `itext` for <Type name=string /> variables and `ptext` for <Type name=int />. To avoid suffixes, the other number types must be passed through `to:string(<expr>)`, so it is likely best to use a direct macro instead:
+If you want to construct a message that looks like it came from a <Grammar name="expr/string_concat" />, then use `itext` for <Type name=string /> variables and `ptext` for <Type name=int />. To avoid suffixes, the other number types must be passed through `to:string(<expr>)`, so it is likely best to use a direct macro instead:
 
 ```HLMCL
 /tellraw @a {$[itext:username], " has ", $[ptext:numGapples], " golden apples and $(health / 2f) hearts!"}
