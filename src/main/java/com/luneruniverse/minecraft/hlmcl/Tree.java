@@ -6,6 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SequencedMap;
 
+import org.antlr.v4.runtime.Vocabulary;
+import org.antlr.v4.runtime.tree.ParseTree;
+import org.antlr.v4.runtime.tree.RuleNode;
+import org.antlr.v4.runtime.tree.TerminalNode;
+
 public class Tree implements TreeLike {
 	
 	public static class Builder {
@@ -59,6 +64,23 @@ public class Tree implements TreeLike {
 	}
 	public static Builder builder(Tree tree) {
 		return new Builder(tree);
+	}
+	
+	public static Tree fromAntlr(ParseTree antlrTree, Vocabulary tokenNames, String[] ruleNames) {
+		return switch (antlrTree) {
+			case RuleNode rule -> {
+				Tree.Builder builder = builder(ruleNames[rule.getRuleContext().getRuleIndex()]);
+				for (int i = 0; i < rule.getChildCount(); i++)
+					builder.child("#" + i, fromAntlr(rule.getChild(i), tokenNames, ruleNames));
+				yield builder.build();
+			}
+			case TerminalNode terminal -> builder(tokenNames.getSymbolicName(terminal.getSymbol().getType()))
+					.attr("text", terminal.getText().replace("\n", ""))
+					.attr("line", terminal.getSymbol().getLine())
+					.attr("column", terminal.getSymbol().getCharPositionInLine() + 1)
+					.build();
+			default -> throw new IllegalArgumentException("Unknown ANTLR tree type: " + antlrTree.getClass().getName());
+		};
 	}
 	
 	private final String name;

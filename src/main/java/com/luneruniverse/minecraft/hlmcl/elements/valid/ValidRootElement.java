@@ -30,7 +30,7 @@ public class ValidRootElement extends ValidElement<DatapackOutput> {
 	
 	@Override
 	public String toString() {
-		return globals.stream().map(ValidGlobal::toString).reduce((a, b) -> a + "\n" + b).orElse("<empty root>");
+		return globals.stream().map(ValidGlobal::toString).reduce((a, b) -> a + "\n\n" + b).orElse("<empty root>");
 	}
 	
 	@Override

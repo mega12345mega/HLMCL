@@ -21,7 +21,7 @@ public class SyntaxRootElement extends SyntaxElement<ValidRootElement, GlobalLis
 	
 	@Override
 	public String toString() {
-		return globals.stream().map(SyntaxGlobal::toString).reduce((a, b) -> a + "\n" + b).orElse("<empty root>");
+		return globals.stream().map(SyntaxGlobal::toString).reduce((a, b) -> a + "\n\n" + b).orElse("<empty root>");
 	}
 	
 	@Override

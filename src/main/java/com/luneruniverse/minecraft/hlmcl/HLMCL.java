@@ -3,13 +3,11 @@ package com.luneruniverse.minecraft.hlmcl;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 
-import javax.swing.JFrame;
-
-import org.antlr.v4.gui.TreeViewer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.TokenStream;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -29,6 +27,11 @@ public class HLMCL {
 					Usage: <file to compile> <datapack directory> <description json> <namespace> [flags...]
 					Flags:
 						--simplify=(true|false)
+						--print-tokens=(true|false)
+						--print-antlr-tree=(true|false)
+						--print-syntax-tree=(true|false)
+						--print-valid-tree=(true|false)
+						--print-simplified-tree=(true|false)
 					""");
 			return;
 		}
@@ -80,17 +83,25 @@ public class HLMCL {
 			}
 			
 			switch (flag) {
-				case "--simplify" -> {
+				case "--simplify", "--print-tokens", "--print-antlr-tree", "--print-syntax-tree", "--print-valid-tree", "--print-simplified-tree" -> {
 					if (value == null) {
-						System.out.println("Missing value for --simplify");
+						System.out.println("Missing value for " + flag);
 						return;
 					}
 					if (!value.equals("true") && !value.equals("false")) {
-						System.out.println("Invalid value for --simplify: " + value);
+						System.out.println("Invalid value for " + flag + ": " + value);
 						return;
 					}
 					
-					options.withSimplify(value.equals("true"));
+					boolean valueBool = value.equals("true");
+					switch (flag) {
+						case "--simplify" -> options.withSimplify(valueBool);
+						case "--print-tokens" -> options.withPrintTokens(valueBool);
+						case "--print-antlr-tree" -> options.withPrintAntlrTree(valueBool);
+						case "--print-syntax-tree" -> options.withPrintSyntaxTree(valueBool);
+						case "--print-valid-tree" -> options.withPrintValidTree(valueBool);
+						case "--print-simplified-tree" -> options.withPrintSimplifiedTree(valueBool);
+					}
 				}
 				default -> {
 					System.out.println("Unknown flag: " + flag);
@@ -136,34 +147,72 @@ public class HLMCL {
 		if (problems.hasError())
 			return false;
 		
-		HLMCLLexer lexer = new HLMCLLexer(CharStreams.fromString(code.getCode()));
-		HLMCLParser parser = new HLMCLParser(new CommonTokenStream(lexer));
-		
 		ProblemErrorListener errorListener = new ProblemErrorListener(problems);
+		
+		HLMCLLexer lexer = new HLMCLLexer(CharStreams.fromString(code.getCode()));
 		lexer.removeErrorListeners();
 		lexer.addErrorListener(errorListener);
+		
+		TokenStream tokens = new CommonTokenStream(lexer);
+		
+		if (options.printTokens()) {
+			int mark = tokens.mark();
+			try {
+				System.out.print("""
+						##########
+						# Tokens #
+						##########
+						""");
+				int line = 0;
+				while (true) {
+					Token token = tokens.LT(1);
+					
+					boolean newLine = (line < token.getLine());
+					for (; line < token.getLine(); line++) {
+						System.out.println();
+						System.out.print(line + 1);
+						System.out.print(":");
+					}
+					if (newLine)
+						System.out.print(" ".repeat(token.getCharPositionInLine()));
+					
+					System.out.print(" ");
+					System.out.print(lexer.getVocabulary().getSymbolicName(token.getType()));
+					
+					if (token.getType() == -1)
+						break;
+					tokens.consume();
+				}
+				System.out.println();
+				System.out.println();
+			} finally {
+				tokens.seek(0);
+				tokens.release(mark);
+			}
+		}
+		
+		HLMCLParser parser = new HLMCLParser(tokens);
 		parser.removeErrorListeners();
 		parser.addErrorListener(errorListener);
 		
 		HLMCLParser.RootContext rootCtx = parser.root();
+		
+		if (options.printAntlrTree()) {
+			System.out.print("""
+					##############
+					# ANTLR Tree #
+					##############
+					
+					""");
+			System.out.println(Tree.fromAntlr(rootCtx, lexer.getVocabulary(), parser.getRuleNames()));
+			System.out.println();
+		}
 		
 		if (problems.hasError())
 			return false;
 		
 		this.rootCtx = rootCtx;
 		return true;
-	}
-	
-	public void showAntlrTree() {
-		if (!antlrParse())
-			return;
-		
-		JFrame frame = new JFrame("ANTLR Tree");
-		frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		frame.add(new TreeViewer(Arrays.asList(HLMCLParser.ruleNames), rootCtx));
-		frame.pack();
-		frame.setLocationRelativeTo(null);
-		frame.setVisible(true);
 	}
 	
 	public boolean hlmclParse() {
@@ -173,6 +222,17 @@ public class HLMCL {
 			return false;
 		
 		SyntaxRootElement root = new AntlrVisitor(problems).visitRoot(rootCtx);
+		
+		if (options.printSyntaxTree()) {
+			System.out.print("""
+					###############
+					# Syntax Tree #
+					###############
+					
+					""");
+			System.out.println(root);
+			System.out.println();
+		}
 		
 		if (problems.hasError())
 			return false;
@@ -190,6 +250,17 @@ public class HLMCL {
 		ValidRootElement root = syntaxRoot.validate(problems, new GlobalList());
 		if (root == null && !problems.hasError())
 			problems.addError(rootCtx, "Failed to validate for an unknown reason");
+		
+		if (options.printValidTree() && root != null) {
+			System.out.print("""
+					##############
+					# Valid Tree #
+					##############
+					
+					""");
+			System.out.println(root);
+			System.out.println();
+		}
 		
 		if (problems.hasError())
 			return false;
@@ -210,6 +281,18 @@ public class HLMCL {
 		}
 		
 		simplifiedRoot = validRoot.simplify();
+		
+		if (options.printSimplifiedTree()) {
+			System.out.print("""
+					###################
+					# Simplified Tree #
+					###################
+					
+					""");
+			System.out.println(simplifiedRoot);
+			System.out.println();
+		}
+		
 		return true;
 	}
 	
