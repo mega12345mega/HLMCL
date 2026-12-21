@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.expr;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -18,13 +17,10 @@ public class ValidWrappedSideEffectExprNode<T extends Tag> extends ValidSideEffe
 	}
 	
 	@Override
-	public String getName() {
-		return "wrapped_side_effect_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("wrapped_side_effect_expr")
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

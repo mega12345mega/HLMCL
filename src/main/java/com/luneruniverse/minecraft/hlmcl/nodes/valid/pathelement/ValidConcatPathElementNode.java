@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.ConcatPathElement;
@@ -25,13 +24,10 @@ public class ValidConcatPathElementNode extends ValidPathElementNode<ConcatPathE
 	}
 	
 	@Override
-	public String getName() {
-		return "concat_path_element";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, elements.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("concat_path_element")
+				.children("element", elements)
+				.build();
 	}
 	
 	@Override

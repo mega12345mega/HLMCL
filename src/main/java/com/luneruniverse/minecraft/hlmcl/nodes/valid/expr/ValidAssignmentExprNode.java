@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.expr;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -21,13 +20,11 @@ public class ValidAssignmentExprNode extends ValidSideEffectExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "assignment_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, selector.toTree(), value.toTree());
+	public Tree toTree() {
+		return Tree.builder("assignment_expr")
+				.child("selector", selector)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

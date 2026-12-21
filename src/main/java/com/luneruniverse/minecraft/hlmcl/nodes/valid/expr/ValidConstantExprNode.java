@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.SNBTForm;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -25,13 +24,12 @@ public class ValidConstantExprNode<T extends Tag> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public String getName() {
-		return "constant_expr:" + type.getTypeString() + ":" + value;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, sideEffects.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("constant_expr")
+				.attr("type", type.getTypeString())
+				.attr("value", value)
+				.children("side_effect", sideEffects)
+				.build();
 	}
 	
 	@Override

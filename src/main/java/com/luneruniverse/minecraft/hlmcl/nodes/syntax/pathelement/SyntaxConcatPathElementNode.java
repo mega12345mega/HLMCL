@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidConcatPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -26,13 +25,10 @@ public class SyntaxConcatPathElementNode extends SyntaxPathElementNode<ValidConc
 	}
 	
 	@Override
-	public String getName() {
-		return "concat_path_element";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, elements.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("concat_path_element")
+				.children("element", elements)
+				.build();
 	}
 	
 	@Override

@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidToTypeExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -24,13 +23,11 @@ public class SyntaxToTypeExprNode extends SyntaxExprNode<ValidToTypeExprNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "to_type_expr:" + type.getTypeString();
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("to_type_expr")
+				.attr("type", type.getTypeString())
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidConcatMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -23,13 +22,10 @@ public class SyntaxConcatMacroNode extends SyntaxMacroNode<ValidConcatMacroNode>
 	}
 	
 	@Override
-	public String getName() {
-		return "concat_macro";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, macros.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("concat_macro")
+				.children("macro", macros)
+				.build();
 	}
 	
 	@Override

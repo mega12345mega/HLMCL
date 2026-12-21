@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryCollectionOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -33,13 +32,13 @@ public class ValidBinaryCollectionExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "binary_collection_expr:" + op;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, leftExpr.toTree(), rightExpr.toTree());
+	public Tree toTree() {
+		return Tree.builder("binary_collection_expr")
+				.attr("op", op)
+				.attr("inline_constants", inlineConstants)
+				.child("left", leftExpr)
+				.child("right", rightExpr)
+				.build();
 	}
 	
 	@Override

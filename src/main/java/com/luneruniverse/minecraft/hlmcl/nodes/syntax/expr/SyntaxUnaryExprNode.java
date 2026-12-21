@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.UnaryOperator;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidUnaryExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -25,13 +24,11 @@ public class SyntaxUnaryExprNode extends SyntaxExprNode<ValidUnaryExprNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "unary_expr:" + op;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("unary_expr")
+				.attr("op", op)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

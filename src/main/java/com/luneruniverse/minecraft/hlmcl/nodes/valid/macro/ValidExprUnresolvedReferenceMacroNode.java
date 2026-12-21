@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ReferenceMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -26,13 +25,12 @@ public class ValidExprUnresolvedReferenceMacroNode extends ValidMacroNode {
 	}
 	
 	@Override
-	protected String getDefaultName() {
-		return "expr_reference_macro:" + escapeType + ":" + refType;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toDefaultTree() {
+		return Tree.builder("expr_unresolved_reference_macro")
+				.attr("escape_type", escapeType)
+				.attr("ref_type", refType)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

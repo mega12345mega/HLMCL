@@ -10,7 +10,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathElement;
@@ -43,17 +42,14 @@ public class ValidPathExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "path_expr:" + (collectAll ? "all" : "last");
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		if (filter == null)
-			return new Tree<>(this, expr.toTree(), path.toTree());
-		if (path == null)
-			return new Tree<>(this, expr.toTree(), filter.toTree());
-		return new Tree<>(this, expr.toTree(), filter.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("path_expr")
+				.attr("collect", collectAll ? "all" : "last")
+				.attr("inline_constants", inlineConstants)
+				.child("expr", expr)
+				.child("filter", filter)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

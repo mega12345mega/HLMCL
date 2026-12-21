@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryMathOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -28,13 +27,12 @@ public class ValidBinaryMathExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "binary_math_expr:" + op;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, leftExpr.toTree(), rightExpr.toTree());
+	public Tree toTree() {
+		return Tree.builder("binary_math_expr")
+				.attr("op", op)
+				.child("left", leftExpr)
+				.child("right", rightExpr)
+				.build();
 	}
 	
 	@Override

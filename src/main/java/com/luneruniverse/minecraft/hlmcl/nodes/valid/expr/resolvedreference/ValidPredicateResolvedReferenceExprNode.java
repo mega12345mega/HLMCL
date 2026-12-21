@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -23,13 +22,10 @@ public class ValidPredicateResolvedReferenceExprNode extends ValidExprNode<Strin
 	}
 	
 	@Override
-	public String getName() {
-		return "predicate_resolved_reference_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("predicate_resolved_reference_expr")
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

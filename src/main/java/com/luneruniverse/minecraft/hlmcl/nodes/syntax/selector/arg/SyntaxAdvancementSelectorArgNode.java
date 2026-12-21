@@ -7,7 +7,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Identifier;
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidAdvancementSelectorArgNode;
@@ -37,21 +36,17 @@ public class SyntaxAdvancementSelectorArgNode extends SyntaxSelectorArgNode<Vali
 	}
 	
 	@Override
-	public String getName() {
-		return "advancement_selector_arg";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		List<Tree<SyntaxNode<?>>> children = new ArrayList<>();
-		children.add(name.toTree());
-		if (boolValue != null) {
-			children.add(boolValue.toTree());
-		} else {
-			for (SyntaxSelectorArgNode<?> arg : criterionValue)
-				children.add(arg.toTree());
-		}
-		return new Tree<>(this, children);
+	public Tree toTree() {
+		Tree.Builder builder = Tree.builder("advancement_selector_arg");
+		
+		builder.child("name", name);
+		
+		if (boolValue != null)
+			builder.child("bool", boolValue);
+		else
+			builder.children("criterion", criterionValue);
+		
+		return builder.build();
 	}
 	
 	@Override

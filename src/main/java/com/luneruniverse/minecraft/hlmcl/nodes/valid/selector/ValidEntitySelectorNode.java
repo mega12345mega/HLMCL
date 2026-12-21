@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
@@ -38,13 +37,12 @@ public class ValidEntitySelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "entity_selector";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, target.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("entity_selector")
+				.attr("inline_constants", inlineConstants)
+				.child("target", target)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

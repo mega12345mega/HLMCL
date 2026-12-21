@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.SelectorArgValueType;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidRangeValueSelectorArgNode;
@@ -26,17 +25,12 @@ public class SyntaxRangeValueSelectorArgNode extends SyntaxSelectorArgNode<Valid
 	}
 	
 	@Override
-	public String getName() {
-		return "range_value_selector_arg:" + (min == null ? "max" : (max == null ? "min" : "bounded"));
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		if (min == null)
-			return new Tree<>(this, max.toTree());
-		if (max == null)
-			return new Tree<>(this, min.toTree());
-		return new Tree<>(this, min.toTree(), max.toTree());
+	public Tree toTree() {
+		return Tree.builder("range_value_selector_arg")
+				.attr("name", name)
+				.child("min", min)
+				.child("max", max)
+				.build();
 	}
 	
 	@Override

@@ -6,7 +6,6 @@ import java.util.stream.Stream;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -27,13 +26,11 @@ public class ValidAdvancementCriterionSelectorArgNode extends ValidSelectorArgNo
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "advancement_criterion_selector_arg";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, criterion.toTree(), value.toTree());
+	public Tree toDefaultTree() {
+		return Tree.builder("advancement_criterion_selector_arg")
+				.child("criterion", criterion)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

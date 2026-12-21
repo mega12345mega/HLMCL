@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.ListTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -25,13 +24,11 @@ public class ValidSelectorExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "selector_expr:" + (collectAll ? "all" : "last");
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, selector.toTree());
+	public Tree toTree() {
+		return Tree.builder("selector_expr")
+				.attr("collect", collectAll ? "all" : "last")
+				.child("selector", selector)
+				.build();
 	}
 	
 	@Override

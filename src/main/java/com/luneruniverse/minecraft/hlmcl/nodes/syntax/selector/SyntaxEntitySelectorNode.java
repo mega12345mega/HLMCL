@@ -3,11 +3,10 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
+import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidEntitySelectorNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemLevel;
@@ -28,13 +27,11 @@ public class SyntaxEntitySelectorNode extends SyntaxSelectorNode<ValidEntitySele
 	}
 	
 	@Override
-	public String getName() {
-		return "entity_selector";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, target.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("entity_selector")
+				.child("target", target)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

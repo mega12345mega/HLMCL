@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.ListEntriesPathElement;
@@ -19,13 +18,8 @@ public class ValidListEntriesPathElementNode extends ValidPathElementNode<ListEn
 	}
 	
 	@Override
-	public String getName() {
-		return "list_entries_path_element";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this);
+	public Tree toTree() {
+		return Tree.builder("list_entries_path_element").build();
 	}
 	
 	@Override

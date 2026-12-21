@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
@@ -19,13 +18,10 @@ public class ValidGroupStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "group_stmt";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, stmts.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("group_stmt")
+				.children("stmt", stmts)
+				.build();
 	}
 	
 	@Override

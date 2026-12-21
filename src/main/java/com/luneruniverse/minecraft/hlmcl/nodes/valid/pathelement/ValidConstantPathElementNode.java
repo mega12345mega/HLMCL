@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.PathElement;
@@ -23,13 +22,11 @@ public class ValidConstantPathElementNode<E extends PathElement> extends ValidPa
 	}
 	
 	@Override
-	public String getName() {
-		return "constant_path_element:" + value;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, sideEffects.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("constant_path_element")
+				.attr("value", value)
+				.children("side_effect", sideEffects)
+				.build();
 	}
 	
 	@Override

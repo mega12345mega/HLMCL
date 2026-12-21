@@ -5,7 +5,6 @@ import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -30,15 +29,12 @@ public class ValidCompoundKeyPathElementNode extends ValidPathElementNode<Compou
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "compound_key_path_element";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		if (filter == null)
-			return new Tree<>(this, key.toTree());
-		return new Tree<>(this, key.toTree(), filter.toTree());
+	public Tree toTree() {
+		return Tree.builder("compound_key_path_element")
+				.attr("inline_constants", inlineConstants)
+				.child("key", key)
+				.child("filter", filter)
+				.build();
 	}
 	
 	@Override

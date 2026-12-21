@@ -3,12 +3,10 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SequencedMap;
-import java.util.stream.Stream;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidCompoundExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -26,14 +24,17 @@ public class SyntaxCompoundExprNode extends SyntaxExprNode<ValidCompoundExprNode
 	}
 	
 	@Override
-	public String getName() {
-		return "compound_expr";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, entries.entrySet().stream()
-				.flatMap(entry -> Stream.of(entry.getKey(), entry.getValue())).map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		Tree.Builder builder = Tree.builder("compound_expr");
+		
+		int i = 0;
+		for (Map.Entry<SyntaxExprNode<?>, SyntaxExprNode<?>> entry : entries.entrySet()) {
+			builder.child("key#" + i, entry.getKey());
+			builder.child("value#" + i, entry.getValue());
+			i++;
+		}
+		
+		return builder.build();
 	}
 	
 	@Override

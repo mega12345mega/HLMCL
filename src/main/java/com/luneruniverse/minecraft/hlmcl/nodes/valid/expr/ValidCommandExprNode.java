@@ -4,7 +4,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -22,13 +21,11 @@ public class ValidCommandExprNode extends ValidSideEffectExprNode<IntTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "command_expr:" + output;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, command.toTree());
+	public Tree toTree() {
+		return Tree.builder("command_expr")
+				.attr("output", output)
+				.child("command", command)
+				.build();
 	}
 	
 	@Override

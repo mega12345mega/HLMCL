@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -26,13 +25,11 @@ public class ValidStringConcatExprNode extends ValidExprNode<StringTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "string_concat_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, leftExpr.toTree(), rightExpr.toTree());
+	public Tree toTree() {
+		return Tree.builder("string_concat_expr")
+				.child("left", leftExpr)
+				.child("right", rightExpr)
+				.build();
 	}
 	
 	@Override

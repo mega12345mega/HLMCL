@@ -6,7 +6,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -29,17 +28,12 @@ public class ValidRangeValueSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "range_value_selector_arg:" + (min == null ? "max" : (max == null ? "min" : "bounded"));
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		if (min == null)
-			return new Tree<>(this, max.toTree());
-		if (max == null)
-			return new Tree<>(this, min.toTree());
-		return new Tree<>(this, min.toTree(), max.toTree());
+	public Tree toDefaultTree() {
+		return Tree.builder("range_value_selector_arg")
+				.attr("name", name)
+				.child("min", min)
+				.child("max", max)
+				.build();
 	}
 	
 	@Override

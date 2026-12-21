@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -23,13 +22,12 @@ public class ValidConstantMacroNode extends ValidMacroNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "constant_macro:" + rawValue + ":" + stringValue;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, sideEffects.stream().map(ValidNode::toTree).toList());
+	public Tree toDefaultTree() {
+		return Tree.builder("constant_macro")
+				.attr("raw", rawValue)
+				.attr("string", stringValue)
+				.children("side_effect", sideEffects)
+				.build();
 	}
 	
 	@Override

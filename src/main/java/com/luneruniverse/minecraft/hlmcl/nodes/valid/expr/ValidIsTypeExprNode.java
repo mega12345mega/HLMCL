@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -24,13 +23,11 @@ public class ValidIsTypeExprNode extends ValidExprNode<ByteTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "is_type_expr:" + type;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("is_type_expr")
+				.attr("type", type.getTypeString())
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

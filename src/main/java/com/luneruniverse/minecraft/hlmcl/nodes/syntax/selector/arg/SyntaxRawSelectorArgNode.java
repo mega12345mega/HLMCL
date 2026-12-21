@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidRawSelectorArgNode;
@@ -26,15 +25,12 @@ public class SyntaxRawSelectorArgNode extends SyntaxSelectorArgNode<ValidRawSele
 	}
 	
 	@Override
-	public String getName() {
-		return "raw_selector_arg:" + (not ? "!=" : "=");
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		if (name == null)
-			return new Tree<>(this, value.toTree());
-		return new Tree<>(this, name.toTree(), value.toTree());
+	public Tree toTree() {
+		return Tree.builder("raw_selector_arg")
+				.attr("comparator", not ? "!=" : "=")
+				.child("name", name)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.ByteTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.LongTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -35,13 +34,12 @@ public class ValidListExprNode extends ValidExprNode<AbstractListTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "list_expr:" + type.getTypeString();
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, entries.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("list_expr")
+				.attr("type", type.getTypeString())
+				.attr("inline_constants", inlineConstants)
+				.children("entry", entries)
+				.build();
 	}
 	
 	@Override

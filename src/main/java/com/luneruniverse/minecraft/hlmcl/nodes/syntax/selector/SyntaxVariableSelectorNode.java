@@ -1,12 +1,8 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -32,18 +28,12 @@ public class SyntaxVariableSelectorNode extends SyntaxSelectorNode<ValidVariable
 	}
 	
 	@Override
-	public String getName() {
-		return "variable_selector:" + name;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		List<Tree<SyntaxNode<?>>> children = new ArrayList<>();
-		if (filter != null)
-			children.add(filter.toTree());
-		if (path != null)
-			children.add(path.toTree());
-		return new Tree<>(this, children);
+	public Tree toTree() {
+		return Tree.builder("variable_selector")
+				.attr("name", name)
+				.child("filter", filter)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

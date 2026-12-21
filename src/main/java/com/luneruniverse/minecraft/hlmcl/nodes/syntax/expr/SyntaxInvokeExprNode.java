@@ -7,7 +7,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidInvokeExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -27,13 +26,11 @@ public class SyntaxInvokeExprNode extends SyntaxExprNode<ValidInvokeExprNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "invoke_expr:" + target;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, args.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("invoke_expr")
+				.attr("target", target)
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -15,35 +14,27 @@ import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 public class ValidRootFilterPathElementNode extends ValidPathElementNode<RootFilterPathElement> {
 	
 	private final ValidExprNode<?> filter;
-	private final boolean inlineConstants;
 	
-	private ValidRootFilterPathElementNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> filter, boolean inlineConstants) {
+	public ValidRootFilterPathElementNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> filter) {
 		super(syntax, state);
 		this.filter = filter;
-		this.inlineConstants = inlineConstants;
-	}
-	public ValidRootFilterPathElementNode(SyntaxNode<?> syntax, FunctionState state, ValidExprNode<?> filter) {
-		this(syntax, state, filter, false);
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "root_filter_path_element";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, filter.toTree());
+	public Tree toTree() {
+		return Tree.builder("root_filter_path_element")
+				.child("filter", filter)
+				.build();
 	}
 	
 	@Override
 	protected ValidRootFilterPathElementNode simplifyNonConstant() {
-		return new ValidRootFilterPathElementNode(getSyntax(), getState(), filter.simplify(), true);
+		return new ValidRootFilterPathElementNode(getSyntax(), getState(), filter.simplify());
 	}
 	
 	@Override
 	public void compileTo(FunctionOutput function) {
-		function.getMacro().appendArg(filter, inlineConstants);
+		function.getMacro().appendArg(filter);
 	}
 	
 	@Override

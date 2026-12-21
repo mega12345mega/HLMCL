@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
@@ -37,13 +36,12 @@ public class ValidStorageSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "storage_selector";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, identifier.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("storage_selector")
+				.attr("inline_constants", inlineConstants)
+				.child("identifier", identifier)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

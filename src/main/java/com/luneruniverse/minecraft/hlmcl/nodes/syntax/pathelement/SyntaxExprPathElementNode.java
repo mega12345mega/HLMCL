@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidCompoundKeyPathElementNode;
@@ -27,15 +26,11 @@ public class SyntaxExprPathElementNode extends SyntaxPathElementNode<ValidPathEl
 	}
 	
 	@Override
-	public String getName() {
-		return "expr_path_element";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		if (filter == null)
-			return new Tree<>(this, key.toTree());
-		return new Tree<>(this, key.toTree(), filter.toTree());
+	public Tree toTree() {
+		return Tree.builder("expr_path_element")
+				.child("key", key)
+				.child("filter", filter)
+				.build();
 	}
 	
 	@Override

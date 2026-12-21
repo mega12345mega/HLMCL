@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
@@ -39,18 +38,13 @@ public class ValidVariableSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "variable_selector:" + name;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		List<Tree<ValidNode>> children = new ArrayList<>();
-		if (filter != null)
-			children.add(filter.toTree());
-		if (path != null)
-			children.add(path.toTree());
-		return new Tree<>(this, children);
+	public Tree toTree() {
+		return Tree.builder("variable_selector")
+				.attr("name", name)
+				.attr("inline_constants", inlineConstants)
+				.child("filter", filter)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

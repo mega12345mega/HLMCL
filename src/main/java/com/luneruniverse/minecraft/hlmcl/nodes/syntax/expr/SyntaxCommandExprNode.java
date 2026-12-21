@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.CommandOutput;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidCommandExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
@@ -24,13 +23,11 @@ public class SyntaxCommandExprNode extends SyntaxExprNode<ValidCommandExprNode> 
 	}
 	
 	@Override
-	public String getName() {
-		return "command_expr:" + output;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, command.toTree());
+	public Tree toTree() {
+		return Tree.builder("command_expr")
+				.attr("output", output)
+				.child("command", command)
+				.build();
 	}
 	
 	@Override

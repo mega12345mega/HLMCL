@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidListExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -29,13 +28,11 @@ public class SyntaxListExprNode extends SyntaxExprNode<ValidListExprNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "list_expr:" + type.getTypeString();
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, entries.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("list_expr")
+				.attr("type", type.getTypeString())
+				.children("entry", entries)
+				.build();
 	}
 	
 	@Override

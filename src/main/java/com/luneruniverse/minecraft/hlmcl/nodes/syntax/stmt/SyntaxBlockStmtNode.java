@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidGroupStmtNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -24,13 +23,10 @@ public class SyntaxBlockStmtNode extends SyntaxStmtNode<ValidGroupStmtNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "block_stmt";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, stmts.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("block_stmt")
+				.children("stmt", stmts)
+				.build();
 	}
 	
 	@Override

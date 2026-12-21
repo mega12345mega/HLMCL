@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.macro;
 import java.util.List;
 import java.util.Optional;
 
+import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
@@ -22,10 +23,12 @@ public abstract class ValidMacroNode extends ValidNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + getDefaultName();
+	public Tree toTree() {
+		return Tree.builder(toDefaultTree())
+				.attr("inline_constants", inlineConstants)
+				.build();
 	}
-	protected abstract String getDefaultName();
+	protected abstract Tree toDefaultTree();
 	
 	@Override
 	public ValidMacroNode simplify() {

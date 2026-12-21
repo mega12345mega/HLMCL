@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -41,13 +40,16 @@ public class SyntaxBlockSelectorNode extends SyntaxSelectorNode<ValidBlockSelect
 	}
 	
 	@Override
-	public String getName() {
-		return "block_selector:" + xType + ":" + yType + ":" + zType;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, x.toTree(), y.toTree(), z.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("block_selector")
+				.attr("x_type", xType)
+				.attr("y_type", yType)
+				.attr("z_type", zType)
+				.child("x", x)
+				.child("y", y)
+				.child("z", z)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

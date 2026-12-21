@@ -5,7 +5,6 @@ import java.util.Collections;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidConstantMacroNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -21,13 +20,10 @@ public class SyntaxLiteralMacroNode extends SyntaxMacroNode<ValidConstantMacroNo
 	}
 	
 	@Override
-	public String getName() {
-		return "literal_macro:" + value;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this);
+	public Tree toTree() {
+		return Tree.builder("literal_macro")
+				.attr("value", value)
+				.build();
 	}
 	
 	@Override

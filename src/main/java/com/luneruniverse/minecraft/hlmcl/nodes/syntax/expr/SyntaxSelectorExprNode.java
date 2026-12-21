@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.SyntaxSelectorNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.ValidSelectorNode;
@@ -23,13 +22,11 @@ public class SyntaxSelectorExprNode extends SyntaxExprNode<ValidSelectorExprNode
 	}
 	
 	@Override
-	public String getName() {
-		return "selector_expr:" + (collectAll ? "all" : "last");
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, selector.toTree());
+	public Tree toTree() {
+		return Tree.builder("selector_expr")
+				.attr("collect", collectAll ? "all" : "last")
+				.child("selector", selector)
+				.build();
 	}
 	
 	@Override

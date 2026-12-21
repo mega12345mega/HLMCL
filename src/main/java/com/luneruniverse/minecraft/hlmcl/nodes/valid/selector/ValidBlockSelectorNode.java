@@ -11,7 +11,6 @@ import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.BlockCoordType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidPathElementNode;
@@ -62,13 +61,17 @@ public class ValidBlockSelectorNode extends ValidSelectorNode {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "block_selector:" + xType + ":" + yType + ":" + zType;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, x.toTree(), y.toTree(), z.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("block_selector")
+				.attr("x_type", xType)
+				.attr("y_type", yType)
+				.attr("z_type", zType)
+				.attr("inline_constants", inlineConstants)
+				.child("x", x)
+				.child("y", y)
+				.child("z", z)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

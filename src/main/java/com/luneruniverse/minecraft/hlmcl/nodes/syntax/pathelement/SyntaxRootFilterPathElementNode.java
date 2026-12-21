@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.pathelement.ValidRootFilterPathElementNode;
@@ -21,13 +20,10 @@ public class SyntaxRootFilterPathElementNode extends SyntaxPathElementNode<Valid
 	}
 	
 	@Override
-	public String getName() {
-		return "root_filter_path_element";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, filter.toTree());
+	public Tree toTree() {
+		return Tree.builder("root_filter_path_element")
+				.child("filter", filter)
+				.build();
 	}
 	
 	@Override

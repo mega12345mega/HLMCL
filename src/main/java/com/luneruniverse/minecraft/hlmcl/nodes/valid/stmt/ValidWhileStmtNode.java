@@ -5,7 +5,6 @@ import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -22,13 +21,11 @@ public class ValidWhileStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "while_stmt";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, condition.toTree(), whileTrue.toTree());
+	public Tree toTree() {
+		return Tree.builder("while_stmt")
+				.child("condition", condition)
+				.child("while_true", whileTrue)
+				.build();
 	}
 	
 	@Override

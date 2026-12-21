@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -23,13 +22,11 @@ public class ValidExprMacroNode extends ValidMacroNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "expr_macro:" + type;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toDefaultTree() {
+		return Tree.builder("expr_macro")
+				.attr("type", type)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
@@ -22,13 +21,10 @@ public class ValidListIndexPathElementNode extends ValidPathElementNode<ListInde
 	}
 	
 	@Override
-	public String getName() {
-		return "list_index_path_element";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, index.toTree());
+	public Tree toTree() {
+		return Tree.builder("list_index_path_element")
+				.child("index", index)
+				.build();
 	}
 	
 	@Override

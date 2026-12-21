@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -22,13 +21,11 @@ public class ValidMapValueSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "map_value_selector_arg:" + name;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, args.stream().map(ValidNode::toTree).toList());
+	public Tree toDefaultTree() {
+		return Tree.builder("map_value_selector_arg")
+				.attr("name", name)
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

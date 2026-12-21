@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidExprStmtNode;
@@ -21,13 +20,10 @@ public class SyntaxExprStmtNode extends SyntaxStmtNode<ValidExprStmtNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "expr_stmt";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("expr_stmt")
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

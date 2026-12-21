@@ -6,7 +6,6 @@ import java.util.stream.Stream;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -25,13 +24,12 @@ public class ValidInlineIfExprNode extends ValidExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "inline_if_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, condition.toTree(), ifTrue.toTree(), ifFalse.toTree());
+	public Tree toTree() {
+		return Tree.builder("inline_if_expr")
+				.child("condition", condition)
+				.child("if_true", ifTrue)
+				.child("if_false", ifFalse)
+				.build();
 	}
 	
 	@Override

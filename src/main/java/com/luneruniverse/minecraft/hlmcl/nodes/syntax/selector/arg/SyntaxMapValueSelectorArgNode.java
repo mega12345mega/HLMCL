@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidMapValueSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
@@ -25,13 +24,11 @@ public class SyntaxMapValueSelectorArgNode extends SyntaxSelectorArgNode<ValidMa
 	}
 	
 	@Override
-	public String getName() {
-		return "map_value_selector_arg:" + name;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, args.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("map_value_selector_arg")
+				.attr("name", name)
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

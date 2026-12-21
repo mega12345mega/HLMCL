@@ -1,12 +1,12 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid;
 
-import com.luneruniverse.minecraft.hlmcl.Tree;
+import com.luneruniverse.minecraft.hlmcl.TreeLike;
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidElement;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 
-public abstract class ValidNode extends ValidElement<FunctionOutput> {
+public abstract class ValidNode extends ValidElement<FunctionOutput> implements TreeLike {
 	
 	public ValidNode(SyntaxNode<?> syntax, FunctionState state) {
 		super(syntax, state);
@@ -24,10 +24,8 @@ public abstract class ValidNode extends ValidElement<FunctionOutput> {
 	
 	@Override
 	public String toString() {
-		return toTree().map(ValidNode::getName).toString();
+		return toTree().toString();
 	}
-	public abstract String getName();
-	public abstract Tree<ValidNode> toTree();
 	
 	@Override
 	public abstract ValidNode simplify();

@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidAdvancementCriterionSelectorArgNode;
@@ -25,13 +24,11 @@ public class SyntaxAdvancementCriterionSelectorArgNode extends SyntaxSelectorArg
 	}
 	
 	@Override
-	public String getName() {
-		return "advancement_criterion_selector_arg";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, criterion.toTree(), value.toTree());
+	public Tree toTree() {
+		return Tree.builder("advancement_criterion_selector_arg")
+				.child("criterion", criterion)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

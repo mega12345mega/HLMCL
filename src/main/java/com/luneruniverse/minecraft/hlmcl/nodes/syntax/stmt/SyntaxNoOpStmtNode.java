@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidNoOpStmtNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -16,13 +15,8 @@ public class SyntaxNoOpStmtNode extends SyntaxStmtNode<ValidNoOpStmtNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "no_op_stmt";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this);
+	public Tree toTree() {
+		return Tree.builder("no_op_stmt").build();
 	}
 	
 	@Override

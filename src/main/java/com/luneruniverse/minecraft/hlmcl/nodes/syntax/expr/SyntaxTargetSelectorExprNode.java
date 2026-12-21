@@ -6,7 +6,6 @@ import java.util.List;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg.SyntaxSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidTargetSelectorExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidSelectorArgNode;
@@ -26,13 +25,11 @@ public class SyntaxTargetSelectorExprNode extends SyntaxExprNode<ValidTargetSele
 	}
 	
 	@Override
-	public String getName() {
-		return "target_selector_expr:" + variable;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, args.stream().map(SyntaxNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("target_selector_expr")
+				.attr("variable", variable)
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

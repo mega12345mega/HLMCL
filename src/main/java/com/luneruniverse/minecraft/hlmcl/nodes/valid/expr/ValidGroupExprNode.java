@@ -1,12 +1,10 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.valid.expr;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.Type;
@@ -23,13 +21,11 @@ public class ValidGroupExprNode<T extends Tag> extends ValidExprNode<T> {
 	}
 	
 	@Override
-	public String getName() {
-		return "dynamic_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, Stream.concat(sideEffects.stream(), Stream.of(expr)).map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("group_expr")
+				.children("side_effect", sideEffects)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

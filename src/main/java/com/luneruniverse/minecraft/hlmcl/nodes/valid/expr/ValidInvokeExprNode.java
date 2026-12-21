@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.hlmcl.globals.FunctionGlobal;
 import com.luneruniverse.minecraft.hlmcl.nbt.IntTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
 import com.luneruniverse.minecraft.hlmcl.types.PrimitiveType;
@@ -25,13 +24,11 @@ public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "invoke_expr:" + target.getName();
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, args.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("invoke_expr")
+				.attr("target", target.getName())
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

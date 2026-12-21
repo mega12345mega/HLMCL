@@ -5,7 +5,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
 import com.luneruniverse.minecraft.hlmcl.nodes.referencemacrotype.ReferenceMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidExprMacroNode;
@@ -31,13 +30,13 @@ public class SyntaxExprReferenceMacroNode extends SyntaxMacroNode<ValidMacroNode
 	}
 	
 	@Override
-	public String getName() {
-		return "expr_reference_macro:" + (resolved ? "resolved:" : "unresolved:") + escapeType + ":" + refType;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("expr_reference_macro")
+				.attr("resolved", resolved)
+				.attr("escape_type", escapeType)
+				.attr("ref_type", refType)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

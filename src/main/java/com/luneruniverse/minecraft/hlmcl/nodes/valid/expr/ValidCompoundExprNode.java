@@ -11,7 +11,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.CompoundTag;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.path.CompoundKeyPathElement;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -33,14 +32,19 @@ public class ValidCompoundExprNode extends ValidExprNode<CompoundTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return (inlineConstants ? "constant_inlining_" : "") + "compound_expr";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, entries.entrySet().stream()
-				.flatMap(entry -> Stream.of(entry.getKey(), entry.getValue())).map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		Tree.Builder builder = Tree.builder("compound_expr");
+		
+		builder.attr("inline_constants", inlineConstants);
+		
+		int i = 0;
+		for (Map.Entry<ValidExprNode<?>, ValidExprNode<?>> entry : entries.entrySet()) {
+			builder.child("key#" + i, entry.getKey());
+			builder.child("value#" + i, entry.getValue());
+			i++;
+		}
+		
+		return builder.build();
 	}
 	
 	@Override

@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidReturnStmtNode;
@@ -40,15 +39,11 @@ public class SyntaxReturnStmtNode extends SyntaxStmtNode<ValidReturnStmtNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "return_stmt:" + type;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		if (value == null)
-			return new Tree<>(this);
-		return new Tree<>(this, value.toTree());
+	public Tree toTree() {
+		return Tree.builder("return_stmt")
+				.attr("type", type)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

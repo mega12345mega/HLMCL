@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.pathelement.SyntaxPathElementNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -27,13 +26,11 @@ public class SyntaxStorageSelectorNode extends SyntaxSelectorNode<ValidStorageSe
 	}
 	
 	@Override
-	public String getName() {
-		return "storage_selector";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, identifier.toTree(), path.toTree());
+	public Tree toTree() {
+		return Tree.builder("storage_selector")
+				.child("identifier", identifier)
+				.child("path", path)
+				.build();
 	}
 	
 	@Override

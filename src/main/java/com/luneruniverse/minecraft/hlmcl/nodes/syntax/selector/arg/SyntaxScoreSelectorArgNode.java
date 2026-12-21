@@ -1,13 +1,9 @@
 package com.luneruniverse.minecraft.hlmcl.nodes.syntax.selector.arg;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidScoreSelectorArgNode;
@@ -33,19 +29,19 @@ public class SyntaxScoreSelectorArgNode extends SyntaxSelectorArgNode<ValidScore
 	}
 	
 	@Override
-	public String getName() {
-		return "score_selector_arg:" + (range ? (min == null ? "max" : (max == null ? "min" : "bounded")) : "exact");
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		List<Tree<SyntaxNode<?>>> children = new ArrayList<>();
-		children.add(name.toTree());
-		if (min != null)
-			children.add(min.toTree());
-		if (max != null)
-			children.add(max.toTree());
-		return new Tree<>(this, children);
+	public Tree toTree() {
+		Tree.Builder builder = Tree.builder("score_selector_arg");
+		
+		builder.child("name", name);
+		
+		if (range) {
+			builder.child("min", min);
+			builder.child("max", max);
+		} else {
+			builder.child("value", min);
+		}
+		
+		return builder.build();
 	}
 	
 	@Override

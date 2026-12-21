@@ -6,7 +6,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -32,21 +31,17 @@ public class ValidAdvancementSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "advancement_selector_arg";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		List<Tree<ValidNode>> children = new ArrayList<>();
-		children.add(name.toTree());
-		if (boolValue != null) {
-			children.add(boolValue.toTree());
-		} else {
-			for (ValidSelectorArgNode arg : criterionValue)
-				children.add(arg.toTree());
-		}
-		return new Tree<>(this, children);
+	public Tree toDefaultTree() {
+		Tree.Builder builder = Tree.builder("advancement_selector_arg");
+		
+		builder.child("name", name);
+		
+		if (boolValue != null)
+			builder.child("bool", boolValue);
+		else
+			builder.children("criterion", criterionValue);
+		
+		return builder.build();
 	}
 	
 	@Override

@@ -6,7 +6,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.EntitySelectorLimit;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
@@ -33,19 +32,19 @@ public class ValidScoreSelectorArgNode extends ValidSelectorArgNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "score_selector_arg:" + (range ? (min == null ? "max" : (max == null ? "min" : "bounded")) : "exact");
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		List<Tree<ValidNode>> children = new ArrayList<>();
-		children.add(name.toTree());
-		if (min != null)
-			children.add(min.toTree());
-		if (max != null)
-			children.add(max.toTree());
-		return new Tree<>(this, children);
+	public Tree toDefaultTree() {
+		Tree.Builder builder = Tree.builder("score_selector_arg");
+		
+		builder.child("name", name);
+		
+		if (range) {
+			builder.child("min", min);
+			builder.child("max", max);
+		} else {
+			builder.child("value", min);
+		}
+		
+		return builder.build();
 	}
 	
 	@Override

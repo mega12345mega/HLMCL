@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.macro.SyntaxMacroNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidStringExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
@@ -24,13 +23,11 @@ public class SyntaxStringExprNode extends SyntaxExprNode<ValidStringExprNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "string_expr:" + (singleQuoted ? "single_quoted" : "double_quoted");
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, macro.toTree());
+	public Tree toTree() {
+		return Tree.builder("string_expr")
+				.attr("quotes", singleQuoted ? "single" : "double")
+				.child("macro", macro)
+				.build();
 	}
 	
 	@Override

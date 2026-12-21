@@ -4,7 +4,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.SelectorArgValueType;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidSingleValueSelectorArgNode;
@@ -26,15 +25,12 @@ public class SyntaxSingleValueSelectorArgNode extends SyntaxSelectorArgNode<Vali
 	}
 	
 	@Override
-	public String getName() {
-		return "single_value_selector_arg:" + name + ":" + (not ? "!=" : "=");
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		if (value == null)
-			return new Tree<>(this);
-		return new Tree<>(this, value.toTree());
+	public Tree toTree() {
+		return Tree.builder("single_value_selector_arg")
+				.attr("name", name)
+				.attr("comparator", not ? "!=" : "=")
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

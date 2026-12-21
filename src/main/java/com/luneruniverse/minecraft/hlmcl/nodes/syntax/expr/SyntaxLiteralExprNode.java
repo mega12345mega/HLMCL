@@ -6,7 +6,6 @@ import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.Tag;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidConstantExprNode;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -25,13 +24,11 @@ public class SyntaxLiteralExprNode<T extends Tag> extends SyntaxExprNode<ValidCo
 	}
 	
 	@Override
-	public String getName() {
-		return "literal_expr:" + type.getTypeString() + ":" + value;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this);
+	public Tree toTree() {
+		return Tree.builder("literal_expr")
+				.attr("type", type.getTypeString())
+				.attr("value", value)
+				.build();
 	}
 	
 	@Override

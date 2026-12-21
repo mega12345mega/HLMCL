@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -29,13 +28,13 @@ public class ValidForStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "for_stmt";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, init.toTree(), condition.toTree(), update.toTree(), forTrue.toTree());
+	public Tree toTree() {
+		return Tree.builder("for_stmt")
+				.child("init", init)
+				.child("condition", condition)
+				.child("update", update)
+				.child("for_true", forTrue)
+				.build();
 	}
 	
 	@Override

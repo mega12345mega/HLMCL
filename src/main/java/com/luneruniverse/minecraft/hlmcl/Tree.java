@@ -1,59 +1,137 @@
 package com.luneruniverse.minecraft.hlmcl;
 
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
-import java.util.function.Function;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.SequencedMap;
 
-public class Tree<T> {
+public class Tree implements TreeLike {
 	
-	private final T value;
-	private final List<Tree<T>> children;
+	public static class Builder {
+		private final String name;
+		private final SequencedMap<String, String> attributes;
+		private final SequencedMap<String, Tree> children;
+		
+		public Builder(String name) {
+			this.name = name;
+			this.attributes = new LinkedHashMap<>();
+			this.children = new LinkedHashMap<>();
+		}
+		public Builder(Tree tree) {
+			this.name = tree.getName();
+			this.attributes = new LinkedHashMap<>(tree.getAttributes());
+			this.children = new LinkedHashMap<>(tree.getChildren());
+		}
+		
+		public Builder attr(String name, String value) {
+			attributes.put(name, value);
+			return this;
+		}
+		public Builder attr(String name, Object value) {
+			return attr(name, value.toString());
+		}
+		
+		public Builder child(String name, Tree child) {
+			children.put(name, child);
+			return this;
+		}
+		public Builder child(String name, TreeLike child) {
+			return child(name, child == null ? null : child.toTree());
+		}
+		
+		public Builder children(String prefix, Iterable<? extends TreeLike> children) {
+			int i = 0;
+			for (TreeLike child : children) {
+				child(prefix + "#" + i, child);
+				i++;
+			}
+			return this;
+		}
+		
+		public Tree build() {
+			return new Tree(name, attributes, children);
+		}
+	}
 	
-	public Tree(T value, List<Tree<T>> children) {
-		this.value = value;
-		this.children = children;
+	public static Builder builder(String name) {
+		return new Builder(name);
 	}
-	@SafeVarargs
-	public Tree(T value, Tree<T>... children) {
-		this(value, Arrays.asList(children));
-	}
-	public Tree(T value) {
-		this(value, Collections.emptyList());
+	public static Builder builder(Tree tree) {
+		return new Builder(tree);
 	}
 	
-	public T getValue() {
-		return value;
+	private final String name;
+	private final SequencedMap<String, String> attributes;
+	private final SequencedMap<String, Tree> children;
+	
+	public Tree(String name, SequencedMap<String, String> attributes, SequencedMap<String, Tree> children) {
+		this.name = name;
+		this.attributes = Collections.unmodifiableSequencedMap(attributes);
+		this.children = Collections.unmodifiableSequencedMap(children);
 	}
 	
-	public List<Tree<T>> getChildren() {
+	public String getName() {
+		return name;
+	}
+	public SequencedMap<String, String> getAttributes() {
+		return attributes;
+	}
+	public SequencedMap<String, Tree> getChildren() {
 		return children;
 	}
 	
-	public <U> Tree<U> map(Function<T, U> mapper) {
-		return new Tree<>(mapper.apply(value), children.stream().map(child -> child.map(mapper)).toList());
-	}
-	
-	public void appendTo(StringBuilder builder) {
-		if (children.isEmpty()) {
-			builder.append(value);
-			return;
-		}
-		
-		builder.append('(');
-		builder.append(value);
-		for (Tree<T> child : children) {
-			builder.append(' ');
-			child.appendTo(builder);
-		}
-		builder.append(')');
+	@Override
+	public Tree toTree() {
+		return this;
 	}
 	
 	@Override
 	public String toString() {
 		StringBuilder builder = new StringBuilder();
-		appendTo(builder);
+		appendTo(builder, "");
 		return builder.toString();
+	}
+	
+	private void appendTo(StringBuilder builder, String linePrefix) {
+		builder.append(name);
+		
+		if (!attributes.isEmpty()) {
+			builder.append(" (");
+			boolean firstAttribute = true;
+			for (Map.Entry<String, String> attribute : attributes.entrySet()) {
+				if (firstAttribute) {
+					firstAttribute = false;
+				} else {
+					builder.append(", ");
+				}
+				builder.append(attribute.getKey());
+				builder.append(": ");
+				builder.append(attribute.getValue());
+			}
+			builder.append(')');
+		}
+		
+		if (!children.isEmpty()) {
+			Iterator<Map.Entry<String, Tree>> i = children.entrySet().iterator();
+			while (true) {
+				Map.Entry<String, Tree> child = i.next();
+				boolean lastChild = !i.hasNext();
+				
+				builder.append('\n');
+				builder.append(linePrefix);
+				builder.append(lastChild ? "\u2514\u2500\u2500\u2500" : "\u251C\u2500\u2500\u2500");
+				builder.append(child.getKey());
+				builder.append(": ");
+				if (child.getValue() == null)
+					builder.append("<null>");
+				else
+					child.getValue().appendTo(builder, linePrefix + (lastChild ? "    " : "\u2502   "));
+				
+				if (lastChild)
+					break;
+			}
+		}
 	}
 	
 }

@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.selector.arg.ValidSelectorArgNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -24,13 +23,11 @@ public class ValidTargetSelectorExprNode extends ValidExprNode<StringTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "target_selector_expr:" + variable;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, args.stream().map(ValidNode::toTree).toList());
+	public Tree toTree() {
+		return Tree.builder("target_selector_expr")
+				.attr("variable", variable)
+				.children("arg", args)
+				.build();
 	}
 	
 	@Override

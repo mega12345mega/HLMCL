@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.syntax.stmt;
 import org.antlr.v4.runtime.ParserRuleContext;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt.ValidStmtNode;
@@ -29,13 +28,11 @@ public class SyntaxWhileStmtNode extends SyntaxStmtNode<ValidWhileStmtNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "while_stmt";
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, condition.toTree(), whileTrue.toTree());
+	public Tree toTree() {
+		return Tree.builder("while_stmt")
+				.child("condition", condition)
+				.child("while_true", whileTrue)
+				.build();
 	}
 	
 	@Override

@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.ExprMacroType;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.expr.SyntaxExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidExprMacroNode;
@@ -27,13 +26,11 @@ public class SyntaxExprMacroNode extends SyntaxMacroNode<ValidExprMacroNode> {
 	}
 	
 	@Override
-	public String getName() {
-		return "expr_macro_node:" + type;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, expr.toTree());
+	public Tree toTree() {
+		return Tree.builder("expr_macro")
+				.attr("type", type)
+				.child("expr", expr)
+				.build();
 	}
 	
 	@Override

@@ -8,7 +8,6 @@ import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.Util;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -27,15 +26,12 @@ public class ValidIfStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "if_stmt";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		if (ifFalse == null)
-			return new Tree<>(this, condition.toTree(), ifTrue.toTree());
-		return new Tree<>(this, condition.toTree(), ifTrue.toTree(), ifFalse.toTree());
+	public Tree toTree() {
+		return Tree.builder("if_stmt")
+				.child("condition", condition)
+				.child("if_true", ifTrue)
+				.child("if_false", ifFalse)
+				.build();
 	}
 	
 	@Override

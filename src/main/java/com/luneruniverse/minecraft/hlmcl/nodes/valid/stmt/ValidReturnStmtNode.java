@@ -4,7 +4,6 @@ import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.ReturnType;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -34,15 +33,11 @@ public class ValidReturnStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "return_stmt:" + type;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		if (value == null)
-			return new Tree<>(this);
-		return new Tree<>(this, value.toTree());
+	public Tree toTree() {
+		return Tree.builder("return_stmt")
+				.attr("type", type)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

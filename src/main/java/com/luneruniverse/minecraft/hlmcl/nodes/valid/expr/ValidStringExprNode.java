@@ -5,7 +5,6 @@ import java.util.List;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.macro.ValidMacroNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -24,13 +23,11 @@ public class ValidStringExprNode extends ValidExprNode<StringTag> {
 	}
 	
 	@Override
-	public String getName() {
-		return "string_expr:" + (singleQuoted ? "single_quoted" : "double_quoted");
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, macro.toTree());
+	public Tree toTree() {
+		return Tree.builder("string_expr")
+				.attr("quotes", singleQuoted ? "single" : "double")
+				.child("macro", macro)
+				.build();
 	}
 	
 	@Override

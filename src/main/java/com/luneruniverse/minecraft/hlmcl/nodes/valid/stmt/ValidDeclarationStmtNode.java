@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.hlmcl.nodes.valid.stmt;
 import com.luneruniverse.minecraft.hlmcl.ReturnPossibilities;
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.FunctionOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -23,13 +22,12 @@ public class ValidDeclarationStmtNode extends ValidStmtNode {
 	}
 	
 	@Override
-	public String getName() {
-		return "declaration_stmt:" + type.getTypeString() + ":" + name;
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, value.toTree());
+	public Tree toTree() {
+		return Tree.builder("declaration_stmt")
+				.attr("type", type.getTypeString())
+				.attr("name", name)
+				.child("value", value)
+				.build();
 	}
 	
 	@Override

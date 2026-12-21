@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
-import com.luneruniverse.minecraft.hlmcl.nodes.valid.ValidNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidSideEffectExprNode;
 import com.luneruniverse.minecraft.hlmcl.output.MacroOutput;
 import com.luneruniverse.minecraft.hlmcl.state.FunctionState;
@@ -19,13 +18,10 @@ public class ValidConcatMacroNode extends ValidMacroNode {
 	}
 	
 	@Override
-	public String getDefaultName() {
-		return "concat_macro";
-	}
-	
-	@Override
-	public Tree<ValidNode> toTree() {
-		return new Tree<>(this, macros.stream().map(ValidNode::toTree).toList());
+	public Tree toDefaultTree() {
+		return Tree.builder("concat_macro")
+				.children("macro", macros)
+				.build();
 	}
 	
 	@Override

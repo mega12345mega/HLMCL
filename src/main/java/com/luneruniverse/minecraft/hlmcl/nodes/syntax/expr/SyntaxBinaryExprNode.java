@@ -6,7 +6,6 @@ import com.luneruniverse.minecraft.hlmcl.Tree;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryCollectionOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryMathOperator;
 import com.luneruniverse.minecraft.hlmcl.nodes.BinaryOperator;
-import com.luneruniverse.minecraft.hlmcl.nodes.syntax.SyntaxNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidBinaryCollectionExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidBinaryMathExprNode;
 import com.luneruniverse.minecraft.hlmcl.nodes.valid.expr.ValidExprNode;
@@ -31,13 +30,12 @@ public class SyntaxBinaryExprNode extends SyntaxExprNode<ValidExprNode<?>> {
 	}
 	
 	@Override
-	public String getName() {
-		return "binary_expr:" + op;
-	}
-	
-	@Override
-	public Tree<SyntaxNode<?>> toTree() {
-		return new Tree<>(this, leftExpr.toTree(), rightExpr.toTree());
+	public Tree toTree() {
+		return Tree.builder("binary_expr")
+				.attr("op", op)
+				.child("left", leftExpr)
+				.child("right", rightExpr)
+				.build();
 	}
 	
 	@Override
