@@ -38,6 +38,6 @@ application {
 }
 
 generateGrammarSource {
-	arguments += ["-package", "com.luneruniverse.minecraft.hlmcl", "-no-listener", "-visitor"]
-	outputDirectory = layout.buildDirectory.dir("generated-src/antlr/main/com/luneruniverse/minecraft/hlmcl").get().asFile
+	packageName = "com.luneruniverse.minecraft.hlmcl"
+	arguments += ["-no-listener", "-visitor"]
 }
