@@ -1,6 +1,7 @@
 [libraries]
 antlr = "org.antlr:antlr4:4.13.2"
 antlr-runtime = "org.antlr:antlr4-runtime:4.13.2"
+picocli = "info.picocli:picocli:4.7.7"
 gson = "com.google.code.gson:gson:2.14.0"
 mojang-brigadier = "com.mojang:brigadier:1.0.18"
 

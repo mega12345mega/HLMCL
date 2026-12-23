@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.antlr.v4.runtime.CharStreams;
@@ -9,9 +8,10 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.TokenStream;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonSyntaxException;
+import com.luneruniverse.minecraft.hlmcl.cli.NegatableOptionTransformer;
+import com.luneruniverse.minecraft.hlmcl.cli.ParameterExceptionHandler;
+import com.luneruniverse.minecraft.hlmcl.cli.RootCommand;
 import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
@@ -19,106 +19,18 @@ import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
+import picocli.CommandLine;
+
 public class HLMCL {
 	
+	public static final String VERSION = "1.0.0-dev";
+	
 	public static void main(String[] args) throws IOException {
-		if (args.length < 4) {
-			System.out.print("""
-					Usage: <file to compile> <datapack directory> <description json> <namespace> [flags...]
-					Flags:
-						--simplify=(true|false)
-						--print-tokens=(true|false)
-						--print-antlr-tree=(true|false)
-						--print-syntax-tree=(true|false)
-						--print-valid-tree=(true|false)
-						--print-simplified-tree=(true|false)
-					""");
-			return;
-		}
-		
-		Path file = Path.of(args[0]);
-		if (!Files.exists(file)) {
-			System.out.println("File doesn't exist: " + file);
-			return;
-		}
-		String code = Files.readString(file);
-		
-		Path directory = Path.of(args[1]);
-		if (!Files.exists(directory))
-			Files.createDirectories(directory);
-		
-		JsonElement description;
-		try {
-			description = new Gson().fromJson(args[2], JsonElement.class);
-		} catch (JsonSyntaxException e) {
-			System.out.println("Invalid json: " + args[2]);
-			return;
-		}
-		
-		String namespace = args[3];
-		if (!namespace.matches("[a-z0-9_.-]+") || namespace.equals(".") || namespace.equals("..")) {
-			System.out.println("Invalid namespace: " + namespace);
-			return;
-		}
-		if (namespace.equals("hlmcl")) {
-			System.out.println("Reserved namespace: " + namespace);
-			return;
-		}
-		
-		HLMCLOptions.Builder options = HLMCLOptions.builder().withNamespace(namespace);
-		
-		for (int i = 4; i < args.length; i++) {
-			String arg = args[i];
-			int equalsIndex = arg.indexOf('=');
-			
-			String flag;
-			String value;
-			
-			if (equalsIndex == -1) {
-				flag = arg;
-				value = null;
-			} else {
-				flag = arg.substring(0, equalsIndex);
-				value = arg.substring(equalsIndex + 1);
-			}
-			
-			switch (flag) {
-				case "--simplify", "--print-tokens", "--print-antlr-tree", "--print-syntax-tree", "--print-valid-tree", "--print-simplified-tree" -> {
-					if (value == null) {
-						System.out.println("Missing value for " + flag);
-						return;
-					}
-					if (!value.equals("true") && !value.equals("false")) {
-						System.out.println("Invalid value for " + flag + ": " + value);
-						return;
-					}
-					
-					boolean valueBool = value.equals("true");
-					switch (flag) {
-						case "--simplify" -> options.withSimplify(valueBool);
-						case "--print-tokens" -> options.withPrintTokens(valueBool);
-						case "--print-antlr-tree" -> options.withPrintAntlrTree(valueBool);
-						case "--print-syntax-tree" -> options.withPrintSyntaxTree(valueBool);
-						case "--print-valid-tree" -> options.withPrintValidTree(valueBool);
-						case "--print-simplified-tree" -> options.withPrintSimplifiedTree(valueBool);
-					}
-				}
-				default -> {
-					System.out.println("Unknown flag: " + flag);
-					return;
-				}
-			}
-		}
-		
-		HLMCL hlmcl = new HLMCL(code, options.build());
-		
-		boolean compiled = hlmcl.compile();
-		
-		if (!hlmcl.getProblems().isEmpty())
-			System.out.println(hlmcl.getProblems().toNiceString());
-		
-		if (compiled)
-			hlmcl.writeDatapack(directory, description);
+		new CommandLine(new RootCommand())
+				.setNegatableOptionTransformer(new NegatableOptionTransformer())
+				.setOverwrittenOptionsAllowed(true)
+				.setParameterExceptionHandler(new ParameterExceptionHandler())
+				.execute(args);
 	}
 	
 	private final Code code;

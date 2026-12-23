@@ -22,6 +22,7 @@ configurations {
 dependencies {
 	antlr libs.antlr
 	implementation libs.antlr.runtime
+	implementation libs.picocli
 	implementation libs.gson
 	implementation libs.mojang.brigadier
 }
