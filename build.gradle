@@ -4,6 +4,9 @@ plugins {
 	id "antlr"
 }
 
+group = "com.luneruniverse.minecraft.hlmcl"
+version = "1.0.0-dev"
+
 repositories {
 	mavenCentral()
 	maven {
@@ -33,6 +36,14 @@ java {
 	}
 }
 
+sourceSets {
+	main {
+		resources {
+			srcDir layout.buildDirectory.dir("generated/resources")
+		}
+	}
+}
+
 application {
 	mainClass = "com.luneruniverse.minecraft.hlmcl.HLMCL"
 }
@@ -40,4 +51,20 @@ application {
 generateGrammarSource {
 	packageName = "com.luneruniverse.minecraft.hlmcl"
 	arguments += ["-no-listener", "-visitor"]
+}
+
+def projectVersion = project.version
+tasks.register("generateVersionJson") {
+	def versionJsonFile = layout.buildDirectory.file("generated/resources/version.json")
+	outputs.file(versionJsonFile)
+	doLast {
+		def commitHash = "git rev-parse --verify HEAD".execute().text.trim()
+		if (!(commitHash ==~ /[0-9a-f]{40}/))
+			throw new GradleException("Failed to get commit hash");
+		versionJsonFile.get().asFile.text = '{"version":"' + projectVersion + '","commit_hash":"' + commitHash + '"}';
+	}
+}
+
+processResources {
+	dependsOn generateVersionJson
 }

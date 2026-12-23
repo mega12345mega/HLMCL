@@ -20,7 +20,7 @@ import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
-@Command(name = "hlmcl", version = HLMCL.VERSION, abbreviateSynopsis = true, showDefaultValues = true, showAtFileInUsageHelp = true)
+@Command(name = "hlmcl", versionProvider = VersionProvider.class, abbreviateSynopsis = true, showDefaultValues = true, showAtFileInUsageHelp = true)
 public class RootCommand implements Callable<Integer> {
 	
 	@Spec

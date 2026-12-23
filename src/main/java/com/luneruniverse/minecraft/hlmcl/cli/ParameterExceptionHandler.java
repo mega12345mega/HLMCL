@@ -15,7 +15,7 @@ public class ParameterExceptionHandler implements IParameterExceptionHandler {
 	@Override
 	public int handleParseException(ParameterException ex, String[] args) throws Exception {
 		CommandLine cmd = ex.getCommandLine();
-		PrintWriter writer = cmd.getErr();
+		PrintWriter writer = (args.length == 0 ? cmd.getOut() : cmd.getErr());
 		
 		if (args.length == 0) {
 			writer.println("High Level Minecraft Language (HLMCL) Compiler");
