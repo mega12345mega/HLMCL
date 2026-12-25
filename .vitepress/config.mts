@@ -46,7 +46,10 @@ export default defineConfig({
 					base: '/tutorials/',
 					link: 'index',
 					items: [
-						{ text: 'Getting Started', link: 'getting-started' }
+						{ text: 'Getting Started', link: 'getting_started' },
+						{ text: 'Hello World', link: 'hello_world' },
+						{ text: 'Making Changes Easily', link: 'making_changes_easily' },
+						{ text: 'Adding A Description', link: 'adding_description' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },

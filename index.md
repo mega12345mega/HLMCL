@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: Getting Started
-      link: /tutorials/getting-started
+      link: /tutorials/getting_started
     - theme: alt
       text: Reference
       link: /reference/index
