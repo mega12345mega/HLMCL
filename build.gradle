@@ -55,13 +55,19 @@ generateGrammarSource {
 
 def projectVersion = project.version
 tasks.register("generateVersionJson") {
+	def commitHash = providers.exec {
+		commandLine("git", "rev-parse", "--verify", "HEAD")
+	}.standardOutput.asText
+	inputs.property("commitHash", commitHash)
+	
 	def versionJsonFile = layout.buildDirectory.file("generated/resources/version.json")
 	outputs.file(versionJsonFile)
+	
 	doLast {
-		def commitHash = "git rev-parse --verify HEAD".execute().text.trim()
-		if (!(commitHash ==~ /[0-9a-f]{40}/))
+		def commitHashValue = commitHash.get().trim()
+		if (!(commitHashValue ==~ /[0-9a-f]{40}/))
 			throw new GradleException("Failed to get commit hash");
-		versionJsonFile.get().asFile.text = '{"version":"' + projectVersion + '","commit_hash":"' + commitHash + '"}';
+		versionJsonFile.get().asFile.text = '{"version":"' + projectVersion + '","commit_hash":"' + commitHashValue + '"}';
 	}
 }
 
