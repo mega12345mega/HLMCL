@@ -36,13 +36,13 @@ public class ValidFunctionGlobal extends ValidGlobal<FunctionGlobal> {
 	
 	@Override
 	public void compileTo(DatapackOutput datapack) {
-		for (Identifier tag : getGlobal().getTags())
-			datapack.getFunctionTag(tag).add(new Identifier(datapack.getNamespace(), getGlobal().getName()));
-		
-		FunctionBundleOutput bundle = datapack.getFunctionBundle(getGlobal().getName());
+		FunctionBundleOutput bundle = datapack.getFunctionBundle(getGlobal().getName(), !getGlobal().isEntrypoint());
 		FunctionOutput entryFunction = bundle.getEntry();
 		FunctionOutput bodyFunction = bundle.newHelper();
 		FunctionOutput setupFunction;
+		
+		for (Identifier tag : getGlobal().getTags())
+			datapack.getFunctionTag(tag).add(entryFunction);
 		
 		if (getGlobal().isEntrypoint()) {
 			setupFunction = bundle.newHelper();

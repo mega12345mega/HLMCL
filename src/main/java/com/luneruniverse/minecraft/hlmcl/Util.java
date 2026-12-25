@@ -131,4 +131,10 @@ public class Util {
 		return Optional.empty();
 	}
 	
+	public static String pathToString(Path path) {
+		if (path.getFileSystem().getSeparator().equals("/"))
+			return path.toString();
+		return path.toString().replace(path.getFileSystem().getSeparator(), "/");
+	}
+	
 }

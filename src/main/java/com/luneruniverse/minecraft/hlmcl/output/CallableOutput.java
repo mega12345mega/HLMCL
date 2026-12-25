@@ -1,13 +1,21 @@
 package com.luneruniverse.minecraft.hlmcl.output;
 
+import com.luneruniverse.minecraft.hlmcl.Identifier;
 import com.luneruniverse.minecraft.hlmcl.nbt.StringTag;
 
 public interface CallableOutput {
-	public String getIdentifier();
+	public DatapackOutput getDatapack();
+	public default boolean isTag() {
+		return false;
+	}
+	public Identifier getIdentifier();
+	public boolean isHashed();
 	
 	public default String getCallString(String... args) {
 		StringBuilder builder = new StringBuilder("function ");
-		builder.append(getIdentifier());
+		if (isTag())
+			builder.append('#');
+		builder.append(getDatapack().getIdTransformer().transform(getIdentifier(), isHashed()));
 		
 		if (args.length != 0) {
 			builder.append(" {");

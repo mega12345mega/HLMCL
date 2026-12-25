@@ -41,7 +41,8 @@ public class ValidInvokeExprNode extends ValidSideEffectExprNode<Tag> {
 		for (ValidExprNode<?> arg : args)
 			arg.compileTo(function);
 		
-		function.println("function " + function.getBundle().getDatapack().getNamespace() + ":" + target.getName() + (target.isEntrypoint() ? "/1" : ""));
+		function.println("function " + function.getDatapack().getNamespace() + ":"
+				+ function.getDatapack().getIdTransformer().transform(target.getName() + (target.isEntrypoint() ? "/1" : ""), true));
 		function.println("execute unless predicate {type:int_value_check,value:{type:storage,storage:\"hlmcl:data\",path:\"return_type\"},test:0} run return 0");
 	}
 	

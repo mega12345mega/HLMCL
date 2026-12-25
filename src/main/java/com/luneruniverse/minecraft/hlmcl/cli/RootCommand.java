@@ -38,6 +38,8 @@ public class RootCommand implements Callable<Integer> {
 	
 	@Option(names = {"-s", "--simplify"}, negatable = true, description = "If the code should be simplified to produce faster and smaller datapacks wherever possible%n  Default: true")
 	public Boolean simplify;
+	@Option(names = {"-i", "--hash-internal-paths"}, negatable = true, description = "If internal functions should have their paths hashed to hide them%n  Default: true")
+	public Boolean hashInternalPaths;
 	@Option(names = {"-p", "--print"}, paramLabel = "(tasvz|all)", description = "What should be printed during compilation%n  t Tokens%n  a ANTLR tree%n  s Syntax tree%n  v Valid tree%n  z Simplified Tree", converter = PrintableListTypeConverter.class)
 	public PrintableList print;
 	
@@ -66,7 +68,7 @@ public class RootCommand implements Callable<Integer> {
 		EnumSet<Printable> print = (this.print == null ? EnumSet.noneOf(Printable.class) : this.print.set());
 		
 		HLMCLOptions options = new HLMCLOptions(
-				namespace, simplify == null ? true : simplify,
+				namespace, simplify == null ? true : simplify, hashInternalPaths == null ? true : hashInternalPaths,
 				print.contains(Printable.TOKENS), print.contains(Printable.ANTLR_TREE), print.contains(Printable.SYNTAX_TREE),
 				print.contains(Printable.VALID_TREE), print.contains(Printable.SIMPLIFIED_TREE));
 		

@@ -16,6 +16,7 @@ import com.luneruniverse.minecraft.hlmcl.elements.syntax.SyntaxRootElement;
 import com.luneruniverse.minecraft.hlmcl.elements.valid.ValidRootElement;
 import com.luneruniverse.minecraft.hlmcl.globals.GlobalList;
 import com.luneruniverse.minecraft.hlmcl.output.DatapackOutput;
+import com.luneruniverse.minecraft.hlmcl.output.IdentifierTransformer;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemErrorListener;
 import com.luneruniverse.minecraft.hlmcl.problems.ProblemList;
 
@@ -212,7 +213,7 @@ public class HLMCL {
 		if (!simplify() || problems.hasError())
 			return false;
 		
-		datapack = new DatapackOutput(options.namespace());
+		datapack = new DatapackOutput(options.namespace(), new IdentifierTransformer(options.hashInternalPaths()));
 		simplifiedRoot.compileTo(datapack);
 		
 		return true;

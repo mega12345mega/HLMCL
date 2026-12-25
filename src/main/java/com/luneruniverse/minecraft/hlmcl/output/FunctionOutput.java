@@ -1,22 +1,29 @@
 package com.luneruniverse.minecraft.hlmcl.output;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.function.Consumer;
+
+import com.luneruniverse.minecraft.hlmcl.Identifier;
 
 public class FunctionOutput implements CallableOutput {
 	
 	private final FunctionBundleOutput bundle;
 	private final String path;
+	private final boolean hashed;
 	private final StringBuilder builder;
 	private MacroOutput macro;
 	
-	public FunctionOutput(FunctionBundleOutput bundle, String path) {
+	public FunctionOutput(FunctionBundleOutput bundle, String path, boolean hashed) {
 		this.bundle = bundle;
 		this.path = path;
+		this.hashed = hashed;
 		this.builder = new StringBuilder();
 		this.macro = null;
+	}
+	
+	@Override
+	public DatapackOutput getDatapack() {
+		return bundle.getDatapack();
 	}
 	
 	public FunctionBundleOutput getBundle() {
@@ -28,8 +35,13 @@ public class FunctionOutput implements CallableOutput {
 	}
 	
 	@Override
-	public String getIdentifier() {
-		return bundle.getDatapack().getNamespace() + ":" + path;
+	public Identifier getIdentifier() {
+		return new Identifier(bundle.getDatapack().getNamespace(), path);
+	}
+	
+	@Override
+	public boolean isHashed() {
+		return hashed;
 	}
 	
 	public void println(String line) {
@@ -122,10 +134,8 @@ public class FunctionOutput implements CallableOutput {
 		println("data remove storage hlmcl:data stack[-1]");
 	}
 	
-	public void write(Path directory) throws IOException {
-		Path path = directory.resolve("data", bundle.getDatapack().getNamespace(), "function", this.path + ".mcfunction");
-		Files.createDirectories(path.getParent());
-		Files.writeString(path, builder.toString());
+	public void write(DatapackWriter writer) throws IOException {
+		writer.writeFunction(getIdentifier(), hashed, builder.toString());
 	}
 	
 }

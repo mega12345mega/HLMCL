@@ -3,15 +3,15 @@ package com.luneruniverse.minecraft.hlmcl.output;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class BuiltInFunctionOutput {
+import com.luneruniverse.minecraft.hlmcl.Identifier;
+
+public class BuiltInFunctionOutput implements CallableOutput {
 	
-	public static BuiltInFunctionOutput load(String path) throws IOException {
+	public static BuiltInFunctionOutput load(DatapackOutput datapack, String path) throws IOException {
 		String initialContents;
 		try (InputStream in = InternalFunctionOutput.class.getClassLoader().getResourceAsStream(
 				"data/hlmcl/function/" + path + ".mcfunction")) {
@@ -22,29 +22,36 @@ public class BuiltInFunctionOutput {
 		lines.removeIf(line -> line.isEmpty() || line.startsWith("#"));
 		String contents = String.join("\n", lines);
 		
-		return new BuiltInFunctionOutput(path, contents);
+		return new BuiltInFunctionOutput(datapack, path, contents);
 	}
 	
+	private final DatapackOutput datapack;
 	private final String path;
 	private final String contents;
 	
-	public BuiltInFunctionOutput(String path, String contents) {
+	public BuiltInFunctionOutput(DatapackOutput datapack, String path, String contents) {
+		this.datapack = datapack;
 		this.path = path;
 		this.contents = contents;
 	}
 	
-	public String getPath() {
-		return path;
+	@Override
+	public DatapackOutput getDatapack() {
+		return datapack;
 	}
 	
-	public String getContents() {
-		return contents;
+	@Override
+	public Identifier getIdentifier() {
+		return new Identifier("hlmcl", path);
 	}
 	
-	public void write(Path directory) throws IOException {
-		Path fullPath = directory.resolve("data/hlmcl/function/" + path + ".mcfunction");
-		Files.createDirectories(fullPath.getParent());
-		Files.writeString(fullPath, contents);
+	@Override
+	public boolean isHashed() {
+		return false;
+	}
+	
+	public void write(DatapackWriter writer) throws IOException {
+		writer.writeFunction(getIdentifier(), false, contents);
 	}
 	
 }

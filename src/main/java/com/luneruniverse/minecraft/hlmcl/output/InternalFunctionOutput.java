@@ -3,13 +3,13 @@ package com.luneruniverse.minecraft.hlmcl.output;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.regex.Pattern;
+
+import com.luneruniverse.minecraft.hlmcl.Identifier;
 
 public class InternalFunctionOutput implements CallableOutput {
 	
@@ -23,7 +23,7 @@ public class InternalFunctionOutput implements CallableOutput {
 		return base + "/" + function;
 	}
 	
-	public static InternalFunctionOutput load(String path) throws IOException {
+	public static InternalFunctionOutput load(DatapackOutput datapack, String path) throws IOException {
 		String initialContents;
 		try (InputStream in = InternalFunctionOutput.class.getClassLoader().getResourceAsStream(
 				"data/hlmcl/function/internal/" + path + ".mcfunction")) {
@@ -55,26 +55,33 @@ public class InternalFunctionOutput implements CallableOutput {
 			
 			i.set(replacePattern.matcher(line).replaceAll(match -> {
 				String value = match.group(1);
-				return "hlmcl:internal/" + resolveFunction(path, value);
+				return "hlmcl:" + datapack.getIdTransformer().transform("internal/" + resolveFunction(path, value), true);
 			}));
 		}
 		
 		String contents = String.join("\n", lines);
 		
-		return new InternalFunctionOutput(path, inline, includes, contents);
+		return new InternalFunctionOutput(datapack, path, inline, includes, contents);
 	}
 	
+	private final DatapackOutput datapack;
 	private final String path;
 	private final boolean inline;
 	private final List<String> includes;
 	private final String contents;
 	private boolean required;
 	
-	public InternalFunctionOutput(String path, boolean inline, List<String> includes, String contents) {
+	public InternalFunctionOutput(DatapackOutput datapack, String path, boolean inline, List<String> includes, String contents) {
+		this.datapack = datapack;
 		this.path = path;
 		this.inline = inline;
 		this.includes = includes;
 		this.contents = contents;
+	}
+	
+	@Override
+	public DatapackOutput getDatapack() {
+		return datapack;
 	}
 	
 	public String getPath() {
@@ -120,14 +127,17 @@ public class InternalFunctionOutput implements CallableOutput {
 	}
 	
 	@Override
-	public String getIdentifier() {
-		return "hlmcl:internal/" + path;
+	public Identifier getIdentifier() {
+		return new Identifier("hlmcl", "internal/" + path);
 	}
 	
-	public void write(Path directory) throws IOException {
-		Path fullPath = directory.resolve("data/hlmcl/function/internal/" + path + ".mcfunction");
-		Files.createDirectories(fullPath.getParent());
-		Files.writeString(fullPath, contents);
+	@Override
+	public boolean isHashed() {
+		return true;
+	}
+	
+	public void write(DatapackWriter writer) throws IOException {
+		writer.writeFunction(getIdentifier(), true, contents);
 	}
 	
 }

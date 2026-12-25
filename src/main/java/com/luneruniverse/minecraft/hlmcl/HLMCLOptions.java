@@ -1,13 +1,14 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 public record HLMCLOptions(
-		String namespace, boolean simplify,
+		String namespace, boolean simplify, boolean hashInternalPaths,
 		boolean printTokens, boolean printAntlrTree, boolean printSyntaxTree, boolean printValidTree, boolean printSimplifiedTree) {
 	
 	public static class Builder {
 		
 		private String namespace;
 		private boolean simplify;
+		private boolean hashInternalPaths;
 		
 		private boolean printTokens;
 		private boolean printAntlrTree;
@@ -33,6 +34,11 @@ public record HLMCLOptions(
 		
 		public Builder withSimplify(boolean simplify) {
 			this.simplify = simplify;
+			return this;
+		}
+		
+		public Builder withHashInternalPaths(boolean hashInternalPaths) {
+			this.hashInternalPaths = hashInternalPaths;
 			return this;
 		}
 		
@@ -62,7 +68,9 @@ public record HLMCLOptions(
 		}
 		
 		public HLMCLOptions build() {
-			return new HLMCLOptions(namespace, simplify, printTokens, printAntlrTree, printSyntaxTree, printValidTree, printSimplifiedTree);
+			return new HLMCLOptions(
+					namespace, simplify, hashInternalPaths,
+					printTokens, printAntlrTree, printSyntaxTree, printValidTree, printSimplifiedTree);
 		}
 		
 	}

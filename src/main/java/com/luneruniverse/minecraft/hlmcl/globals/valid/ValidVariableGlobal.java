@@ -30,7 +30,7 @@ public class ValidVariableGlobal extends ValidGlobal<VariableGlobal> {
 		
 		String set = "data modify storage hlmcl:data " + variable.getPath() + " set value "
 				+ (variable.getType().isAny() ? new IntTag() : variable.getType().asPrimitive().newDefaultTag());
-		datapack.getFunctionBundle("-init").getEntry().println(variable.getGlobalPersistence() == VariablePersistence.RUNTIME
+		datapack.getInitFunctionBundle().getEntry().println(variable.getGlobalPersistence() == VariablePersistence.RUNTIME
 				? set : "execute unless data storage hlmcl:data " + variable.getPath() + " run " + set);
 	}
 	
