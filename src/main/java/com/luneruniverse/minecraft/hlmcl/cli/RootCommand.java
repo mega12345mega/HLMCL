@@ -1,10 +1,15 @@
 package com.luneruniverse.minecraft.hlmcl.cli;
 
 import java.io.IOException;
+import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardWatchEventKinds;
+import java.nio.file.WatchEvent;
+import java.nio.file.WatchKey;
+import java.nio.file.WatchService;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.EnumSet;
 import java.util.concurrent.Callable;
@@ -51,6 +56,8 @@ public class RootCommand implements Callable<Integer> {
 	
 	@Option(names = {"-w", "--wipe-datapack"}, negatable = true, description = "If the datapack directory should be completely deleted before writing%n  Default: false")
 	public Boolean wipeDatapack;
+	@Option(names = {"-r", "--auto-recompile"}, negatable = true, description = "If the compiler should stay alive and automatically rerun whenever FILE changes%n  Default: false")
+	public Boolean autoRecompile;
 	
 	@Option(names = {"-h", "--help"}, usageHelp = true, description = "Show help")
 	public boolean help;
@@ -59,6 +66,59 @@ public class RootCommand implements Callable<Integer> {
 	
 	@Override
 	public Integer call() throws IOException {
+		run();
+		
+		if (autoRecompile == null ? false : autoRecompile) {
+			try (WatchService watcher = hlmclFile.getFileSystem().newWatchService()) {
+				hlmclFile.toAbsolutePath().getParent().register(watcher,
+						StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
+				
+				String autoRecompilePrefix = AnsiColor.color(AnsiColor.PURPLE, "AUTO RECOMPILE") + ": ";
+				
+				watchLoop: while (true) {
+					System.out.println();
+					System.out.println(autoRecompilePrefix + "Waiting for changes ...");
+					
+					WatchKey key;
+					try {
+						key = watcher.take();
+					} catch (InterruptedException | ClosedWatchServiceException e) {
+						break;
+					}
+					
+					for (WatchEvent<?> event : key.pollEvents()) {
+						if (event.kind() == StandardWatchEventKinds.OVERFLOW) {
+							System.out.println(autoRecompilePrefix + "Missed some file events, datapack may be out of date");
+							continue;
+						}
+						
+						Path path = (Path) event.context();
+						if (!path.equals(hlmclFile.getFileName()))
+							continue;
+						
+						if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
+							System.out.println();
+							run();
+						} else if (event.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
+							System.out.println(autoRecompilePrefix + "File was deleted");
+							break watchLoop;
+						} else {
+							throw new IllegalArgumentException("Unknown WatchEvent$Kind: " + event.kind().name());
+						}
+					}
+					
+					if (!key.reset()) {
+						System.out.println(autoRecompilePrefix + "Failed to re-wait for changes");
+						break;
+					}
+				}
+			}
+		}
+		
+		return 0;
+	}
+	
+	public void run() throws IOException {
 		// Cleanup args
 		
 		if (!Files.exists(hlmclFile))
@@ -140,8 +200,6 @@ public class RootCommand implements Callable<Integer> {
 		} else {
 			System.out.println(AnsiColor.color(AnsiColor.RED, "COMPILE FAILED") + ": See above for errors");
 		}
-		
-		return 0;
 	}
 	
 }
