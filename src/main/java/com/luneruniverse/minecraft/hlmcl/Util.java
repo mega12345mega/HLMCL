@@ -3,6 +3,7 @@ package com.luneruniverse.minecraft.hlmcl;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
@@ -11,11 +12,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -135,6 +139,22 @@ public class Util {
 		if (path.getFileSystem().getSeparator().equals("/"))
 			return path.toString();
 		return path.toString().replace(path.getFileSystem().getSeparator(), "/");
+	}
+	
+	private static final MessageDigest MD5;
+	static {
+		try {
+			MD5 = MessageDigest.getInstance("MD5");
+		} catch (NoSuchAlgorithmException e) {
+			throw new RuntimeException("Failed to find MD5 hash algorithm", e);
+		}
+	}
+	private static final HexFormat HEX = HexFormat.of();
+	public static byte[] md5(byte[] bytes) {
+		return MD5.digest(bytes);
+	}
+	public static String md5(String str) {
+		return HEX.formatHex(md5(str.getBytes(StandardCharsets.UTF_8)));
 	}
 	
 }

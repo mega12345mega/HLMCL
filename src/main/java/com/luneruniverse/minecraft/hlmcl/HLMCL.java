@@ -1,6 +1,7 @@
 package com.luneruniverse.minecraft.hlmcl;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
 import org.antlr.v4.runtime.CharStreams;
@@ -213,7 +214,10 @@ public class HLMCL {
 		if (!simplify() || problems.hasError())
 			return false;
 		
-		datapack = new DatapackOutput(options.namespace(), new IdentifierTransformer(options.hashInternalPaths()));
+		byte[] md5 = Util.md5(code.getCode().getBytes(StandardCharsets.UTF_8));
+		int programId = ((md5[0] & 0xFF) << 24) | ((md5[1] & 0xFF) << 16) | ((md5[2] & 0xFF) << 8) | (md5[3] & 0xFF);
+		
+		datapack = new DatapackOutput(options.namespace(), programId, new IdentifierTransformer(options.hashInternalPaths()));
 		simplifiedRoot.compileTo(datapack);
 		
 		return true;

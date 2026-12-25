@@ -14,13 +14,15 @@ import com.luneruniverse.minecraft.hlmcl.Version;
 public class DatapackOutput {
 	
 	private final String namespace;
+	private final int programId;
 	private final IdentifierTransformer idTransformer;
 	private final Map<String, InternalFunctionOutput> internalFunctions;
 	private final Map<String, FunctionBundleOutput> functions;
 	private final Map<Identifier, FunctionTagOutput> functionTags;
 	
-	public DatapackOutput(String namespace, IdentifierTransformer idTransformer) {
+	public DatapackOutput(String namespace, int programId, IdentifierTransformer idTransformer) {
 		this.namespace = namespace;
+		this.programId = programId;
 		this.idTransformer = idTransformer;
 		this.internalFunctions = new HashMap<>();
 		this.functions = new HashMap<>();
@@ -29,6 +31,10 @@ public class DatapackOutput {
 	
 	public String getNamespace() {
 		return namespace;
+	}
+	
+	public int getProgramId() {
+		return programId;
 	}
 	
 	public IdentifierTransformer getIdTransformer() {
