@@ -72,6 +72,7 @@ export default defineConfig({
 						{ text: 'If Statements', link: 'ifs' },
 						{ text: 'Loops', link: 'loops' },
 						{ text: 'Global Variables', link: 'global_variables' },
+						{ text: 'Selectors', link: 'selectors' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },
