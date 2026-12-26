@@ -68,6 +68,10 @@ export default defineConfig({
 						{ text: 'Intro To Macros', link: 'intro_to_macros' },
 						{ text: 'Functions', link: 'functions' },
 						{ text: 'Calculator', link: 'calculator' },
+						{ text: 'Lists And Compounds', link: 'lists_and_compounds' },
+						{ text: 'If Statements', link: 'ifs' },
+						{ text: 'Loops', link: 'loops' },
+						{ text: 'Global Variables', link: 'global_variables' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },

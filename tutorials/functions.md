@@ -1,6 +1,6 @@
 # Functions
 
-See also: [Functions](/reference/grammar/global/function), [Return Statements](/reference/grammar/stmt/return), [Exit Statements](/reference/grammar/stmt/exit)
+See also: [Functions](/reference/grammar/global/function), [Return Statements](/reference/grammar/stmt/return), [Exit Statements](/reference/grammar/stmt/exit), [Invoke Expressions](/reference/grammar/expr/atom/invoke)
 
 Functions can optionally take arguments and optionally return a value:
 
