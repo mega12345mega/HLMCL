@@ -50,6 +50,11 @@ export default defineConfig({
 						{ text: 'Hello World', link: 'hello_world' },
 						{ text: 'Making Changes Easily', link: 'making_changes_easily' },
 						{ text: 'Adding A Description', link: 'adding_description' },
+						{ text: 'Reference Note', link: 'reference_note' },
+						{ text: 'Local Variables', link: 'local_variables' },
+						{ text: 'Intro To Macros', link: 'intro_to_macros' },
+						{ text: 'Functions', link: 'functions' },
+						{ text: 'Calculator', link: 'calculator' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },
