@@ -80,7 +80,7 @@ We can use macros to insert the various required values. Note that text componen
 ```
 
 ::: tip
-Using the more advanced [Reference Macro](/reference/tokens/macros.html#reference-macro-types), you can allow Minecraft to read the numbers without having to use an actual macro in the produced datapack:
+Using the more advanced [Reference Macro](/reference/tokens/macros#reference-macro-types), you can allow Minecraft to read the numbers without having to use an actual macro in the produced datapack:
 
 ```HLMCL
 /tellraw @s [$[ptext:num1], " + ", $[ptext:num2], " = ", $[ptext:sum]]

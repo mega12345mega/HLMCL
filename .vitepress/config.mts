@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress'
+import { slugify as defaultSlugify } from '@mdit-vue/shared'
+
 import hlmcl from './lang/hlmcl.tmLanguage.json' with { type: 'json' }
 import hlmclLightTheme from './lang/hlmcl-light.theme.json' with { type: 'json' }
 import hlmclMcDarkTheme from './lang/hlmcl-mc-dark.theme.json' with { type: 'json' }
@@ -28,6 +30,17 @@ export default defineConfig({
 		theme: {
 			light: hlmclLightTheme,
 			dark: hlmclMatteDarkTheme
+		},
+		anchor: {
+			slugify: (str: string) => {
+				if (str.includes("_")) {
+					if (/^[a-zA-Z_0-9]+$/.test(str))
+						return str;
+					else
+						throw new Error("Invalid anchor: " + str);
+				}
+				return defaultSlugify(str);
+			}
 		}
 	},
 	

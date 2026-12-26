@@ -7,7 +7,7 @@ Reference macro: <kbd>&lt;escape type&gt;[</kbd><Token name=identifier desc="ref
 
 Macros allow expressions to be embedded within strings and commands. Macros have an escape type that specifies how, if at all, the expression should be escaped or quoted. Macros can also create references (eg. nbt text components) to expressions.
 
-See also: <Grammar name="expr/atom/to_type" /> for [converting to strings](/reference/grammar/expr/atom/to_type.html#converting-to-string)
+See also: <Grammar name="expr/atom/to_type" /> for [converting to strings](/reference/grammar/expr/atom/to_type#converting-to-string)
 
 ## Examples
 
