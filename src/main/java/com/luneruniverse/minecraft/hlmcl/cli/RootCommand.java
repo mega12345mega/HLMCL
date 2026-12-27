@@ -74,10 +74,14 @@ public class RootCommand implements Callable<Integer> {
 						StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
 				
 				String autoRecompilePrefix = AnsiColor.color(AnsiColor.PURPLE, "AUTO RECOMPILE") + ": ";
+				boolean justCompiled = true;
 				
 				watchLoop: while (true) {
-					System.out.println();
-					System.out.println(autoRecompilePrefix + "Waiting for changes ...");
+					if (justCompiled) {
+						justCompiled = false;
+						System.out.println();
+						System.out.println(autoRecompilePrefix + "Waiting for changes ...");
+					}
 					
 					WatchKey key;
 					try {
@@ -99,6 +103,7 @@ public class RootCommand implements Callable<Integer> {
 						if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
 							System.out.println();
 							run();
+							justCompiled = true;
 						} else if (event.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
 							System.out.println(autoRecompilePrefix + "File was deleted");
 							break watchLoop;
