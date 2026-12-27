@@ -84,6 +84,8 @@ export default defineConfig({
 					base: '/reference/',
 					link: 'index',
 					items: [
+						{ text: 'Command Line Interface', link: 'cli' },
+						{ text: 'Built-In Commands', link: 'built_in_commands' },
 						{ text: 'Types', link: 'types' },
 						{ text: 'Operator Precedence', link: 'operator_precedence' },
 						{
