@@ -97,8 +97,15 @@ public class FunctionOutput implements CallableOutput {
 		}
 		
 		for (int i = macro.getNumArgs() - 1; i >= 0; i--) {
-			println("data modify storage hlmcl:data temp." + i + " set from storage hlmcl:data stack[-1]");
-			printPopStack();
+			int stackIndex = -1;
+			for (int firstArgAfter : macro.getFirstArgsAfterInternalStackReferences().reversed()) {
+				if (firstArgAfter <= i)
+					break;
+				stackIndex--;
+			}
+			
+			println("data modify storage hlmcl:data temp." + i + " set from storage hlmcl:data stack[" + stackIndex + "]");
+			println("data remove storage hlmcl:data stack[" + stackIndex + "]");
 		}
 		
 		FunctionOutput helper = bundle.newHelper();

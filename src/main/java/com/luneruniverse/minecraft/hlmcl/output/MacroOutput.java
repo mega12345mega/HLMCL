@@ -34,7 +34,7 @@ public class MacroOutput {
 	private final StringOutput builder;
 	private int numArgs;
 	private boolean hasExternalStackReferences;
-	private int numInternalStackReferences;
+	private final List<Integer> firstArgsAfterInternalStackReferences;
 	private int stackSizeIncrease;
 	
 	private MacroOutput(boolean withinString, boolean createString, boolean singleQuotedString) {
@@ -49,7 +49,7 @@ public class MacroOutput {
 		builder = new StringOutput("$");
 		numArgs = 0;
 		hasExternalStackReferences = false;
-		numInternalStackReferences = 0;
+		firstArgsAfterInternalStackReferences = new ArrayList<>();
 		stackSizeIncrease = 0;
 		
 		if (createString) {
@@ -231,21 +231,21 @@ public class MacroOutput {
 	}
 	
 	public void appendStackReference(int index) {
-		Supplier<String> insertion = () -> "stack[" + (index - numInternalStackReferences) + "]";
+		Supplier<String> insertion = () -> "stack[" + (index - firstArgsAfterInternalStackReferences.size()) + "]";
 		inlineBuilder.append(insertion);
 		builder.append(insertion);
 		hasExternalStackReferences = true;
 	}
 	
 	public void appendStackReference(ValidExprNode<?> arg) {
-		int currentNumStackReferences = numInternalStackReferences;
-		Supplier<String> insertion = () -> "stack[" + (currentNumStackReferences - numInternalStackReferences) + "]";
+		int currentNumStackReferences = firstArgsAfterInternalStackReferences.size();
+		Supplier<String> insertion = () -> "stack[" + (currentNumStackReferences - firstArgsAfterInternalStackReferences.size()) + "]";
 		inlineBuilder.append(insertion);
 		builder.append(insertion);
-		numInternalStackReferences++;
 		
 		setup.add(arg::compileTo);
 		cleanup.add(function -> function.println("data remove storage hlmcl:data stack[" + (-1 - stackSizeIncrease) + "]"));
+		firstArgsAfterInternalStackReferences.add(numArgs);
 	}
 	
 	public void appendSideEffect(ValidSideEffectExprNode<?> sideEffect) {
@@ -319,7 +319,7 @@ public class MacroOutput {
 	}
 	
 	public boolean isConstant() {
-		return setupIndicesForInlinableArgs.size() == numArgs && !hasExternalStackReferences && numInternalStackReferences == 0;
+		return setupIndicesForInlinableArgs.size() == numArgs && !hasExternalStackReferences && firstArgsAfterInternalStackReferences.isEmpty();
 	}
 	
 	public String getContents() {
@@ -349,8 +349,8 @@ public class MacroOutput {
 		return hasExternalStackReferences;
 	}
 	
-	public int getNumInternalStackReferences() {
-		return numInternalStackReferences;
+	public List<Integer> getFirstArgsAfterInternalStackReferences() {
+		return firstArgsAfterInternalStackReferences;
 	}
 	
 	public int getStackSizeIncrease() {
