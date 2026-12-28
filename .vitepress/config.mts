@@ -73,6 +73,7 @@ export default defineConfig({
 						{ text: 'Loops', link: 'loops' },
 						{ text: 'Global Variables', link: 'global_variables' },
 						{ text: 'Selectors', link: 'selectors' },
+						{ text: 'Bank', link: 'bank' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },
