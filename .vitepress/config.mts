@@ -15,7 +15,7 @@ export default defineConfig({
 	title: "HLMCL Documentation",
 	description: "Documentation for HLMCL (High Level Minecraft Language)",
 	
-	base: portable ? './' : '/hlmcl/',
+	base: portable ? './' : '/HLMCL/',
 	outDir: portable ? '.vitepress/dist-portable' : undefined,
 	
 	appearance: portable ? false : undefined,
