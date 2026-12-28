@@ -47,13 +47,13 @@ export default defineConfig({
 	themeConfig: {
 		nav: [
 			{ text: 'Home', link: '/' },
-			{ text: 'Tutorials', link: '/tutorials/index', activeMatch: '/tutorials/' },
-			{ text: 'Reference', link: '/reference/index', activeMatch: '/reference/' },
-			{ text: 'Technical Details', link: '/technical/index', activeMatch: '/technical/' }
+			{ text: 'Tutorials', link: '/tutorials/', activeMatch: '/tutorials/' },
+			{ text: 'Reference', link: '/reference/', activeMatch: '/reference/' },
+			{ text: 'Technical Details', link: '/technical/', activeMatch: '/technical/' }
 		],
 		
 		sidebar: {
-			'/tutorials': [
+			'/tutorials/': [
 				{
 					text: 'Tutorials',
 					base: '/tutorials/',
@@ -77,10 +77,10 @@ export default defineConfig({
 						{ text: 'Conclusion', link: 'conclusion' },
 					]
 				},
-				{ text: 'Reference', link: '/reference' },
-				{ text: 'Technical Details', link: '/technical' }
+				{ text: 'Reference', link: '/reference/' },
+				{ text: 'Technical Details', link: '/technical/' }
 			],
-			'/reference': [
+			'/reference/': [
 				{
 					text: 'Reference',
 					base: '/reference/',
@@ -218,18 +218,18 @@ export default defineConfig({
 						{ text: 'Undefined Behavior', link: 'undefined_behavior' },
 					]
 				},
-				{ text: 'Tutorials', link: '/tutorials' },
-				{ text: 'Technical Details', link: '/technical' }
+				{ text: 'Tutorials', link: '/tutorials/' },
+				{ text: 'Technical Details', link: '/technical/' }
 			],
-			'/technical': [
+			'/technical/': [
 				{
 					text: 'Technical Details',
 					base: '/technical/',
 					link: 'index',
 					items: []
 				},
-				{ text: 'Tutorials', link: '/tutorials' },
-				{ text: 'Reference', link: '/reference' }
+				{ text: 'Tutorials', link: '/tutorials/' },
+				{ text: 'Reference', link: '/reference/' }
 			]
 		},
 		

@@ -11,10 +11,10 @@ hero:
       link: /tutorials/getting_started
     - theme: alt
       text: Reference
-      link: /reference/index
+      link: /reference/
     - theme: alt
       text: Technical Details
-      link: /technical/index
+      link: /technical/
 
 features:
   - title: High-Level Language Features

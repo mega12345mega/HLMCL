@@ -4,4 +4,4 @@
 
 Here are tutorials to learn HLMCL.
 
-See also: [Reference](/reference/index), [Technical Details](/technical/index)
+See also: [Reference](/reference/), [Technical Details](/technical/)

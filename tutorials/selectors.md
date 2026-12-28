@@ -1,6 +1,6 @@
 # Selectors
 
-See also: [Selectors](/reference/grammar/selector/index), [Target Selector Expressions](/reference/grammar/expr/target_selector), [Target Selector Arguments](/reference/grammar/target_selector_arg/), [Reference Expressions](/reference/grammar/expr/atom/reference), [Assignment Expressions](/reference/grammar/expr/assignment)
+See also: [Selectors](/reference/grammar/selector/), [Target Selector Expressions](/reference/grammar/expr/target_selector), [Target Selector Arguments](/reference/grammar/target_selector_arg/), [Reference Expressions](/reference/grammar/expr/atom/reference), [Assignment Expressions](/reference/grammar/expr/assignment)
 
 In addition to reading and writing to variables, you can read and write directly to blocks, entities, and storage via selectors:
 

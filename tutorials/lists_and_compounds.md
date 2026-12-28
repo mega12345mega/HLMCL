@@ -1,6 +1,6 @@
 # Lists And Compounds (Collections)
 
-See also: [List Expressions](/reference/grammar/expr/atom/list), [Compound Expressions](/reference/grammar/expr/atom/compound), [Paths](/reference/grammar/path/index), [Collection Modification Expressions](/reference/grammar/expr/collection_mod), [Type Specification Expressions](/reference/grammar/expr/atom/specify_type)
+See also: [List Expressions](/reference/grammar/expr/atom/list), [Compound Expressions](/reference/grammar/expr/atom/compound), [Paths](/reference/grammar/path/), [Collection Modification Expressions](/reference/grammar/expr/collection_mod), [Type Specification Expressions](/reference/grammar/expr/atom/specify_type)
 
 Lists and compounds are created using using syntax that should be familiar from SNBT:
 
