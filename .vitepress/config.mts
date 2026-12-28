@@ -74,6 +74,7 @@ export default defineConfig({
 						{ text: 'Global Variables', link: 'global_variables' },
 						{ text: 'Selectors', link: 'selectors' },
 						{ text: 'Bank', link: 'bank' },
+						{ text: 'Conclusion', link: 'conclusion' },
 					]
 				},
 				{ text: 'Reference', link: '/reference' },
