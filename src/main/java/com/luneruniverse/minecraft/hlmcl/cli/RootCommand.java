@@ -31,7 +31,7 @@ import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
-@Command(name = "hlmcl", versionProvider = VersionProvider.class, abbreviateSynopsis = true, showDefaultValues = true, showAtFileInUsageHelp = true)
+@Command(name = "hlmcl", versionProvider = VersionProvider.class, abbreviateSynopsis = true, showDefaultValues = true, showAtFileInUsageHelp = true, footer = {"", "Source: https://github.com/mega12345mega/HLMCL", "Documentation: https://mega12345mega.github.io/HLMCL/"})
 public class RootCommand implements Callable<Integer> {
 	
 	@Spec

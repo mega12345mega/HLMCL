@@ -1,6 +1,8 @@
 # High Level Minecraft Language (HLMCL)
 
-A custom programming language specifically designed for generating `.mcfunction` files for Minecraft datapacks.
+[Documentation](https://mega12345mega.github.io/HLMCL/): [Getting Started](https://mega12345mega.github.io/HLMCL/tutorials/getting_started.html) - [Reference](https://mega12345mega.github.io/HLMCL/reference/) - [Source](https://github.com/mega12345mega/HLMCL/tree/docs)
+
+A custom programming language specifically designed for generating `.mcfunction` files for Minecraft datapacks. See the documentation to learn more.
 
 ## Sample Code
 

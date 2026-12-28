@@ -21,6 +21,9 @@ public class ParameterExceptionHandler implements IParameterExceptionHandler {
 			writer.println("High Level Minecraft Language (HLMCL) Compiler");
 			cmd.printVersionHelp(writer, cmd.getColorScheme().ansi());
 			writer.println();
+			writer.println("Source: https://github.com/mega12345mega/HLMCL");
+			writer.println("Documentation: https://mega12345mega.github.io/HLMCL/");
+			writer.println();
 		} else {
 			String msg = ex.getMessage();
 			
